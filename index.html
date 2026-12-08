@@ -104,85 +104,150 @@
   let currentPersona = "";
   let chatHistory = [];
   let isWaiting = false;
+  let isSpeaking = false;
+  let wantMicOn = false;
   let recognition = null;
   let isListening = false;
+  let processedResultIndex = 0;
   let currentSessionId = 0;
+  let speechWatchTimer = null;
 
   // 入力欄にカーソルを合わせる
   function focusInput() {
+    if (wantMicOn) return;
     setTimeout(() => {
       const input = document.getElementById("userInput");
       if (input) input.focus();
     }, 100);
   }
 
-  // 音声認識のセットアップ（インドネシア語）
+  // マイクボタンと入力欄の表示を更新
+  function updateMicUI() {
+    const btn = document.getElementById("micBtn");
+    const input = document.getElementById("userInput");
+    if (!btn || !input) return;
+
+    if (wantMicOn) {
+      btn.classList.add("listening");
+      btn.textContent = "⏹";
+      if (isWaiting) {
+        input.placeholder = "💬 相手の返事待ち...（マイクオン継続中）";
+      } else if (isSpeaking) {
+        input.placeholder = "🔊 相手が話しています...（終わったら再開）";
+      } else if (isListening) {
+        input.placeholder = "🎤 マイクオン（聞き取り中... ⏹でオフ）";
+      } else {
+        input.placeholder = "🎤 マイク準備中...";
+      }
+    } else {
+      btn.classList.remove("listening");
+      btn.textContent = "🎤";
+      input.placeholder = "話すか、インドネシア語で入力...";
+    }
+  }
+
+  // 音声認識のセットアップ（インドネシア語・連続オン対応）
   function setupSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return null;
 
     const rec = new SpeechRecognition();
     rec.lang = "id-ID";
+    rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
       isListening = true;
-      const btn = document.getElementById("micBtn");
-      btn.classList.add("listening");
-      btn.textContent = "⏹";
-      const input = document.getElementById("userInput");
-      input.value = "";
-      input.placeholder = "🎤 聞き取り中... 話してください";
+      processedResultIndex = 0;
+      updateMicUI();
     };
 
     rec.onresult = (event) => {
-      let transcript = "";
-      let isFinal = false;
+      if (!wantMicOn || isWaiting || isSpeaking) return;
 
-      for (let i = 0; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
+      let interimText = "";
+      let finalText = "";
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (i < processedResultIndex) continue;
+        const transcript = event.results[i][0].transcript;
         if (event.results[i].isFinal) {
-          isFinal = true;
+          finalText += transcript;
+          processedResultIndex = i + 1;
+        } else {
+          interimText += transcript;
         }
       }
 
-      document.getElementById("userInput").value = transcript;
-
-      if (isFinal && transcript.trim()) {
-        try { rec.stop(); } catch (e) {}
+      const input = document.getElementById("userInput");
+      if (finalText.trim()) {
+        input.value = finalText.trim();
         sendMessage();
+      } else if (interimText) {
+        input.value = interimText;
       }
     };
 
     rec.onerror = (event) => {
-      if (event.error === "aborted") return;
+      // 一時停止・無音タイムアウトではエラー表示せず継続させる
+      if (event.error === "aborted" || event.error === "no-speech") return;
+
+      if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
+        wantMicOn = false;
+        updateMicUI();
+      }
+
       let reason = event.error;
       if (event.error === "not-allowed") reason = "マイクの使用が許可されていません。ブラウザの設定を確認してください。";
-      if (event.error === "no-speech") reason = "音声が聞こえませんでした。ボタンが赤(⏹)になってから話しかけてみてください。";
       if (event.error === "audio-capture") reason = "マイクが見つからないか、使用できません。";
       appendMessage("⚠️ 音声認識エラー: " + reason, "error");
     };
 
     rec.onend = () => {
       isListening = false;
-      const btn = document.getElementById("micBtn");
-      btn.classList.remove("listening");
-      btn.textContent = "🎤";
-      document.getElementById("userInput").placeholder = "話すか、インドネシア語で入力...";
+      updateMicUI();
+      // 手動でオフにしておらず、AIが応答待ち・読み上げ中でなければ自動で再開
+      if (wantMicOn && !isWaiting && !isSpeaking) {
+        setTimeout(() => {
+          startRecognitionIfWanted();
+        }, 300);
+      }
     };
 
     return rec;
   }
 
-  function toggleVoiceInput() {
-    if (isWaiting) return;
+  function startRecognitionIfWanted() {
+    if (!wantMicOn || isListening || isWaiting || isSpeaking) return;
 
-    // マイク開始時にAIの音声読み上げを止める
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+    if (!recognition) {
+      recognition = setupSpeechRecognition();
+    }
+    if (!recognition) {
+      wantMicOn = false;
+      updateMicUI();
+      appendMessage("⚠️ このブラウザはマイク音声入力に対応していません。Chromeなどをお試しください。", "error");
+      return;
     }
 
+    try {
+      recognition.start();
+    } catch (e) {
+      // すでに開始処理中などの場合は少し待ってUI更新
+      updateMicUI();
+    }
+  }
+
+  function pauseRecognition() {
+    if (isListening && recognition) {
+      try {
+        recognition.abort();
+      } catch (e) {}
+    }
+  }
+
+  function toggleVoiceInput() {
     if (!recognition) {
       recognition = setupSpeechRecognition();
     }
@@ -193,14 +258,18 @@
       return;
     }
 
-    if (isListening) {
-      recognition.stop();
+    if (wantMicOn) {
+      // 手動でオフにする
+      wantMicOn = false;
+      pauseRecognition();
+      updateMicUI();
     } else {
-      try {
-        recognition.start();
-      } catch (e) {
-        isListening = false;
-        appendMessage("⚠️ マイクを開始できませんでした: " + e.message, "error");
+      // 手動でオンにする（AIが話していたら止めてすぐ聞き取り開始）
+      wantMicOn = true;
+      stopSpeaking();
+      updateMicUI();
+      if (!isWaiting) {
+        startRecognitionIfWanted();
       }
     }
   }
@@ -231,15 +300,62 @@
     } catch (e) {}
   }
 
-  // インドネシア語音声読み上げ
+  function stopSpeaking() {
+    isSpeaking = false;
+    if (speechWatchTimer) {
+      clearInterval(speechWatchTimer);
+      speechWatchTimer = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  // インドネシア語音声読み上げ（読み上げ中はマイクを一時停止し、終わったら再開）
   function speakIndonesian(text) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
+    if (!("speechSynthesis" in window)) {
+      startRecognitionIfWanted();
+      return;
+    }
+
+    stopSpeaking();
+    isSpeaking = true;
+    pauseRecognition();
+    updateMicUI();
+
     setTimeout(() => {
+      if (!isSpeaking) return;
+
       const uttr = new SpeechSynthesisUtterance(text);
       uttr.lang = "id-ID";
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
+
+      const finishSpeech = () => {
+        if (!isSpeaking) return;
+        isSpeaking = false;
+        if (speechWatchTimer) {
+          clearInterval(speechWatchTimer);
+          speechWatchTimer = null;
+        }
+        updateMicUI();
+        startRecognitionIfWanted();
+      };
+
+      uttr.onend = finishSpeech;
+      uttr.onerror = finishSpeech;
+
       window.speechSynthesis.speak(uttr);
+
+      // ブラウザ側のonend漏れ対策
+      let elapsed = 0;
+      speechWatchTimer = setInterval(() => {
+        elapsed += 300;
+        if (elapsed >= 1500 && !window.speechSynthesis.speaking) {
+          finishSpeech();
+        } else if (elapsed > 20000) {
+          finishSpeech();
+        }
+      }, 300);
     }, 60);
   }
 
@@ -274,8 +390,10 @@
   function resetToDoor() {
     currentSessionId++;
     isWaiting = false;
-    if (isListening && recognition) recognition.stop();
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    wantMicOn = false;
+    pauseRecognition();
+    stopSpeaking();
+    updateMicUI();
     document.getElementById("doorBox").classList.remove("door-open");
     document.getElementById("chatScreen").style.display = "none";
     document.getElementById("doorScreen").style.display = "flex";
@@ -342,6 +460,9 @@
 
   async function callGemini(historyToSend, isOpening, mySession) {
     isWaiting = true;
+    pauseRecognition();
+    updateMicUI();
+
     const level = document.getElementById("levelSelect").value;
     const loadingEl = appendMessage("💬 返事を待っています...", "loading");
 
@@ -396,6 +517,10 @@
     } finally {
       if (mySession === currentSessionId) {
         isWaiting = false;
+        if (!isSpeaking) {
+          updateMicUI();
+          startRecognitionIfWanted();
+        }
         focusInput();
       }
     }
