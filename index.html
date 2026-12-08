@@ -81,18 +81,16 @@
     <div class="messages" id="messages"></div>
 
     <div class="input-area">
-      <button class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="音声入力">🎤</button>
+      <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="音声入力">🎤</button>
       <input type="text" id="userInput" placeholder="話すか、インドネシア語で入力..." onkeydown="if(event.key==='Enter') sendMessage()" />
-      <button class="btn-primary" onclick="sendMessage()">送信</button>
+      <button type="button" class="btn-primary" onclick="sendMessage()">送信</button>
     </div>
   </div>
 </div>
 
 <script>
-  // ★ここにGASでデプロイしたウェブアプリのURLを貼り付けてください
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
-  // 台湾で出会うインドネシア人女性のバリエーション
   const PERSONAS = [
     "30代前半のイスラム教徒の女性。台湾でおばあちゃんの介護をして2年目。信仰心は普通で、礼儀正しく優しい性格。今は少し休憩中で話ができる。",
     "40代のイスラム教徒の女性。ヒジャブを着けており、毎日5回のお祈りを欠かさない敬虔なムスリム。神様や道徳についての話には敬意を持って耳を傾けるが、自分の信仰に誇りを持っている。",
@@ -106,6 +104,14 @@
   let isWaiting = false;
   let recognition = null;
   let isListening = false;
+
+  // 入力欄にカーソルを合わせる
+  function focusInput() {
+    setTimeout(() => {
+      const input = document.getElementById("userInput");
+      if (input) input.focus();
+    }, 100);
+  }
 
   // 音声認識のセットアップ（インドネシア語）
   function setupSpeechRecognition() {
@@ -131,7 +137,11 @@
     };
 
     rec.onerror = (event) => {
-      appendMessage("⚠️ 音声認識エラー: " + event.error, "error");
+      let reason = event.error;
+      if (event.error === "not-allowed") reason = "マイクの使用が許可されていません。ブラウザの設定を確認してください。";
+      if (event.error === "no-speech") reason = "音声が聞こえませんでした。もう一度話しかけてみてください。";
+      if (event.error === "audio-capture") reason = "マイクが見つからないか、使用できません。";
+      appendMessage("⚠️ 音声認識エラー: " + reason, "error");
     };
 
     rec.onend = () => {
@@ -146,18 +156,25 @@
 
   function toggleVoiceInput() {
     if (isWaiting) return;
+
     if (!recognition) {
       recognition = setupSpeechRecognition();
     }
+
     if (!recognition) {
-      appendMessage("⚠️ このブラウザは音声入力に対応していません（ChromeやSafariをお試しください）。", "error");
+      appendMessage("⚠️ このブラウザはマイク音声入力に対応していません。文字入力か、Chromeなどをお試しください。", "error");
+      focusInput();
       return;
     }
 
     if (isListening) {
       recognition.stop();
     } else {
-      recognition.start();
+      try {
+        recognition.start();
+      } catch (e) {
+        appendMessage("⚠️ マイクを開始できませんでした: " + e.message, "error");
+      }
     }
   }
 
@@ -167,21 +184,19 @@
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const now = ctx.currentTime;
 
-      // ピン（高音）
       const osc1 = ctx.createOscillator();
       const gain1 = ctx.createGain();
       osc1.type = "sine";
-      osc1.frequency.setValueAtTime(659.25, now); // E5
+      osc1.frequency.setValueAtTime(659.25, now);
       gain1.gain.setValueAtTime(0.3, now);
       gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
       osc1.connect(gain1); gain1.connect(ctx.destination);
       osc1.start(now); osc1.stop(now + 0.5);
 
-      // ポン（低音）
       const osc2 = ctx.createOscillator();
       const gain2 = ctx.createGain();
       osc2.type = "sine";
-      osc2.frequency.setValueAtTime(523.25, now + 0.35); // C5
+      osc2.frequency.setValueAtTime(523.25, now + 0.35);
       gain2.gain.setValueAtTime(0.3, now + 0.35);
       gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
       osc2.connect(gain2); gain2.connect(ctx.destination);
@@ -208,7 +223,6 @@
     playDoorSound();
     document.getElementById("doorBox").classList.add("door-open");
 
-    // ランダムに相手を決定
     currentPersona = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
     document.getElementById("personaDetail").textContent = currentPersona;
     document.getElementById("personaDetail").style.display = "none";
@@ -219,7 +233,7 @@
     setTimeout(() => {
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
-      // ドアを開けた第一声をAIに作らせる
+      focusInput();
       callGemini([{ role: "user", text: "（玄関のチャイムが鳴りました。ドアを開けて最初の挨拶をしてください）" }], true);
     }, 900);
   }
@@ -241,9 +255,9 @@
     div.className = "msg " + (type === "user" ? "msg-user" : type === "error" ? "msg-error" : "msg-ai");
     div.textContent = text;
 
-    // AIのメッセージには音声再生ボタンを付ける
     if (type === "ai") {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.textContent = " 🔊";
       btn.style.cssText = "background:none; border:none; padding:0 4px; font-size:1rem;";
       btn.onclick = () => speakIndonesian(text);
@@ -266,6 +280,7 @@
     chatHistory.push({ role: "user", text: text });
 
     await callGemini(chatHistory, false);
+    focusInput();
   }
 
   async function callGemini(historyToSend, isOpening) {
@@ -298,6 +313,7 @@
       appendMessage("⚠️ 通信エラーが発生しました: " + err.message, "error");
     } finally {
       isWaiting = false;
+      focusInput();
     }
   }
 </script>
