@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>インドネシア語 証言ロールプレイ練習</title>
+  <title>印尼語 見證角色扮演練習</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     body { margin: 0; background: #f3f4f6; color: #1f2937; display: flex; justify-content: center; min-height: 100vh; }
     .app { width: 100%; max-width: 540px; height: 100vh; height: 100dvh; background: #fff; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
     header { background: #1e3a8a; color: #fff; padding: 16px; text-align: center; flex-shrink: 0; }
@@ -17,7 +17,7 @@
     .btn-bell { background: #f59e0b; color: #fff; border: none; font-weight: bold; font-size: 1.1rem; width: 100%; padding: 16px; margin-top: 12px; }
     .btn-bell:hover { background: #d97706; }
 
-    /* ドア画面 */
+    /* 門口畫面 */
     .door-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .door-box {
       width: 180px; height: 260px; background: #78350f; border: 8px solid #451a03;
@@ -27,11 +27,11 @@
     .door-knob { width: 16px; height: 16px; background: #fbbf24; border-radius: 50%; position: absolute; right: 16px; top: 50%; }
     .door-open { transform: perspective(600px) rotateY(-65deg); transform-origin: left; }
 
-    /* チャット画面 */
+    /* 對話畫面 */
     .chat-screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
-    .persona-bar { background: #fef3c7; padding: 10px 16px; font-size: 0.9rem; border-bottom: 1px solid #fde68a; flex-shrink: 0; }
-    .persona-toggle { color: #92400e; text-decoration: underline; cursor: pointer; font-weight: bold; }
-    .persona-detail { display: none; margin-top: 6px; color: #78350f; }
+    .persona-bar { background: #fef3c7; padding: 12px 16px; font-size: 0.92rem; border-bottom: 1px solid #fde68a; flex-shrink: 0; line-height: 1.5; }
+    .persona-title { color: #92400e; font-weight: bold; margin-bottom: 4px; }
+    .persona-detail { color: #78350f; }
 
     .messages { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; }
@@ -39,6 +39,7 @@
     .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
     .msg-error { background: #fee2e2; color: #991b1b; align-self: center; font-size: 0.9rem; text-align: center; }
     .msg-loading { background: #f3f4f6; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
+    .msg-hint { align-self: center; color: #6b7280; font-size: 0.9rem; background: #f9fafb; padding: 8px 14px; border-radius: 999px; border: 1px solid #e5e7eb; }
     .retry-btn { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; background: #fff; border: 1px solid #fca5a5; color: #991b1b; border-radius: 6px; cursor: pointer; display: inline-block; }
 
     .input-area { padding: 12px; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; flex-shrink: 0; background: #fff; }
@@ -50,42 +51,42 @@
 <body>
 <div class="app">
   <header>
-    <h1>🚪 インドネシア語 証言練習</h1>
+    <h1>🚪 印尼語 見證練習</h1>
   </header>
 
   <div class="controls">
     <div>
-      <label for="levelSelect">レベル：</label>
+      <label for="levelSelect">程度：</label>
       <select id="levelSelect">
-        <option value="beginner">初級（ゆっくり・簡単）</option>
-        <option value="intermediate">中級（自然な会話・口語あり）</option>
+        <option value="beginner">初級（慢速・簡單）</option>
+        <option value="intermediate">中級（自然對話・含口語）</option>
       </select>
     </div>
-    <button onclick="resetToDoor()">次の家へ ➔</button>
+    <button onclick="resetToDoor()">下一家 ➔</button>
   </div>
 
-  <!-- 玄関ドア画面 -->
+  <!-- 門口畫面 -->
   <div class="door-screen" id="doorScreen">
     <div class="door-box" id="doorBox">
       <div class="door-knob"></div>
     </div>
-    <p style="margin-top: 20px; color: #4b5563;">チャイムを押して、誰が出てくるか試してみましょう！</p>
-    <button class="btn-bell" onclick="ringBell()">🔔 ピンポンを押す</button>
+    <p style="margin-top: 20px; color: #4b5563;">按下電鈴，看看會是誰來開門吧！</p>
+    <button class="btn-bell" onclick="ringBell()">🔔 按電鈴</button>
   </div>
 
-  <!-- 会話画面 -->
+  <!-- 對話畫面 -->
   <div class="chat-screen" id="chatScreen">
     <div class="persona-bar">
-      <span class="persona-toggle" onclick="togglePersona()">👀 今回の相手の背景を見る（カンペ）</span>
+      <div class="persona-title">👤 這次的對象背景：</div>
       <div class="persona-detail" id="personaDetail"></div>
     </div>
 
     <div class="messages" id="messages"></div>
 
     <div class="input-area">
-      <button type="button" class="btn-primary" onclick="sendMessage()">送信</button>
-      <input type="text" id="userInput" placeholder="話すか、インドネシア語で入力..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendMessage()" />
-      <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="音声入力">🎤</button>
+      <button type="button" class="btn-primary" onclick="sendMessage()">傳送</button>
+      <input type="text" id="userInput" placeholder="請說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendMessage()" />
+      <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="語音輸入">🎤</button>
     </div>
   </div>
 </div>
@@ -94,11 +95,11 @@
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
   const PERSONAS = [
-    "30代前半のイスラム教徒の女性。台湾でおばあちゃんの介護をして2年目。信仰心は普通で、礼儀正しく優しい性格。今は少し休憩中で話ができる。",
-    "40代のイスラム教徒の女性。ヒジャブを着けており、毎日5回のお祈りを欠かさない敬虔なムスリム。神様や道徳についての話には敬意を持って耳を傾けるが、自分の信仰に誇りを持っている。",
-    "20代後半のクリスチャン（プロテスタント）の女性。インドネシアの東部出身。台湾に来て1年目で少しホームシック気味。聖書や神様の話には親しみがあり、笑顔で反応する。",
-    "30代後半のイスラム教徒の女性。おじいちゃんの世話をしながら家事もこなしていて少し忙しそう。最初は警戒気味で短く答えるが、相手のインドネシア語が丁寧だと少しずつ心を開く。",
-    "20代前半のイスラム教徒の女性。明るくおしゃべり好きな性格。信仰にはそこまで厳格ではなく、台湾での生活や家族の話、人生の幸せについての話題に興味を持ちやすい。"
+    "30歲出頭的伊斯蘭教女性。在台灣照顧阿嬤已經第2年。信仰程度一般，有禮貌且個性溫和。現在剛好在休息，有時間可以聊天。",
+    "40多歲的伊斯蘭教女性。戴著頭巾（Hijab），每天五次禮拜從不間斷的虔誠穆斯林。對神明與道德的話題會抱持敬意傾聽，但對自己的信仰很有自信。",
+    "20歲後半的基督徒（新教）女性。來自印尼東部。剛來台灣第1年，有點想家。對聖經和神明的話題感到親切，會面帶微笑回應。",
+    "30歲後半的伊斯蘭教女性。一邊照顧阿公一邊做家事，看起來有點忙碌。一開始會比較有戒心、回答簡短，但如果對方的印尼語很客氣有禮貌，會慢慢敞開心房。",
+    "20歲出頭的伊斯蘭教女性。個性開朗健談。對宗教戒律沒有那麼嚴格，比較容易對在台灣的生活、家人的話題，以及人生幸福等主題感興趣。"
   ];
 
   let currentPersona = "";
@@ -112,7 +113,7 @@
   let currentSessionId = 0;
   let speechWatchTimer = null;
 
-  // 入力欄にカーソルを合わせる
+  // 游標自動移至輸入框
   function focusInput() {
     if (wantMicOn) return;
     setTimeout(() => {
@@ -121,7 +122,7 @@
     }, 100);
   }
 
-  // マイクボタンと入力欄の表示を更新
+  // 更新麥克風按鈕與輸入框提示文字
   function updateMicUI() {
     const btn = document.getElementById("micBtn");
     const input = document.getElementById("userInput");
@@ -131,22 +132,22 @@
       btn.classList.add("listening");
       btn.textContent = "⏹";
       if (isWaiting) {
-        input.placeholder = "💬 相手の返事待ち...（マイクオン継続中）";
+        input.placeholder = "💬 等待對方回覆中...（麥克風持續開啟）";
       } else if (isSpeaking) {
-        input.placeholder = "🔊 相手が話しています...（終わったら再開）";
+        input.placeholder = "🔊 對方正在說話...（說完自動恢復收音）";
       } else if (isListening) {
-        input.placeholder = "🎤 マイクオン（聞き取り中... ⏹でオフ）";
+        input.placeholder = "🎤 麥克風已開啟（收音中... 按 ⏹ 關閉）";
       } else {
-        input.placeholder = "🎤 マイク準備中...";
+        input.placeholder = "🎤 麥克風準備中...";
       }
     } else {
       btn.classList.remove("listening");
       btn.textContent = "🎤";
-      input.placeholder = "話すか、インドネシア語で入力...";
+      input.placeholder = "請說話或輸入印尼語...";
     }
   }
 
-  // 音声認識のセットアップ（インドネシア語・連続オン対応）
+  // 設定語音辨識（印尼語・連續收音）
   function setupSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return null;
@@ -190,7 +191,6 @@
     };
 
     rec.onerror = (event) => {
-      // 一時停止・無音タイムアウトではエラー表示せず継続させる
       if (event.error === "aborted" || event.error === "no-speech") return;
 
       if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
@@ -199,15 +199,14 @@
       }
 
       let reason = event.error;
-      if (event.error === "not-allowed") reason = "マイクの使用が許可されていません。ブラウザの設定を確認してください。";
-      if (event.error === "audio-capture") reason = "マイクが見つからないか、使用できません。";
-      appendMessage("⚠️ 音声認識エラー: " + reason, "error");
+      if (event.error === "not-allowed") reason = "未允許使用麥克風，請確認瀏覽器的權限設定。";
+      if (event.error === "audio-capture") reason = "找不到麥克風或無法使用。";
+      appendMessage("⚠️ 語音辨識錯誤：" + reason, "error");
     };
 
     rec.onend = () => {
       isListening = false;
       updateMicUI();
-      // 手動でオフにしておらず、AIが応答待ち・読み上げ中でなければ自動で再開
       if (wantMicOn && !isWaiting && !isSpeaking) {
         setTimeout(() => {
           startRecognitionIfWanted();
@@ -227,14 +226,13 @@
     if (!recognition) {
       wantMicOn = false;
       updateMicUI();
-      appendMessage("⚠️ このブラウザはマイク音声入力に対応していません。Chromeなどをお試しください。", "error");
+      appendMessage("⚠️ 此瀏覽器不支援麥克風語音輸入，請改用 Chrome 瀏覽器試試看。", "error");
       return;
     }
 
     try {
       recognition.start();
     } catch (e) {
-      // すでに開始処理中などの場合は少し待ってUI更新
       updateMicUI();
     }
   }
@@ -253,18 +251,16 @@
     }
 
     if (!recognition) {
-      appendMessage("⚠️ このブラウザはマイク音声入力に対応していません。文字入力か、Chromeなどをお試しください。", "error");
+      appendMessage("⚠️ 此瀏覽器不支援麥克風語音輸入，請使用文字輸入或改用 Chrome。", "error");
       focusInput();
       return;
     }
 
     if (wantMicOn) {
-      // 手動でオフにする
       wantMicOn = false;
       pauseRecognition();
       updateMicUI();
     } else {
-      // 手動でオンにする（AIが話していたら止めてすぐ聞き取り開始）
       wantMicOn = true;
       stopSpeaking();
       updateMicUI();
@@ -274,7 +270,7 @@
     }
   }
 
-  // Web Audio APIでピンポン音を鳴らす
+  // 電鈴音效
   function playDoorSound() {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -311,7 +307,7 @@
     }
   }
 
-  // インドネシア語音声読み上げ（読み上げ中はマイクを一時停止し、終わったら再開）
+  // 印尼語語音朗讀
   function speakIndonesian(text) {
     if (!("speechSynthesis" in window)) {
       startRecognitionIfWanted();
@@ -346,7 +342,6 @@
 
       window.speechSynthesis.speak(uttr);
 
-      // ブラウザ側のonend漏れ対策
       let elapsed = 0;
       speechWatchTimer = setInterval(() => {
         elapsed += 300;
@@ -361,7 +356,7 @@
 
   function ringBell() {
     if (GAS_URL === "YOUR_GAS_WEB_APP_URL_HERE") {
-      alert("HTML内の GAS_URL に、Google Apps ScriptのURLを設定してください！");
+      alert("請在 HTML 內的 GAS_URL 設定 Google Apps Script 的網址！");
       return;
     }
 
@@ -373,7 +368,6 @@
 
     currentPersona = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
     document.getElementById("personaDetail").textContent = currentPersona;
-    document.getElementById("personaDetail").style.display = "none";
 
     chatHistory = [];
     document.getElementById("messages").innerHTML = "";
@@ -382,8 +376,8 @@
       if (mySession !== currentSessionId) return;
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
+      appendMessage("🚪 門打開了！請先用印尼語向對方打招呼吧。", "hint");
       focusInput();
-      callGemini([{ role: "user", text: "（玄関のチャイムが鳴りました。ドアを開けて最初の挨拶をしてください）" }], true, mySession);
     }, 900);
   }
 
@@ -399,17 +393,13 @@
     document.getElementById("doorScreen").style.display = "flex";
   }
 
-  function togglePersona() {
-    const el = document.getElementById("personaDetail");
-    el.style.display = el.style.display === "none" ? "block" : "none";
-  }
-
   function appendMessage(text, type, retryCallback = null) {
     const div = document.createElement("div");
     div.className = "msg " + (
       type === "user" ? "msg-user" :
       type === "error" ? "msg-error" :
-      type === "loading" ? "msg-loading" : "msg-ai"
+      type === "loading" ? "msg-loading" :
+      type === "hint" ? "msg-hint" : "msg-ai"
     );
     div.textContent = text;
 
@@ -427,7 +417,7 @@
       const retryBtn = document.createElement("button");
       retryBtn.type = "button";
       retryBtn.className = "retry-btn";
-      retryBtn.textContent = "🔄 もう一度試す";
+      retryBtn.textContent = "🔄 再試一次";
       retryBtn.onclick = () => {
         if (isWaiting) return;
         div.remove();
@@ -454,17 +444,17 @@
     appendMessage(text, "user");
     chatHistory.push({ role: "user", text: text });
 
-    await callGemini(chatHistory, false, mySession);
+    await callGemini(chatHistory, mySession);
     focusInput();
   }
 
-  async function callGemini(historyToSend, isOpening, mySession) {
+  async function callGemini(historyToSend, mySession) {
     isWaiting = true;
     pauseRecognition();
     updateMicUI();
 
     const level = document.getElementById("levelSelect").value;
-    const loadingEl = appendMessage("💬 返事を待っています...", "loading");
+    const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
     try {
       const maxAttempts = 3;
@@ -492,19 +482,16 @@
         if (data.error) {
           const isOverloaded = String(data.error).includes("503") || String(data.error).includes("429");
           if (isOverloaded && attempt < maxAttempts - 1) {
-            loadingEl.textContent = `💬 サーバー混雑中のため再試行中... (${attempt + 2}/${maxAttempts})`;
+            loadingEl.textContent = `💬 伺服器忙碌中，正在重試... (${attempt + 2}/${maxAttempts})`;
             await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
             continue;
           }
           loadingEl.remove();
-          appendMessage("⚠️ " + data.error, "error", () => callGemini(historyToSend, isOpening, mySession));
+          appendMessage("⚠️ " + data.error, "error", () => callGemini(historyToSend, mySession));
           return;
         }
 
         loadingEl.remove();
-        if (isOpening) {
-          chatHistory.push({ role: "user", text: "（チャイムを鳴らした）" });
-        }
         chatHistory.push({ role: "model", text: data.reply });
         appendMessage(data.reply, "ai");
         speakIndonesian(data.reply);
@@ -513,7 +500,7 @@
     } catch (err) {
       if (mySession !== currentSessionId) return;
       loadingEl.remove();
-      appendMessage("⚠️ 通信エラーが発生しました: " + err.message, "error", () => callGemini(historyToSend, isOpening, mySession));
+      appendMessage("⚠️ 連線發生錯誤：" + err.message, "error", () => callGemini(historyToSend, mySession));
     } finally {
       if (mySession === currentSessionId) {
         isWaiting = false;
