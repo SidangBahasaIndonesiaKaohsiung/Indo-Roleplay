@@ -152,17 +152,13 @@
         <!-- 漁港用船のイラスト -->
         <div class="boat-panel" id="boatPanel" style="display:none;">
           <svg viewBox="0 0 220 170" width="204" height="158">
-            <!-- 船体 -->
             <path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
             <rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/>
-            <!-- 操舵室・キャビン -->
             <rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
             <rect x="55" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
             <rect x="83" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
-            <!-- 煙突・マスト -->
             <rect x="132" y="36" width="15" height="60" rx="2" fill="#dc2626"/>
             <line x1="140" y1="14" x2="140" y2="36" stroke="#334155" stroke-width="3"/>
-            <!-- 波 -->
             <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
           </svg>
         </div>
@@ -199,8 +195,8 @@
     <div class="messages" id="messages"></div>
 
     <div class="input-area">
-      <button type="button" class="btn-primary" onclick="sendMessage()">傳送</button>
-      <input type="text" id="userInput" placeholder="請說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendMessage()" />
+      <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
+      <input type="text" id="userInput" placeholder="直接說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
       <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="語音輸入">🎤</button>
     </div>
   </div>
@@ -262,7 +258,7 @@
   let recognition = null;
   let isListening = false;
   let processedResultIndex = 0;
-  let latestTranscriptBuffer = "";
+  let latestVoiceText = "";
   let currentSessionId = 0;
   let speechWatchTimer = null;
 
@@ -304,7 +300,6 @@
         </svg>
       `;
     } else {
-      // 漁港船員：帽子なし普通髪型・船の前でしっかり見える
       const hairColor = ["#1c1917", "#292524", "#0f172a"][variant];
       const shirtColor = ["#0ea5e9", "#f97316", "#22c55e"][variant];
 
@@ -390,30 +385,51 @@
       btn.classList.add("listening");
       btn.textContent = "⏹";
       if (isWaiting) {
-        input.placeholder = "💬 等待對方回覆中...（麥克風持續開啟）";
+        input.placeholder = "💬 等待對方回覆中...";
       } else if (isSpeaking) {
-        input.placeholder = "🔊 對方正在說話...（說完自動恢復收音）";
+        input.placeholder = "🔊 對方正在說話...";
       } else if (isListening) {
-        input.placeholder = "🎤 麥克風已開啟（說完自動傳送，按 ⏹ 關閉）";
+        input.placeholder = "🎤 請直接說話（說完直接進入對話）";
       } else {
-        input.placeholder = "🎤 麥克風準備中...";
+        input.placeholder = "🎤 正在進入說話模式...";
       }
     } else {
       btn.classList.remove("listening");
       btn.textContent = "🎤";
-      input.placeholder = "請說話或輸入印尼語...";
+      input.placeholder = "直接說話或輸入印尼語...";
     }
   }
 
-  function flushVoiceToSend() {
-    if (!wantMicOn || isWaiting || isSpeaking) return;
+  // 音声で話した言葉を、入力欄に出さず直接メッセージへ送る
+  function sendSpokenTextDirectly(spokenText) {
+    const cleanText = (spokenText || "").trim();
+    latestVoiceText = "";
     const input = document.getElementById("userInput");
-    const text = (latestTranscriptBuffer || input.value || "").trim();
-    latestTranscriptBuffer = "";
+    if (input) input.value = "";
+
+    if (!cleanText || isWaiting) return;
+
+    const mySession = currentSessionId;
+    appendMessage(cleanText, "user");
+    chatHistory.push({ role: "user", text: cleanText });
+    callGemini(chatHistory, mySession);
+  }
+
+  // 手動で入力欄に打った文字を送る
+  function sendDirectText() {
+    if (isWaiting) return;
+    const input = document.getElementById("userInput");
+    const text = input.value.trim();
     if (!text) return;
 
-    input.value = text;
-    sendMessage();
+    const mySession = currentSessionId;
+    latestVoiceText = "";
+    input.value = "";
+    appendMessage(text, "user");
+    chatHistory.push({ role: "user", text: text });
+
+    callGemini(chatHistory, mySession);
+    focusInput();
   }
 
   function setupSpeechRecognition() {
@@ -429,7 +445,7 @@
     rec.onstart = () => {
       isListening = true;
       processedResultIndex = 0;
-      latestTranscriptBuffer = "";
+      latestVoiceText = "";
       updateMicUI();
     };
 
@@ -450,14 +466,11 @@
         }
       }
 
-      const input = document.getElementById("userInput");
+      // 入力欄に文字を表示せず、裏側で保持して確定したら即座に会話へ飛ばす
       if (finalText.trim()) {
-        latestTranscriptBuffer = finalText.trim();
-        input.value = latestTranscriptBuffer;
-        flushVoiceToSend();
+        sendSpokenTextDirectly(finalText.trim());
       } else if (interimText.trim()) {
-        latestTranscriptBuffer = interimText.trim();
-        input.value = latestTranscriptBuffer;
+        latestVoiceText = interimText.trim();
       }
     };
 
@@ -477,14 +490,16 @@
 
     rec.onend = () => {
       isListening = false;
-      if (latestTranscriptBuffer.trim() && wantMicOn && !isWaiting && !isSpeaking) {
-        flushVoiceToSend();
+      // 途中経過のまま收音終了した場合も、入力欄には出さず直接会話へ送る
+      if (latestVoiceText.trim() && wantMicOn && !isWaiting && !isSpeaking) {
+        sendSpokenTextDirectly(latestVoiceText.trim());
       }
+      latestVoiceText = "";
       updateMicUI();
       if (wantMicOn && !isWaiting && !isSpeaking) {
         setTimeout(() => {
           startRecognitionIfWanted();
-        }, 250);
+        }, 200);
       }
     };
 
@@ -500,7 +515,6 @@
     if (!recognition) {
       wantMicOn = false;
       updateMicUI();
-      appendMessage("⚠️ 此瀏覽器不支援麥克風語音輸入，請改用 Chrome 瀏覽器試試看。", "error");
       return;
     }
 
@@ -512,7 +526,7 @@
   }
 
   function pauseRecognition() {
-    latestTranscriptBuffer = "";
+    latestVoiceText = "";
     if (isListening && recognition) {
       try {
         recognition.abort();
@@ -646,11 +660,16 @@
 
       chatHistory = [];
       document.getElementById("messages").innerHTML = "";
+      document.getElementById("userInput").value = "";
 
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
-      appendMessage("🚪 準備好了！請先用印尼語向對方打招呼吧。", "hint");
-      focusInput();
+      appendMessage("🚪 門開了！直接用印尼語說話吧。", "hint");
+
+      // 画面が切り替わったら自動で話すモード（自動收音）を開始
+      wantMicOn = true;
+      updateMicUI();
+      startRecognitionIfWanted();
 
       if (!quickRace) {
         const finalAiPersona = await aiPromise;
@@ -717,22 +736,6 @@
     return div;
   }
 
-  async function sendMessage() {
-    if (isWaiting) return;
-    const input = document.getElementById("userInput");
-    const text = input.value.trim();
-    if (!text) return;
-
-    const mySession = currentSessionId;
-    latestTranscriptBuffer = "";
-    input.value = "";
-    appendMessage(text, "user");
-    chatHistory.push({ role: "user", text: text });
-
-    await callGemini(chatHistory, mySession);
-    focusInput();
-  }
-
   async function callGemini(historyToSend, mySession) {
     isWaiting = true;
     pauseRecognition();
@@ -793,7 +796,6 @@
           updateMicUI();
           startRecognitionIfWanted();
         }
-        focusInput();
       }
     }
   }
