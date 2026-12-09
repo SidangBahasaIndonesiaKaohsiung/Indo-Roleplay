@@ -43,7 +43,7 @@
       position: relative; z-index: 1;
       width: 165px; height: 195px;
       opacity: 0; transform: translateY(18px) scale(0.95);
-      transition: all 0.4s ease 0.12s;
+      transition: all 0.5s ease 0.15s;
       display: flex; align-items: flex-end; justify-content: center;
     }
     .stage-box.port-bg .character-peek {
@@ -59,7 +59,7 @@
       width: 188px; height: 245px; background: #78350f; border: 8px solid #451a03;
       border-radius: 10px 10px 0 0; z-index: 3;
       box-shadow: 0 10px 18px rgba(0,0,0,0.22);
-      transition: transform 0.5s ease; transform-origin: left center;
+      transition: transform 0.55s ease; transform-origin: left center;
     }
     .door-knob { width: 15px; height: 15px; background: #fbbf24; border-radius: 50%; position: absolute; right: 15px; top: 50%; }
     .stage-box.is-open .door-panel {
@@ -69,7 +69,7 @@
     .boat-panel {
       position: absolute; left: 8px; bottom: 8px;
       width: 204px; height: 170px; z-index: 2;
-      transition: transform 0.5s ease;
+      transition: transform 0.55s ease;
     }
     .stage-box.is-open .boat-panel {
       transform: translateX(-28px) scale(0.95);
@@ -190,19 +190,18 @@
 
     <div class="messages" id="messages"></div>
 
+    <!-- 一番下：マイクを左、入力欄を中央、傳送を右 -->
     <div class="input-area">
-      <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
-      <input type="text" id="userInput" placeholder="按 🎤 說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
       <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="語音輸入">🎤</button>
+      <input type="text" id="userInput" placeholder="按 🎤 說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
+      <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
     </div>
   </div>
 </div>
 
 <script>
-  // APIキーはここには書かず、GAS側だけに隠します
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
-  // ① 居家看護・幫傭（女性 10 人）
   const CAREGIVER_PERSONAS = [
     "【居家看護・女性・22歲・穆斯林】未婚，來自中爪哇農村。第一次出國來台灣照顧阿嬤才8個月，印尼語標準但帶點年輕人語氣。很想念父母，對人客氣帶點害羞。",
     "【居家看護・女性・24歲・基督徒】未婚，來自印尼東部（努沙登加拉）。來台1年多，照顧行動不便的長輩。對聖經與神明話題感到親切，會面帶微笑傾聽。",
@@ -216,7 +215,6 @@
     "【居家看護・女性・28歲・穆斯林】已婚但還沒有小孩，來台灣第2年。個性開朗健談，信仰態度自然不拘謹，喜歡聊台灣生活點滴與人生幸福的話題。"
   ];
 
-  // ② 工廠宿舍（男性 10 人）
   const FACTORY_PERSONAS = [
     "【工廠宿舍・男性・23歲・穆斯林】未婚，來自東爪哇。剛來台灣在金屬加工廠工作半年，在宿舍門口滑手機休息。個性單純直率，對外來訪客好奇又客氣。",
     "【工廠宿舍・男性・26歲・穆斯林】未婚，在電子零件工廠上班第2年，存錢準備回印尼結婚。個性隨和好相處，喜歡聊台灣工作生活與未來規劃。",
@@ -230,7 +228,6 @@
     "【工廠宿舍・男性・55歲・虔誠穆斯林】50多歲的資深作業員，子女皆已成家立業。平時按時禮拜、生活簡單規律，對神明與道德修養的話題抱持敬意傾聽。"
   ];
 
-  // ③ 漁港・漁船（男性 10 人）
   const PORT_PERSONAS = [
     "【漁港船員・男性・22歲・基督徒】未婚，來自北蘇拉威西（萬鴉老一帶）。第一次上遠洋漁船工作，剛靠岸在碼頭邊休息。個性活潑直接，在老家常去教會。",
     "【漁港作業員・男性・25歲・基督徒】未婚，在漁港幫忙整理漁獲與補網。性格熱情友善，剛洗完澡在港邊吹風，聽懂簡單的印尼語就會很開心回應。",
@@ -601,6 +598,7 @@
 
     const basePersona = pickBasePersonaByScene(currentScene);
 
+    // ドアが開いて人が出てくる様子を約1.15秒しっかり見せてから会話画面へ遷移
     setTimeout(() => {
       if (mySession !== currentSessionId) return;
 
@@ -611,7 +609,6 @@
       document.getElementById("messages").innerHTML = "";
       document.getElementById("userInput").value = "";
 
-      // 自動起動はせず、マイクボタン押下で許可ダイアログの連発を防ぐ
       wantMicOn = false;
       pauseRecognition();
       updateMicUI();
@@ -619,7 +616,7 @@
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
       appendMessage("🚪 門開了！按 🎤 開始說話，或直接輸入印尼語。", "hint");
-    }, 450);
+    }, 1150);
   }
 
   function resetToDoor() {
