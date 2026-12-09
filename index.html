@@ -110,6 +110,60 @@
       transform: perspective(650px) rotateY(-86deg) translateX(-20px);
     }
 
+    /* 工廠宿舍專用鐵門樣式 */
+    .door-panel.dorm-door {
+      background: linear-gradient(160deg, #64748b 0%, #475569 100%);
+      border-color: #1e293b;
+      border-radius: 6px 6px 0 0;
+    }
+    .door-panel.dorm-door .door-knob {
+      width: 24px; height: 7px; border-radius: 4px;
+      background: #e2e8f0; right: 10px; top: 52%;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.35);
+    }
+    .door-panel.dorm-door .door-knob::after {
+      content: ""; position: absolute; right: 2px; top: -4px;
+      width: 11px; height: 15px; border-radius: 50%;
+      border: 2px solid #94a3b8; background: #cbd5e1; z-index: -1;
+    }
+    .dorm-details {
+      width: 100%; height: 100%;
+      display: none; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 18px 14px 16px; pointer-events: none;
+    }
+    .dorm-top {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .dorm-window {
+      width: 96px; height: 48px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
+      border: 4px solid #334155; border-radius: 4px;
+      position: relative; overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .dorm-window::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 50%;
+      height: 2px; background: #475569; transform: translateY(-50%);
+    }
+    .dorm-window::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 2px; background: #475569; transform: translateX(-50%);
+    }
+    .dorm-plate {
+      background: #f8fafc; color: #1e293b; border: 2px solid #334155;
+      border-radius: 4px; padding: 2px 10px; font-size: 0.84rem;
+      font-weight: bold; letter-spacing: 1px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+    .dorm-vent {
+      width: 104px; height: 34px; border-radius: 4px;
+      background: #334155; border: 2px solid #1e293b;
+      padding: 5px 8px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .dorm-vent span {
+      display: block; height: 4px; border-radius: 2px; background: #0f172a;
+    }
+
     .boat-panel {
       position: absolute; left: 8px; bottom: 8px;
       width: 204px; height: 170px; z-index: 2;
@@ -248,6 +302,18 @@
 
         <!-- 居家看護・工廠宿舍用門 -->
         <div class="door-panel" id="doorPanel">
+          <div class="dorm-details" id="dormDetails">
+            <div class="dorm-top">
+              <div class="dorm-window"></div>
+              <div class="dorm-plate" id="dormPlate">203</div>
+            </div>
+            <div class="dorm-vent">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
           <div class="door-knob"></div>
         </div>
 
@@ -321,6 +387,7 @@
   const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
   const MIC_GRANTED_KEY = "indo_roleplay_mic_granted";
   const GRAMMAR_STORAGE_KEY = "indo_roleplay_grammar_on";
+  const DORM_ROOMS = ["102", "201", "203", "205", "302", "304", "308"];
 
   // 頁面載入時一律從最頂端開始顯示
   if ("scrollRestoration" in history) {
@@ -1107,6 +1174,8 @@
     const stageBox = document.getElementById("stageBox");
     const doorPanel = document.getElementById("doorPanel");
     const boatPanel = document.getElementById("boatPanel");
+    const dormDetails = document.getElementById("dormDetails");
+    const dormPlate = document.getElementById("dormPlate");
     if (!btn || !stageBox || !doorPanel || !boatPanel) return;
 
     if (scene === "port") {
@@ -1114,12 +1183,25 @@
       btn.classList.add("call-mode");
       stageBox.classList.add("port-bg");
       doorPanel.style.display = "none";
+      doorPanel.classList.remove("dorm-door");
+      if (dormDetails) dormDetails.style.display = "none";
       boatPanel.style.display = "block";
+    } else if (scene === "factory") {
+      btn.textContent = "✊ 敲門";
+      btn.classList.remove("call-mode");
+      stageBox.classList.remove("port-bg");
+      doorPanel.style.display = "block";
+      doorPanel.classList.add("dorm-door");
+      if (dormDetails) dormDetails.style.display = "flex";
+      if (dormPlate) dormPlate.textContent = pickRandom(DORM_ROOMS);
+      boatPanel.style.display = "none";
     } else {
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
       doorPanel.style.display = "block";
+      doorPanel.classList.remove("dorm-door");
+      if (dormDetails) dormDetails.style.display = "none";
       boatPanel.style.display = "none";
     }
   }
