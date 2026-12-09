@@ -369,6 +369,7 @@
     return `【居家看護・女性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛忙完家務或照顧長輩空檔在門口遇到你。`;
   }
 
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
 
   let currentScene = "caregiver";
@@ -381,8 +382,10 @@
   let isListening = false;
   let processedResultIndex = 0;
   let latestVoiceText = "";
+  let inputFromVoice = false;
   let currentSessionId = 0;
   let speechWatchTimer = null;
+  let micRetryTimer = null;
   let cachedVoices = [];
   let audioCtx = null;
 
@@ -390,8 +393,11 @@
     this.classList.remove("needs-age");
   });
 
-  // iPhone (iOS) 向けにタップ操作のタイミングで音声出力を事前アンロック
-  function unlockSpeechOnTap() {
+  document.getElementById("userInput").addEventListener("input", function () {
+    inputFromVoice = false;
+  });
+
+  function unlockAudioContext() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
@@ -401,7 +407,11 @@
         }
       }
     } catch (e) {}
+  }
 
+  // iPhone (iOS) 向けにタップ操作のタイミングで音声出力を事前アンロック
+  function unlockSpeechOnTap() {
+    unlockAudioContext();
     if (isIOS && "speechSynthesis" in window) {
       try {
         if (!window.speechSynthesis.speaking) {
@@ -573,6 +583,7 @@
   function sendSpokenTextDirectly(spokenText) {
     const cleanText = (spokenText || "").trim();
     latestVoiceText = "";
+    inputFromVoice = false;
     const input = document.getElementById("userInput");
     if (input) input.value = "";
 
@@ -593,6 +604,7 @@
 
     const mySession = currentSessionId;
     latestVoiceText = "";
+    inputFromVoice = false;
     input.value = "";
     appendMessage(text, "user");
     chatHistory.push({ role: "user", text: text });
@@ -600,25 +612,30 @@
     callGeminiViaGas(chatHistory, mySession);
   }
 
-  function setupSpeechRecognition() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return null;
+  function createSpeechRecognition() {
+    if (!SpeechRecognitionAPI) return null;
 
-    const rec = new SpeechRecognition();
+    const rec = new SpeechRecognitionAPI();
     rec.lang = "id-ID";
     rec.continuous = !isIOS;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
+      if (recognition !== rec) return;
       isListening = true;
       processedResultIndex = 0;
       latestVoiceText = "";
+      if (inputFromVoice) {
+        const input = document.getElementById("userInput");
+        if (input) input.value = "";
+        inputFromVoice = false;
+      }
       updateMicUI();
     };
 
     rec.onresult = (event) => {
-      if (!wantMicOn || isWaiting || isSpeaking) return;
+      if (recognition !== rec || !wantMicOn || isWaiting || isSpeaking) return;
 
       let interimText = "";
       let finalText = "";
@@ -639,14 +656,20 @@
       } else if (interimText.trim()) {
         latestVoiceText = interimText.trim();
         const input = document.getElementById("userInput");
-        if (input) input.value = latestVoiceText;
+        if (input) {
+          input.value = latestVoiceText;
+          inputFromVoice = true;
+        }
       }
     };
 
     rec.onerror = (event) => {
+      if (recognition !== rec) return;
       if (event.error === "aborted" || event.error === "no-speech") return;
       if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
         wantMicOn = false;
+        isListening = false;
+        recognition = null;
         updateMicUI();
       }
       let reason = event.error;
@@ -656,60 +679,85 @@
     };
 
     rec.onend = () => {
+      if (recognition !== rec) return;
       isListening = false;
+      recognition = null;
       if (latestVoiceText.trim() && wantMicOn && !isWaiting && !isSpeaking) {
         sendSpokenTextDirectly(latestVoiceText.trim());
       }
       latestVoiceText = "";
       updateMicUI();
       if (wantMicOn && !isWaiting && !isSpeaking) {
-        setTimeout(() => {
+        clearTimeout(micRetryTimer);
+        micRetryTimer = setTimeout(() => {
           startRecognitionIfWanted();
-        }, 200);
+        }, 250);
       }
     };
 
     return rec;
   }
 
-  function startRecognitionIfWanted() {
+  function startRecognitionIfWanted(retryCount = 0) {
     if (!wantMicOn || isListening || isWaiting || isSpeaking) return;
-    if (!recognition) {
-      recognition = setupSpeechRecognition();
-    }
-    if (!recognition) {
+    if (!SpeechRecognitionAPI) {
       wantMicOn = false;
       updateMicUI();
       return;
     }
+
+    // 毎回新しいインスタンスを作って開始（再オン時の固まり防止）
+    pauseRecognition();
+    const rec = createSpeechRecognition();
+    recognition = rec;
+
     try {
-      recognition.start();
+      rec.start();
     } catch (e) {
-      updateMicUI();
+      if (recognition === rec) recognition = null;
+      isListening = false;
+      if (wantMicOn && !isWaiting && !isSpeaking && retryCount < 3) {
+        clearTimeout(micRetryTimer);
+        micRetryTimer = setTimeout(() => {
+          startRecognitionIfWanted(retryCount + 1);
+        }, 300);
+      } else {
+        updateMicUI();
+      }
     }
   }
 
   function pauseRecognition() {
+    clearTimeout(micRetryTimer);
     latestVoiceText = "";
-    if (isListening && recognition) {
+    const oldRec = recognition;
+    recognition = null;
+    isListening = false;
+    if (oldRec) {
+      oldRec.onstart = null;
+      oldRec.onresult = null;
+      oldRec.onerror = null;
+      oldRec.onend = null;
       try {
-        recognition.abort();
+        oldRec.abort();
       } catch (e) {}
     }
   }
 
   function toggleVoiceInput() {
-    unlockSpeechOnTap();
-    if (!recognition) {
-      recognition = setupSpeechRecognition();
-    }
-    if (!recognition) {
+    unlockAudioContext();
+    if (!SpeechRecognitionAPI) {
       appendMessage("⚠️ 此瀏覽器不支援麥克風語音輸入，請使用文字輸入或改用 Chrome。", "error");
       return;
     }
     if (wantMicOn) {
       wantMicOn = false;
       pauseRecognition();
+      if (inputFromVoice) {
+        const input = document.getElementById("userInput");
+        if (input) input.value = "";
+        inputFromVoice = false;
+      }
       updateMicUI();
     } else {
       wantMicOn = true;
@@ -782,7 +830,7 @@
         elapsed += 300;
         if (elapsed >= 1200 && !window.speechSynthesis.speaking) {
           finishSpeech();
-        } else if (elapsed > 20000) {
+        } else if (elapsed > 25000) {
           finishSpeech();
         }
       }, 300);
@@ -825,6 +873,7 @@
       chatHistory = [];
       document.getElementById("messages").innerHTML = "";
       document.getElementById("userInput").value = "";
+      inputFromVoice = false;
 
       wantMicOn = false;
       pauseRecognition();
@@ -840,6 +889,7 @@
     currentSessionId++;
     isWaiting = false;
     wantMicOn = false;
+    inputFromVoice = false;
     pauseRecognition();
     stopSpeaking(true);
     updateMicUI();
