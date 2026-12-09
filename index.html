@@ -10,36 +10,56 @@
     .app { width: 100%; max-width: 540px; height: 100vh; height: 100dvh; background: #fff; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
     header { background: #1e3a8a; color: #fff; padding: 14px 16px; text-align: center; flex-shrink: 0; }
     header h1 { margin: 0; font-size: 1.15rem; }
-    .controls { padding: 10px 14px; background: #e5e7eb; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    .control-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    select, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.92rem; cursor: pointer; background: #fff; }
+
+    /* 上方控制列：1行に収め、程度と下一家を右側に配置 */
+    .controls {
+      padding: 8px 12px; background: #e5e7eb; display: flex; gap: 8px;
+      align-items: center; justify-content: flex-end; flex-shrink: 0;
+    }
+    select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
-    .btn-knock { background: #b45309; color: #fff; border: none; font-weight: bold; font-size: 1.15rem; width: 100%; padding: 16px; margin-top: 14px; }
+    .btn-knock { background: #b45309; color: #fff; border: none; font-weight: bold; font-size: 1.1rem; width: 100%; max-width: 240px; padding: 13px 16px; margin-top: 12px; border-radius: 10px; }
     .btn-knock:hover { background: #92400e; }
     .btn-knock:disabled { background: #9ca3af; cursor: not-allowed; }
 
     /* 門口畫面 */
-    .door-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 20px; text-align: center; overflow-y: auto; }
+    .door-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 18px; text-align: center; overflow-y: auto; }
+    .door-stage {
+      width: 144px; height: 196px; position: relative; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .door-interior {
+      position: absolute; inset: 0; background: #fef9c3; border: 6px solid #fde68a;
+      border-radius: 8px 8px 0 0; display: flex; align-items: flex-end; justify-content: center;
+      overflow: hidden;
+    }
     .door-box {
-      width: 135px; height: 185px; background: #78350f; border: 8px solid #451a03;
+      width: 100%; height: 100%; background: #78350f; border: 7px solid #451a03;
       border-radius: 8px 8px 0 0; position: relative; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 15px rgba(0,0,0,0.2); transition: transform 0.5s ease; flex-shrink: 0;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.2); transition: transform 0.55s ease;
+      transform-origin: left; z-index: 2;
     }
     .door-knob { width: 13px; height: 13px; background: #fbbf24; border-radius: 50%; position: absolute; right: 13px; top: 50%; }
-    .door-open { transform: perspective(600px) rotateY(-65deg); transform-origin: left; }
+    .door-open { transform: perspective(600px) rotateY(-72deg); }
 
-    /* 對象與地點選擇按鈕區 */
-    .scene-picker { width: 100%; margin-top: 16px; }
-    .scene-picker-label { font-size: 0.95rem; font-weight: bold; color: #374151; margin-bottom: 8px; }
-    .scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
-    .scene-btn {
-      padding: 12px 8px; border: 2px solid #d1d5db; border-radius: 10px;
-      background: #f9fafb; color: #374151; font-size: 0.95rem; font-weight: bold; transition: all 0.15s;
-      line-height: 1.3;
+    .character-peek {
+      width: 112px; height: 136px; opacity: 0; transform: translateY(24px) scale(0.92);
+      transition: all 0.45s ease 0.15s; display: flex; align-items: flex-end; justify-content: center;
     }
-    .scene-btn small { display: block; font-size: 0.78rem; font-weight: normal; opacity: 0.85; margin-top: 2px; }
-    .scene-btn.active-random { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .door-stage.is-open .character-peek {
+      opacity: 1; transform: translateY(0) scale(1);
+    }
+
+    /* 3つの場面ボタン（ランダムなし） */
+    .scene-picker { width: 100%; margin-top: 16px; }
+    .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+    .scene-btn {
+      padding: 10px 6px; border: 2px solid #d1d5db; border-radius: 10px;
+      background: #f9fafb; color: #374151; font-size: 0.92rem; font-weight: bold; transition: all 0.15s;
+      line-height: 1.25;
+    }
+    .scene-btn small { display: block; font-size: 0.75rem; font-weight: normal; opacity: 0.85; margin-top: 2px; }
     .scene-btn.active-caregiver { background: #fdf2f8; border-color: #db2777; color: #be185d; }
     .scene-btn.active-factory { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
     .scene-btn.active-port { background: #ecfeff; border-color: #0891b2; color: #0e7490; }
@@ -72,56 +92,45 @@
   </header>
 
   <div class="controls">
-    <div class="control-group">
-      <div>
-        <label for="sceneSelect">場景：</label>
-        <select id="sceneSelect" onchange="syncSceneButtons(this.value)">
-          <option value="random">🎲 隨機全部</option>
-          <option value="caregiver">🏠 居家看護（女）</option>
-          <option value="factory">🏭 工廠宿舍（男）</option>
-          <option value="port">⚓ 漁港船員（男）</option>
-        </select>
-      </div>
-      <div>
-        <label for="levelSelect">程度：</label>
-        <select id="levelSelect">
-          <option value="beginner">初級（慢速・簡單）</option>
-          <option value="intermediate">中級（自然對話・含口語）</option>
-        </select>
-      </div>
+    <div>
+      <label for="levelSelect">程度：</label>
+      <select id="levelSelect">
+        <option value="beginner">初級（慢速・簡單）</option>
+        <option value="intermediate">中級（自然對話・含口語）</option>
+      </select>
     </div>
     <button type="button" onclick="resetToDoor()">下一家 ➔</button>
   </div>
 
   <!-- 門口畫面 -->
   <div class="door-screen" id="doorScreen">
-    <div class="door-box" id="doorBox">
-      <div class="door-knob"></div>
-    </div>
-
-    <div class="scene-picker">
-      <div class="scene-picker-label">請選擇要拜訪的地點與對象（每次AI隨機產生不同人物）：</div>
-      <div class="scene-grid">
-        <button type="button" class="scene-btn active-random" id="btnSceneRandom" onclick="setScene('random')">
-          🎲 隨機全部
-          <small>不限地點與男女</small>
-        </button>
-        <button type="button" class="scene-btn" id="btnSceneCaregiver" onclick="setScene('caregiver')">
-          🏠 居家看護・幫傭
-          <small>一般住家（女性）</small>
-        </button>
-        <button type="button" class="scene-btn" id="btnSceneFactory" onclick="setScene('factory')">
-          🏭 工廠宿舍
-          <small>工廠作業員（男性）</small>
-        </button>
-        <button type="button" class="scene-btn" id="btnScenePort" onclick="setScene('port')">
-          ⚓ 漁港・漁船
-          <small>港口與船員（男性）</small>
-        </button>
+    <div class="door-stage" id="doorStage">
+      <div class="door-interior">
+        <div class="character-peek" id="characterPeek"></div>
+      </div>
+      <div class="door-box" id="doorBox">
+        <div class="door-knob"></div>
       </div>
     </div>
 
     <button type="button" class="btn-knock" id="knockBtn" onclick="knockDoor()">✊ 敲門</button>
+
+    <div class="scene-picker">
+      <div class="scene-grid">
+        <button type="button" class="scene-btn active-caregiver" id="btnSceneCaregiver" onclick="setScene('caregiver')">
+          🏠 居家看護
+          <small>一般住家（女）</small>
+        </button>
+        <button type="button" class="scene-btn" id="btnSceneFactory" onclick="setScene('factory')">
+          🏭 工廠宿舍
+          <small>工廠作業（男）</small>
+        </button>
+        <button type="button" class="scene-btn" id="btnScenePort" onclick="setScene('port')">
+          ⚓ 漁港・漁船
+          <small>港口船員（男）</small>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- 對話畫面 -->
@@ -144,7 +153,7 @@
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
-  // ① 居家看護・幫傭（女性 10 人・含20代前半〜50代及家庭子女設定）
+  // ① 居家看護・幫傭（女性 10 人）
   const CAREGIVER_PERSONAS = [
     "【居家看護・女性・22歲・穆斯林】未婚，來自中爪哇農村。第一次出國來台灣照顧阿嬤才8個月，印尼語標準但帶點年輕人語氣。很想念父母，對人客氣帶點害羞。",
     "【居家看護・女性・24歲・基督徒】未婚，來自印尼東部（努沙登加拉）。來台1年多，照顧行動不便的長輩。對聖經與神明話題感到親切，會面帶微笑傾聽。",
@@ -158,7 +167,7 @@
     "【居家看護・女性・28歲・穆斯林】已婚但還沒有小孩，來台灣第2年。個性開朗健談，信仰態度自然不拘謹，喜歡聊台灣生活點滴與人生幸福的話題。"
   ];
 
-  // ② 工廠宿舍（男性 10 人・含20代〜50代及家庭子女設定）
+  // ② 工廠宿舍（男性 10 人）
   const FACTORY_PERSONAS = [
     "【工廠宿舍・男性・23歲・穆斯林】未婚，來自東爪哇。剛來台灣在金屬加工廠工作半年，在宿舍門口滑手機休息。個性單純直率，對外來訪客好奇又客氣。",
     "【工廠宿舍・男性・26歲・穆斯林】未婚，在電子零件工廠上班第2年，存錢準備回印尼結婚。個性隨和好相處，喜歡聊台灣工作生活與未來規劃。",
@@ -172,7 +181,7 @@
     "【工廠宿舍・男性・55歲・虔誠穆斯林】50多歲的資深作業員，子女皆已成家立業。平時按時禮拜、生活簡單規律，對神明與道德修養的話題抱持敬意傾聽。"
   ];
 
-  // ③ 漁港・漁船（男性 10 人・クリスチャン多め・含20代〜50代及家庭子女設定）
+  // ③ 漁港・漁船（男性 10 人）
   const PORT_PERSONAS = [
     "【漁港船員・男性・22歲・基督徒】未婚，來自北蘇拉威西（萬鴉老一帶）。第一次上遠洋漁船工作，剛靠岸在碼頭邊休息。個性活潑直接，在老家常去教會。",
     "【漁港作業員・男性・25歲・基督徒】未婚，在漁港幫忙整理漁獲與補網。性格熱情友善，剛洗完澡在港邊吹風，聽懂簡單的印尼語就會很開心回應。",
@@ -188,6 +197,7 @@
 
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
 
+  let currentScene = "caregiver";
   let currentPersona = "";
   let chatHistory = [];
   let isWaiting = false;
@@ -200,14 +210,70 @@
   let currentSessionId = 0;
   let speechWatchTimer = null;
 
-  function setScene(scene) {
-    document.getElementById("sceneSelect").value = scene;
-    syncSceneButtons(scene);
+  // いろんな人物がドアの奥から出てくるSVGイラストを生成
+  function renderCharacterPeek(scene, seed = 0) {
+    const container = document.getElementById("characterPeek");
+    if (!container) return;
+
+    const variant = seed % 4;
+    let svg = "";
+
+    if (scene === "caregiver") {
+      // 女性（頭巾あり・なし、服の色バリエーション）
+      const hasHijab = variant % 2 === 0;
+      const shirtColor = ["#f472b6", "#c084fc", "#fb7185", "#60a5fa"][variant];
+      const hairOrHijab = hasHijab
+        ? `<path d="M22 44 C22 18, 78 18, 78 44 L82 88 L18 88 Z" fill="#a855f7"/>`
+        : `<path d="M24 42 C24 16, 76 16, 76 42 L78 74 L22 74 Z" fill="#292524"/>`;
+
+      svg = `
+        <svg viewBox="0 0 100 120" width="104" height="126">
+          ${hairOrHijab}
+          <circle cx="50" cy="48" r="22" fill="#f5cfa0"/>
+          <circle cx="42" cy="46" r="2.6" fill="#1f2937"/>
+          <circle cx="58" cy="46" r="2.6" fill="#1f2937"/>
+          <path d="M43 56 Q50 62 57 56" stroke="#9f1239" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M24 120 L28 76 L72 76 L76 120 Z" fill="${shirtColor}"/>
+        </svg>
+      `;
+    } else if (scene === "factory") {
+      // 男性・工場作業員（キャップや作業着の色バリエーション）
+      const capColor = ["#16a34a", "#2563eb", "#eab308", "#4b5563"][variant];
+      const shirtColor = ["#38bdf8", "#4ade80", "#94a3b8", "#f97316"][variant];
+      svg = `
+        <svg viewBox="0 0 100 120" width="104" height="126">
+          <circle cx="50" cy="50" r="22" fill="#e0b284"/>
+          <path d="M27 42 C27 20, 73 20, 73 42 Z" fill="${capColor}"/>
+          <rect x="42" y="38" width="76" height="6" rx="3" transform="translate(-28,0)" fill="${capColor}"/>
+          <circle cx="42" cy="49" r="2.7" fill="#111827"/>
+          <circle cx="58" cy="49" r="2.7" fill="#111827"/>
+          <path d="M44 59 Q50 63 56 59" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M22 120 L27 76 L73 76 L78 120 Z" fill="${shirtColor}"/>
+        </svg>
+      `;
+    } else {
+      // 男性・漁港船員（漁師帽・バンダナ・海風の表情バリエーション）
+      const hatColor = ["#0284c7", "#f59e0b", "#0d9488", "#dc2626"][variant];
+      const shirtColor = ["#0ea5e9", "#f97316", "#22c55e", "#6366f1"][variant];
+      svg = `
+        <svg viewBox="0 0 100 120" width="104" height="126">
+          <circle cx="50" cy="50" r="22" fill="#d69e6c"/>
+          <ellipse cx="50" cy="36" rx="30" ry="7" fill="${hatColor}"/>
+          <path d="M29 36 C29 18, 71 18, 71 36 Z" fill="${hatColor}"/>
+          <circle cx="42" cy="49" r="2.7" fill="#111827"/>
+          <circle cx="58" cy="49" r="2.7" fill="#111827"/>
+          <path d="M43 59 Q50 64 57 59" stroke="#78350f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <path d="M22 120 L27 76 L73 76 L78 120 Z" fill="${shirtColor}"/>
+        </svg>
+      `;
+    }
+
+    container.innerHTML = svg;
   }
 
-  function syncSceneButtons(scene) {
+  function setScene(scene) {
+    currentScene = scene;
     const map = {
-      random: ["btnSceneRandom", "active-random"],
       caregiver: ["btnSceneCaregiver", "active-caregiver"],
       factory: ["btnSceneFactory", "active-factory"],
       port: ["btnScenePort", "active-port"]
@@ -218,21 +284,18 @@
       if (!btn) return;
       btn.className = "scene-btn" + (key === scene ? " " + map[key][1] : "");
     });
+
+    renderCharacterPeek(scene, Math.floor(Math.random() * 100));
   }
 
-  function pickBasePersonaByScene() {
-    const scene = document.getElementById("sceneSelect").value;
-    if (scene === "caregiver") {
-      return CAREGIVER_PERSONAS[Math.floor(Math.random() * CAREGIVER_PERSONAS.length)];
-    }
+  function pickBasePersonaByScene(scene) {
     if (scene === "factory") {
       return FACTORY_PERSONAS[Math.floor(Math.random() * FACTORY_PERSONAS.length)];
     }
     if (scene === "port") {
       return PORT_PERSONAS[Math.floor(Math.random() * PORT_PERSONAS.length)];
     }
-    const all = [...CAREGIVER_PERSONAS, ...FACTORY_PERSONAS, ...PORT_PERSONAS];
-    return all[Math.floor(Math.random() * all.length)];
+    return CAREGIVER_PERSONAS[Math.floor(Math.random() * CAREGIVER_PERSONAS.length)];
   }
 
   // 游標自動移至輸入框
@@ -468,7 +531,7 @@
     }, 60);
   }
 
-  // 敲門後由 AI 動態隨機生成新的人物細節（若失敗則使用30人精選庫備援）
+  // 敲門後ドアを開けて人物イラストを表示し、AIで新人物を生成
   async function knockDoor() {
     if (GAS_URL === "YOUR_GAS_WEB_APP_URL_HERE") {
       alert("請在 HTML 內的 GAS_URL 設定 Google Apps Script 的網址！");
@@ -482,13 +545,14 @@
     const mySession = currentSessionId;
 
     knockBtn.disabled = true;
-    knockBtn.textContent = "🎲 正在隨機安排開門對象...";
+    knockBtn.textContent = "🎲 ...";
+
+    const randomSeed = Math.floor(Math.random() * 1000000);
+    renderCharacterPeek(currentScene, randomSeed);
+    document.getElementById("doorStage").classList.add("is-open");
     document.getElementById("doorBox").classList.add("door-open");
 
-    const fallbackPersona = pickBasePersonaByScene();
-    const scene = document.getElementById("sceneSelect").value;
-    const randomSeed = Math.floor(Math.random() * 1000000);
-
+    const fallbackPersona = pickBasePersonaByScene(currentScene);
     let generatedPersona = fallbackPersona;
 
     try {
@@ -496,7 +560,7 @@
         method: "POST",
         body: JSON.stringify({
           action: "generatePersona",
-          scene: scene,
+          scene: currentScene,
           basePersona: fallbackPersona,
           seed: randomSeed
         })
@@ -506,25 +570,27 @@
         generatedPersona = data.persona;
       }
     } catch (e) {
-      // 若網路或 API 暫時忙碌，直接使用備援設定不中斷
       generatedPersona = fallbackPersona;
     }
 
     if (mySession !== currentSessionId) return;
 
-    knockBtn.disabled = false;
-    knockBtn.textContent = "✊ 敲門";
+    setTimeout(() => {
+      if (mySession !== currentSessionId) return;
+      knockBtn.disabled = false;
+      knockBtn.textContent = "✊ 敲門";
 
-    currentPersona = generatedPersona;
-    document.getElementById("personaDetail").textContent = currentPersona;
+      currentPersona = generatedPersona;
+      document.getElementById("personaDetail").textContent = currentPersona;
 
-    chatHistory = [];
-    document.getElementById("messages").innerHTML = "";
+      chatHistory = [];
+      document.getElementById("messages").innerHTML = "";
 
-    document.getElementById("doorScreen").style.display = "none";
-    document.getElementById("chatScreen").style.display = "flex";
-    appendMessage("🚪 門打開了！請先用印尼語向對方打招呼吧。", "hint");
-    focusInput();
+      document.getElementById("doorScreen").style.display = "none";
+      document.getElementById("chatScreen").style.display = "flex";
+      appendMessage("🚪 門打開了！請先用印尼語向對方打招呼吧。", "hint");
+      focusInput();
+    }, 550);
   }
 
   function resetToDoor() {
@@ -541,9 +607,11 @@
       knockBtn.textContent = "✊ 敲門";
     }
 
+    document.getElementById("doorStage").classList.remove("is-open");
     document.getElementById("doorBox").classList.remove("door-open");
     document.getElementById("chatScreen").style.display = "none";
     document.getElementById("doorScreen").style.display = "flex";
+    renderCharacterPeek(currentScene, Math.floor(Math.random() * 100));
   }
 
   function appendMessage(text, type, retryCallback = null) {
@@ -666,6 +734,9 @@
       }
     }
   }
+
+  // 初期表示のキャラクターイラストをセット
+  renderCharacterPeek(currentScene, Math.floor(Math.random() * 100));
 </script>
 </body>
 </html>
