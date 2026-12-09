@@ -2074,101 +2074,116 @@
   }
 
   function speakIndonesian(text, fromUserTap = false) {
-    const cleanSpeakText = String(text || "").trim();
-    if (!cleanSpeakText) return;
+  const cleanSpeakText = String(text || "").trim();
+  if (!cleanSpeakText) return;
 
-    if (!("speechSynthesis" in window)) {
-      if (!isIOS) startRecognitionIfWanted();
+  if (!("speechSynthesis" in window)) {
+    if (!isIOS) startRecognitionIfWanted();
+    return;
+  }
+
+  setAudioSessionType("playback");
+  unlockAudioContext();
+
+  const synth = window.speechSynthesis;
+  const hadActiveSpeech = isSpeaking || synth.speaking || synth.pending;
+
+  // iOS Safari では cancel() 直後の speak() が詰まりやすいため、再生中・待機中のみキャンセルする
+  if (hadActiveSpeech) {
+    stopSpeaking(true);
+  } else {
+    stopSpeaking(false);
+  }
+
+  isSpeaking = true;
+  pauseRecognition();
+  updateMicUI();
+
+  const runSpeak = () => {
+    if (!isSpeaking) return;
+
+    try {
+      if (synth.paused) {
+        synth.resume();
+      }
+    } catch (e) {}
+
+    const uttr = new SpeechSynthesisUtterance(cleanSpeakText);
+    uttr.lang = "id-ID";
+    uttr.volume = 1;
+    uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
+
+    const isMaleScene = currentScene === "factory" || currentScene === "port";
+    const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
+
+    if (!hasIdVoice && !hasWarnedNoIdVoice && totalVoices > 0) {
+      hasWarnedNoIdVoice = true;
+      appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
+    }
+
+    // iOS では voice 指定で無音になるケースがあるため、iOS 時は uttr.lang = "id-ID" 優先にする
+    if (!isIOS && voice) {
+      uttr.voice = voice;
+      uttr.lang = voice.lang || "id-ID";
+    }
+    uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
+
+    let startedOnce = false;
+
+    const finishSpeech = () => {
+      if (!isSpeaking) return;
+      isSpeaking = false;
+      if (speechWatchTimer) {
+        clearInterval(speechWatchTimer);
+        speechWatchTimer = null;
+      }
+      updateMicUI();
+      if (!isIOS && wantMicOn && !isWaiting) {
+        startRecognitionIfWanted();
+      }
+    };
+
+    uttr.onstart = () => {
+      startedOnce = true;
+      isSpeechUnlocked = true;
+    };
+    uttr.onend = finishSpeech;
+    uttr.onerror = finishSpeech;
+
+    try {
+      synth.speak(uttr);
+    } catch (e) {
+      finishSpeech();
       return;
     }
 
-    setAudioSessionType("playback");
-    unlockAudioContext();
+    let elapsed = 0;
+    speechWatchTimer = setInterval(() => {
+      elapsed += 300;
+      const activeNow = synth.speaking || synth.pending;
 
-    const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
-    if (wasSpeaking) {
-      stopSpeaking(true);
-    } else {
-      stopSpeaking(false);
-    }
-
-    isSpeaking = true;
-    pauseRecognition();
-    updateMicUI();
-
-    const runSpeak = () => {
-      if (!isSpeaking) return;
-
-      try {
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-      } catch (e) {}
-
-      const uttr = new SpeechSynthesisUtterance(cleanSpeakText);
-      uttr.lang = "id-ID";
-      uttr.volume = 1;
-      uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
-
-      const isMaleScene = currentScene === "factory" || currentScene === "port";
-      const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
-
-      if (!hasIdVoice && !hasWarnedNoIdVoice && totalVoices > 0) {
-        hasWarnedNoIdVoice = true;
-        appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
-      }
-
-      if (voice) {
-        uttr.voice = voice;
-        uttr.lang = voice.lang || "id-ID";
-      }
-      uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
-
-      let startedOnce = false;
-
-      const finishSpeech = () => {
-        if (!isSpeaking) return;
-        isSpeaking = false;
-        if (speechWatchTimer) {
-          clearInterval(speechWatchTimer);
-          speechWatchTimer = null;
-        }
-        updateMicUI();
-        if (!isIOS && wantMicOn && !isWaiting) {
-          startRecognitionIfWanted();
-        }
-      };
-
-      uttr.onstart = () => {
+      if (activeNow) {
         startedOnce = true;
-        isSpeechUnlocked = true;
-      };
-      uttr.onend = finishSpeech;
-      uttr.onerror = finishSpeech;
-
-      try {
-        window.speechSynthesis.speak(uttr);
-      } catch (e) {
-        finishSpeech();
-        return;
       }
 
-      let elapsed = 0;
-      speechWatchTimer = setInterval(() => {
-        elapsed += 300;
-        const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
+        finishSpeech();
+      } else if (elapsed > 25000) {
+        finishSpeech();
+      }
+    }, 300);
+  };
 
-        if (activeNow) {
-          startedOnce = true;
-        }
-
-        if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
-          finishSpeech();
-        } else if (elapsed > 25000) {
-          finishSpeech();
-        }
-      }, 300);
-    };
+  if (fromUserTap && !hadActiveSpeech) {
+    runSpeak();
+  } else if (isIOS) {
+    setTimeout(runSpeak, hadActiveSpeech ? 150 : 40);
+  } else if (!hadActiveSpeech) {
+    runSpeak();
+  } else {
+    setTimeout(runSpeak, 80);
+  }
+}
 
     if (fromUserTap && !wasSpeaking) {
       runSpeak();
