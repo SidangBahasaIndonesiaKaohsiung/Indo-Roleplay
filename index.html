@@ -137,7 +137,7 @@
     .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
     .msg-error { background: #fee2e2; color: #991b1b; align-self: center; font-size: 0.9rem; text-align: center; }
     .msg-loading { background: #f3f4f6; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
-    .msg-hint { align-self: center; color: #6b7280; font-size: 0.9rem; background: #f9fafb; padding: 8px 14px; border-radius: 999px; border: 1px solid #e5e7eb; }
+    .msg-hint { align-self: center; color: #6b7280; font-size: 0.9rem; background: #f9fafb; padding: 8px 14px; border-radius: 14px; border: 1px solid #e5e7eb; text-align: center; line-height: 1.45; }
     .retry-btn { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; background: #fff; border: 1px solid #fca5a5; color: #991b1b; border-radius: 6px; cursor: pointer; display: inline-block; }
 
     .ai-tools { margin-top: 6px; display: flex; gap: 6px; align-items: center; }
@@ -492,6 +492,7 @@
   let audioCtx = null;
   let lastPatternIndex = -1;
   let micPermissionState = "unknown";
+  let hasWarnedNoIdVoice = false;
 
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "microphone" }).then(status => {
@@ -602,25 +603,35 @@
   }
 
   function pickIndonesianVoice(isMale) {
-    const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
-    const idVoices = voices.filter(v =>
-      (v.lang && v.lang.toLowerCase().startsWith("id")) ||
-      (v.name && v.name.toLowerCase().includes("indonesia"))
-    );
-    if (!idVoices.length) return { voice: null, matchedGender: false };
+    const liveVoices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
+    const voices = liveVoices.length ? liveVoices : cachedVoices;
+    if (liveVoices.length) cachedVoices = liveVoices;
+
+    const idVoices = voices.filter(v => {
+      const lang = (v.lang || "").toLowerCase().replace("_", "-");
+      const name = (v.name || "").toLowerCase();
+      return lang.startsWith("id") || lang.startsWith("in-") || lang === "in" || name.includes("indonesia");
+    });
+
+    if (!idVoices.length) {
+      return { voice: null, matchedGender: false, hasIdVoice: false, totalVoices: voices.length };
+    }
 
     const maleKeywords = ["ardi", "andika", "male", "pria", "laki", "budi", "rizky", "putra", "anto"];
     const femaleKeywords = ["gadis", "damayanti", "female", "wanita", "perempuan", "sari", "dewi", "putri", "google bahasa indonesia"];
 
     if (isMale) {
       const maleVoice = idVoices.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k)));
-      if (maleVoice) return { voice: maleVoice, matchedGender: true };
-      const localVoice = idVoices.find(v => v.localService);
-      return { voice: localVoice || idVoices[0], matchedGender: false };
+      if (maleVoice) return { voice: maleVoice, matchedGender: true, hasIdVoice: true, totalVoices: voices.length };
+      const googleVoice = idVoices.find(v => v.name.toLowerCase().includes("google"));
+      if (googleVoice) return { voice: googleVoice, matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
+      return { voice: idVoices[0], matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
     } else {
       const femaleVoice = idVoices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
-      if (femaleVoice) return { voice: femaleVoice, matchedGender: true };
-      return { voice: idVoices[0], matchedGender: false };
+      if (femaleVoice) return { voice: femaleVoice, matchedGender: true, hasIdVoice: true, totalVoices: voices.length };
+      const googleVoice = idVoices.find(v => v.name.toLowerCase().includes("google"));
+      if (googleVoice) return { voice: googleVoice, matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
+      return { voice: idVoices[0], matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
     }
   }
 
@@ -1363,7 +1374,13 @@
 
       // 宿舍・漁港使用男聲，居家看護使用女聲
       const isMaleScene = currentScene === "factory" || currentScene === "port";
-      const { voice, matchedGender } = pickIndonesianVoice(isMaleScene);
+      const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
+
+      if (!hasIdVoice && !hasWarnedNoIdVoice && totalVoices > 0) {
+        hasWarnedNoIdVoice = true;
+        appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
+      }
+
       if (voice) {
         uttr.voice = voice;
       }
@@ -1470,7 +1487,7 @@
     setTimeout(scrollToTopNow, 50);
   }
 
-  function appendMessage(text, type, retryCallback = null) {
+  function appendMessage(text, type, retryCallback = null, contextInfo = null) {
     const div = document.createElement("div");
     div.className = "msg " + (
       type === "user" ? "msg-user" :
@@ -1516,7 +1533,12 @@
         try {
           const res = await fetch(GAS_URL, {
             method: "POST",
-            body: JSON.stringify({ action: "translate", text: text })
+            body: JSON.stringify({
+              action: "translate",
+              text: text,
+              prevUserText: contextInfo?.prevUserText || "",
+              persona: contextInfo?.persona || currentPersona
+            })
           });
           const data = await res.json();
           if (data.translation) {
@@ -1601,7 +1623,11 @@
 
       loadingEl.remove();
       chatHistory.push({ role: "model", text: data.reply });
-      appendMessage(data.reply, "ai");
+      const lastUserMsg = [...historyToSend].reverse().find(m => m.role === "user");
+      appendMessage(data.reply, "ai", null, {
+        prevUserText: lastUserMsg ? lastUserMsg.text : "",
+        persona: currentPersona
+      });
       speakIndonesian(data.reply);
     } catch (err) {
       if (mySession !== currentSessionId) return;
