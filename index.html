@@ -173,10 +173,7 @@
     .text-dock { display: flex; gap: 8px; align-items: center; }
     .text-dock input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 1rem; }
     .text-dock .btn-primary { height: 48px; padding: 0 16px; border-radius: 10px; }
-    .small-mic-btn {
-      height: 48px; width: 48px; background: #10b981; color: #fff; border: none;
-      border-radius: 10px; font-size: 1.2rem; font-weight: bold; flex-shrink: 0;
-    }
+    .text-dock .switch-kb-btn { height: 48px; width: 54px; background: #e5e7eb; border-radius: 10px; }
   </style>
 </head>
 <body>
@@ -265,7 +262,7 @@
 
     <div class="voice-preview" id="voicePreview" style="display:none;"></div>
 
-    <!-- 最下方：預設為大麥克風按鈕，點 ⌨️ 切換文字輸入 -->
+    <!-- 最下方：預設為大麥克風按鈕，點 ⌨️ 切換文字輸入；再按一次 ⌨️ 回到綠色待機大麥克風 -->
     <div class="bottom-dock">
       <div class="voice-dock" id="voiceDock">
         <button type="button" class="big-mic-btn" id="micBtn" onclick="toggleVoiceInput()">
@@ -275,9 +272,9 @@
       </div>
 
       <div class="text-dock" id="textDock" style="display:none;">
-        <button type="button" class="small-mic-btn" onclick="switchToVoiceMode(true)" title="切換回大麥克風">🎤</button>
         <input type="text" id="userInput" placeholder="輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
         <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
+        <button type="button" class="switch-kb-btn" onclick="switchToVoiceMode()" title="切回語音按鈕">⌨️</button>
       </div>
     </div>
   </div>
@@ -515,14 +512,13 @@
     if (input) input.focus();
   }
 
-  function switchToVoiceMode(startMic = false) {
+  function switchToVoiceMode() {
+    wantMicOn = false;
+    pauseRecognition();
     document.getElementById("textDock").style.display = "none";
     document.getElementById("voiceDock").style.display = "flex";
     updateMicUI();
     setTimeout(scrollToTopNow, 80);
-    if (startMic && !wantMicOn && !isWaiting) {
-      toggleVoiceInput();
-    }
   }
 
   function warnSelectAge() {
@@ -1036,7 +1032,7 @@
 
       wantMicOn = false;
       pauseRecognition();
-      switchToVoiceMode(false);
+      switchToVoiceMode();
 
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
@@ -1051,7 +1047,7 @@
     wantMicOn = false;
     pauseRecognition();
     stopSpeaking(true);
-    switchToVoiceMode(false);
+    switchToVoiceMode();
 
     document.getElementById("stageBox").classList.remove("is-open");
     document.getElementById("chatScreen").style.display = "none";
