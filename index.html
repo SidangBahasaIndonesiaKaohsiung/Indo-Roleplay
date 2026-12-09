@@ -81,6 +81,9 @@
       background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 65%, #0284c7 65%, #0369a1 100%);
       border-radius: 12px;
     }
+    .port-backdrop {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    }
 
     .character-peek {
       position: relative; z-index: 1;
@@ -465,6 +468,7 @@
   <div class="door-screen" id="doorScreen">
     <div class="door-center-group">
       <div class="stage-box" id="stageBox">
+        <div class="port-backdrop" id="portBackdrop" style="display:none;"></div>
         <div class="character-peek" id="characterPeek"></div>
 
         <!-- 居家看護・工廠宿舍用門 -->
@@ -757,6 +761,7 @@
   let lastHomeDoorStyle = -1;
   let lastDormDoorStyle = -1;
   let lastBoatStyle = -1;
+  let lastPortBgStyle = -1;
   let micPermissionState = "unknown";
   let hasWarnedNoIdVoice = false;
   let isGrammarCheckOn = true;
@@ -832,6 +837,154 @@
     } while (idx === lastBoatStyle);
     lastBoatStyle = idx;
     return idx;
+  }
+
+  function pickPortBgStyle() {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * 5);
+    } while (idx === lastPortBgStyle);
+    lastPortBgStyle = idx;
+    return idx;
+  }
+
+  function renderPortBackdrop(styleIdx) {
+    const backdrop = document.getElementById("portBackdrop");
+    if (!backdrop) return;
+
+    const scenes = [
+      // 0: 晴朗藍天＋白雲＋海鷗＋遠處紅白燈塔
+      `<svg viewBox="0 0 220 260" width="220" height="260">
+        <defs>
+          <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd"/>
+            <stop offset="100%" stop-color="#e0f2fe"/>
+          </linearGradient>
+          <linearGradient id="sea0" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0ea5e9"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="220" height="168" fill="url(#sky0)"/>
+        <circle cx="38" cy="36" r="14" fill="#fde047" opacity="0.9"/>
+        <g fill="#ffffff" opacity="0.9">
+          <circle cx="96" cy="44" r="11"/><circle cx="110" cy="40" r="14"/><circle cx="124" cy="45" r="10"/>
+          <rect x="96" y="42" width="28" height="13" rx="6"/>
+          <circle cx="164" cy="64" r="9"/><circle cx="176" cy="60" r="12"/><circle cx="188" cy="65" r="8"/>
+          <rect x="164" y="62" width="24" height="11" rx="5"/>
+        </g>
+        <path d="M58 66 Q63 60 68 66 Q73 60 78 66" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M138 28 Q142 23 146 28 Q150 23 154 28" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+        <rect x="150" y="160" width="70" height="8" fill="#64748b"/>
+        <polygon points="184,160 198,160 195,126 187,126" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <rect x="186" y="138" width="10" height="8" fill="#ef4444"/>
+        <rect x="185" y="121" width="12" height="6" fill="#ef4444"/>
+        <rect x="0" y="168" width="220" height="92" fill="url(#sea0)"/>
+        <path d="M12 184 Q28 180 44 184 M142 192 Q160 188 178 192 M36 212 Q52 208 68 212" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      </svg>`,
+
+      // 1: 熱帶翡翠海灣＋遠方小島與椰子樹
+      `<svg viewBox="0 0 220 260" width="220" height="260">
+        <defs>
+          <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cffafe"/>
+            <stop offset="100%" stop-color="#f0f9ff"/>
+          </linearGradient>
+          <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#06b6d4"/>
+            <stop offset="100%" stop-color="#0e7490"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="220" height="168" fill="url(#sky1)"/>
+        <circle cx="176" cy="40" r="15" fill="#fef08a"/>
+        <g fill="#ffffff" opacity="0.9">
+          <circle cx="48" cy="46" r="11"/><circle cx="62" cy="42" r="13"/><circle cx="76" cy="47" r="9"/>
+          <rect x="48" y="44" width="28" height="12" rx="6"/>
+        </g>
+        <path d="M0 168 Q28 138 66 154 Q92 146 114 168 Z" fill="#10b981" opacity="0.75"/>
+        <path d="M18 156 Q22 132 26 118" stroke="#065f46" stroke-width="2.5" fill="none"/>
+        <path d="M26 118 Q14 114 10 122 M26 118 Q38 114 42 122 M26 118 Q26 106 34 108" stroke="#047857" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="0" y="168" width="220" height="92" fill="url(#sea1)"/>
+        <path d="M20 186 Q40 182 60 186 M136 180 Q154 176 172 180 M154 218 Q174 214 194 218" fill="none" stroke="#a5f3fc" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+      </svg>`,
+
+      // 2: 夕陽餘暉港灣（橘粉晚霞＋海上金光倒影）
+      `<svg viewBox="0 0 220 260" width="220" height="260">
+        <defs>
+          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fda4af"/>
+            <stop offset="55%" stop-color="#fdba74"/>
+            <stop offset="100%" stop-color="#fef08a"/>
+          </linearGradient>
+          <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1d4ed8"/>
+            <stop offset="100%" stop-color="#1e3a8a"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="220" height="168" fill="url(#sky2)"/>
+        <circle cx="158" cy="146" r="24" fill="#fef08a" opacity="0.95"/>
+        <path d="M18 70 Q24 65 30 70 Q36 65 42 70" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+        <path d="M52 54 Q57 50 62 54 Q67 50 72 54" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+        <rect x="0" y="168" width="220" height="92" fill="url(#sea2)"/>
+        <ellipse cx="158" cy="176" rx="22" ry="3" fill="#fde047" opacity="0.85"/>
+        <ellipse cx="158" cy="186" rx="16" ry="2.5" fill="#fde047" opacity="0.7"/>
+        <ellipse cx="158" cy="196" rx="11" ry="2" fill="#fde047" opacity="0.55"/>
+        <path d="M22 190 Q42 186 62 190 M30 222 Q50 218 70 222" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+      </svg>`,
+
+      // 3: 清晨朝霞漁港（微暖晨光＋遠山剪影）
+      `<svg viewBox="0 0 220 260" width="220" height="260">
+        <defs>
+          <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd"/>
+            <stop offset="65%" stop-color="#fef3c7"/>
+            <stop offset="100%" stop-color="#fde68a"/>
+          </linearGradient>
+          <linearGradient id="sea3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#075985"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="220" height="168" fill="url(#sky3)"/>
+        <circle cx="52" cy="136" r="18" fill="#fef08a" opacity="0.95"/>
+        <path d="M0 168 L0 144 Q42 122 86 146 Q138 118 184 142 Q204 134 220 146 L220 168 Z" fill="#64748b" opacity="0.45"/>
+        <g fill="#ffffff" opacity="0.75">
+          <circle cx="132" cy="48" r="10"/><circle cx="146" cy="45" r="13"/><circle cx="160" cy="49" r="9"/>
+          <rect x="132" y="47" width="28" height="10" rx="5"/>
+        </g>
+        <rect x="0" y="168" width="220" height="92" fill="url(#sea3)"/>
+        <path d="M26 184 Q48 180 70 184 M144 198 Q166 194 188 198" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+      </svg>`,
+
+      // 4: 活力港灣（藍天＋遠景港口吊車防波堤＋浪花）
+      `<svg viewBox="0 0 220 260" width="220" height="260">
+        <defs>
+          <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#93c5fd"/>
+            <stop offset="100%" stop-color="#dbeafe"/>
+          </linearGradient>
+          <linearGradient id="sea4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#0369a1"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="220" height="168" fill="url(#sky4)"/>
+        <g fill="#ffffff" opacity="0.92">
+          <circle cx="42" cy="38" r="10"/><circle cx="56" cy="34" r="13"/><circle cx="70" cy="39" r="9"/>
+          <rect x="42" y="36" width="28" height="11" rx="5"/>
+          <circle cx="152" cy="46" r="9"/><circle cx="164" cy="42" r="11"/><circle cx="176" cy="47" r="8"/>
+          <rect x="152" y="44" width="24" height="10" rx="5"/>
+        </g>
+        <rect x="10" y="152" width="38" height="16" fill="#94a3b8" opacity="0.7"/>
+        <rect x="52" y="144" width="26" height="24" fill="#64748b" opacity="0.7"/>
+        <path d="M168 168 L168 130 L192 130 L182 142 L168 142" fill="none" stroke="#475569" stroke-width="2.5" opacity="0.7"/>
+        <rect x="154" y="158" width="66" height="10" fill="#64748b" opacity="0.7"/>
+        <rect x="0" y="168" width="220" height="92" fill="url(#sea4)"/>
+        <path d="M18 182 Q36 178 54 182 M132 194 Q152 190 172 194 M160 220 Q180 216 200 220" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      </svg>`
+    ];
+
+    backdrop.innerHTML = scenes[Math.abs(styleIdx) % scenes.length];
   }
 
   function renderBoat(styleIdx) {
@@ -1443,6 +1596,7 @@
   function updateActionButton(scene) {
     const btn = document.getElementById("actionBtn");
     const stageBox = document.getElementById("stageBox");
+    const portBackdrop = document.getElementById("portBackdrop");
     const doorPanel = document.getElementById("doorPanel");
     const boatPanel = document.getElementById("boatPanel");
     const homeDetails = document.getElementById("homeDetails");
@@ -1454,6 +1608,10 @@
       btn.textContent = "📣 呼叫";
       btn.classList.add("call-mode");
       stageBox.classList.add("port-bg");
+      if (portBackdrop) {
+        renderPortBackdrop(pickPortBgStyle());
+        portBackdrop.style.display = "block";
+      }
       doorPanel.style.display = "none";
       doorPanel.className = "door-panel";
       if (homeDetails) homeDetails.style.display = "none";
@@ -1464,6 +1622,7 @@
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
+      if (portBackdrop) portBackdrop.style.display = "none";
       doorPanel.style.display = "block";
       doorPanel.className = "door-panel dorm-door dorm-style-" + pickDormDoorStyle();
       if (homeDetails) homeDetails.style.display = "none";
@@ -1474,6 +1633,7 @@
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
+      if (portBackdrop) portBackdrop.style.display = "none";
       doorPanel.style.display = "block";
       doorPanel.className = "door-panel home-style-" + pickHomeDoorStyle();
       if (homeDetails) homeDetails.style.display = "flex";
