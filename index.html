@@ -151,7 +151,7 @@
       transform: perspective(700px) rotateY(-86deg) translateX(-22px);
     }
 
-    /* 一般住家（居家看護）隨機多款門樣式 */
+    /* 一般住家（看護）隨機多款門樣式 */
     .home-details {
       width: 100%; height: 100%;
       display: none; flex-direction: column; align-items: center; justify-content: space-between;
@@ -422,19 +422,8 @@
 
     /* 對話畫面 */
     .chat-screen { display: none; flex: 1; flex-direction: column; min-height: 0; background: #f1f5f9; }
-    .persona-bar {
-      background: #fef3c7; padding: 9px 14px; font-size: 0.9rem;
-      border-bottom: 1px solid #fde68a; flex-shrink: 0; line-height: 1.4;
-      display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
-      z-index: 5;
-    }
+    .persona-bar { background: #fef3c7; padding: 10px 14px; font-size: 0.9rem; border-bottom: 1px solid #fde68a; flex-shrink: 0; line-height: 1.45; z-index: 5; }
     .persona-detail { color: #78350f; font-weight: 600; }
-    .persona-call-badge {
-      display: inline-flex; align-items: center;
-      background: #fffbeb; color: #92400e;
-      border: 1px solid #f59e0b; border-radius: 999px;
-      padding: 2px 10px; font-size: 0.82rem; font-weight: 600;
-    }
 
     .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f1f5f9; }
     .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; overflow-wrap: break-word; word-break: break-word; }
@@ -541,7 +530,7 @@
       <div class="door-interior" id="doorInterior"></div>
       <div class="character-peek" id="characterPeek"></div>
 
-      <!-- 居家看護・工廠宿舍用門 -->
+      <!-- 看護・工廠宿舍用門 -->
       <div class="door-panel" id="doorPanel">
         <div class="home-details" id="homeDetails">
           <div class="home-top-panel"></div>
@@ -572,7 +561,7 @@
     <div class="scene-picker">
       <div class="scene-grid">
         <button type="button" class="scene-btn active-caregiver" id="btnSceneCaregiver" onclick="setScene('caregiver')">
-          🏠 居家看護
+          🏠 看護
           <small>一般住家（女）</small>
         </button>
         <button type="button" class="scene-btn" id="btnSceneFactory" onclick="setScene('factory')">
@@ -591,7 +580,6 @@
   <div class="chat-screen" id="chatScreen">
     <div class="persona-bar">
       <div class="persona-detail">👤 <span id="personaDetail"></span></div>
-      <div class="persona-call-badge" id="personaCallBadge"></div>
     </div>
 
     <div class="messages" id="messages"></div>
@@ -764,11 +752,11 @@
       religion === "穆斯林" &&
       Math.random() < 0.25;
 
-    let sceneLabel = "居家看護・女性";
+    let sceneLabel = "看護・女性";
     if (scene === "factory") sceneLabel = "工廠宿舍・男性";
     else if (scene === "port") sceneLabel = "漁港・漁船・男性";
 
-    const displayText = `【${sceneLabel}・${ageBand}・${religion}】建議稱呼：${callHint}`;
+    const displayText = `${sceneLabel}・${ageBand}・${religion}｜建議稱呼：${callHint}`;
     const aiText = `【${sceneLabel}・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻：${marital}，${kids}。${stay}。`;
 
     return { displayText, aiText, religion, hasSongkok };
@@ -1045,42 +1033,26 @@
 
     const uppers = [
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="skyP0" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#7dd3fc"/>
-            <stop offset="100%" stop-color="#e0f2fe"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="skyP0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP0)"/>
         <circle cx="72" cy="70" r="24" fill="#fde047" opacity="0.92"/>
         <g fill="#ffffff" opacity="0.92">
-          <circle cx="150" cy="86" r="18"/><circle cx="174" cy="80" r="22"/><circle cx="198" cy="88" r="16"/>
-          <rect x="150" y="84" width="48" height="20" rx="10"/>
-          <circle cx="298" cy="116" r="14"/><circle cx="316" cy="110" r="18"/><circle cx="334" cy="117" r="13"/>
-          <rect x="298" y="114" width="36" height="16" rx="8"/>
+          <circle cx="150" cy="86" r="18"/><circle cx="174" cy="80" r="22"/><circle cx="198" cy="88" r="16"/><rect x="150" y="84" width="48" height="20" rx="10"/>
+          <circle cx="298" cy="116" r="14"/><circle cx="316" cy="110" r="18"/><circle cx="334" cy="117" r="13"/><rect x="298" y="114" width="36" height="16" rx="8"/>
         </g>
         <path d="M98 134 Q106 126 114 134 Q122 126 130 134" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M258 64 Q264 58 270 64 Q276 58 282 64" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
         <rect x="310" y="318" width="110" height="12" fill="#64748b"/>
         <polygon points="344,318 364,318 360,264 348,264" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <rect x="347" y="284" width="14" height="12" fill="#ef4444"/>
-        <rect x="345" y="256" width="18" height="9" fill="#ef4444"/>
+        <rect x="347" y="284" width="14" height="12" fill="#ef4444"/><rect x="345" y="256" width="18" height="9" fill="#ef4444"/>
         <rect x="0" y="330" width="420" height="90" fill="#0ea5e9"/>
         <path d="M44 358 Q72 352 100 358 M286 372 Q316 366 346 372 M64 398 Q94 392 124 398" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
       </svg>`,
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="skyP1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#a5f3fc"/>
-            <stop offset="100%" stop-color="#f0f9ff"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="skyP1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a5f3fc"/><stop offset="100%" stop-color="#f0f9ff"/></linearGradient></defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP1)"/>
         <circle cx="334" cy="76" r="24" fill="#fef08a"/>
-        <g fill="#ffffff" opacity="0.9">
-          <circle cx="96" cy="88" r="18"/><circle cx="120" cy="82" r="22"/><circle cx="144" cy="90" r="15"/>
-          <rect x="96" y="86" width="48" height="20" rx="10"/>
-        </g>
+        <g fill="#ffffff" opacity="0.9"><circle cx="96" cy="88" r="18"/><circle cx="120" cy="82" r="22"/><circle cx="144" cy="90" r="15"/><rect x="96" y="86" width="48" height="20" rx="10"/></g>
         <path d="M0 330 Q58 282 124 308 Q164 294 198 330 Z" fill="#10b981" opacity="0.8"/>
         <path d="M56 310 Q62 272 68 250" stroke="#065f46" stroke-width="4" fill="none"/>
         <path d="M68 250 Q48 242 40 256 M68 250 Q88 242 96 256 M68 250 Q68 232 82 234" stroke="#047857" stroke-width="3.5" fill="none" stroke-linecap="round"/>
@@ -1088,57 +1060,32 @@
         <path d="M50 356 Q82 350 114 356 M280 352 Q314 346 348 352 M296 394 Q330 388 364 394" fill="none" stroke="#a5f3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
       </svg>`,
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="skyP2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fb7185"/>
-            <stop offset="55%" stop-color="#fdba74"/>
-            <stop offset="100%" stop-color="#fef08a"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="skyP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="55%" stop-color="#fdba74"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP2)"/>
         <circle cx="318" cy="296" r="38" fill="#fef08a" opacity="0.95"/>
         <path d="M58 140 Q68 132 78 140 Q88 132 98 140" fill="none" stroke="#7c2d12" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
         <path d="M118 112 Q126 106 134 112 Q142 106 150 112" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
         <rect x="0" y="330" width="420" height="90" fill="#1d4ed8"/>
-        <ellipse cx="318" cy="344" rx="34" ry="4" fill="#fde047" opacity="0.88"/>
-        <ellipse cx="318" cy="360" rx="24" ry="3.5" fill="#fde047" opacity="0.72"/>
-        <ellipse cx="318" cy="378" rx="16" ry="3" fill="#fde047" opacity="0.55"/>
+        <ellipse cx="318" cy="344" rx="34" ry="4" fill="#fde047" opacity="0.88"/><ellipse cx="318" cy="360" rx="24" ry="3.5" fill="#fde047" opacity="0.72"/><ellipse cx="318" cy="378" rx="16" ry="3" fill="#fde047" opacity="0.55"/>
         <path d="M52 362 Q84 356 116 362 M64 402 Q96 396 128 402" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
       </svg>`,
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="skyP3" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#7dd3fc"/>
-            <stop offset="65%" stop-color="#fef3c7"/>
-            <stop offset="100%" stop-color="#fde68a"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="skyP3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="65%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP3)"/>
         <circle cx="96" cy="280" r="28" fill="#fef08a" opacity="0.95"/>
         <path d="M0 330 L0 290 Q78 256 156 294 Q256 248 346 288 Q386 274 420 292 L420 330 Z" fill="#64748b" opacity="0.45"/>
-        <g fill="#ffffff" opacity="0.8">
-          <circle cx="256" cy="96" r="16"/><circle cx="278" cy="90" r="20"/><circle cx="300" cy="98" r="14"/>
-          <rect x="256" y="94" width="44" height="16" rx="8"/>
-        </g>
+        <g fill="#ffffff" opacity="0.8"><circle cx="256" cy="96" r="16"/><circle cx="278" cy="90" r="20"/><circle cx="300" cy="98" r="14"/><rect x="256" y="94" width="44" height="16" rx="8"/></g>
         <rect x="0" y="330" width="420" height="90" fill="#0284c7"/>
         <path d="M56 356 Q94 350 132 356 M270 378 Q308 372 346 378" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
       </svg>`,
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
-        <defs>
-          <linearGradient id="skyP4" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#60a5fa"/>
-            <stop offset="100%" stop-color="#dbeafe"/>
-          </linearGradient>
-        </defs>
+        <defs><linearGradient id="skyP4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient></defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP4)"/>
         <g fill="#ffffff" opacity="0.92">
-          <circle cx="88" cy="76" r="16"/><circle cx="110" cy="70" r="20"/><circle cx="132" cy="78" r="14"/>
-          <rect x="88" y="74" width="44" height="18" rx="9"/>
-          <circle cx="284" cy="94" r="14"/><circle cx="304" cy="88" r="18"/><circle cx="324" cy="96" r="13"/>
-          <rect x="284" y="92" width="40" height="16" rx="8"/>
+          <circle cx="88" cy="76" r="16"/><circle cx="110" cy="70" r="20"/><circle cx="132" cy="78" r="14"/><rect x="88" y="74" width="44" height="18" rx="9"/>
+          <circle cx="284" cy="94" r="14"/><circle cx="304" cy="88" r="18"/><circle cx="324" cy="96" r="13"/><rect x="284" y="92" width="40" height="16" rx="8"/>
         </g>
-        <rect x="44" y="304" width="56" height="26" fill="#94a3b8" opacity="0.75"/>
-        <rect x="104" y="290" width="40" height="40" fill="#64748b" opacity="0.75"/>
+        <rect x="44" y="304" width="56" height="26" fill="#94a3b8" opacity="0.75"/><rect x="104" y="290" width="40" height="40" fill="#64748b" opacity="0.75"/>
         <path d="M322 330 L322 268 L364 268 L348 288 L322 288" fill="none" stroke="#475569" stroke-width="4" opacity="0.75"/>
         <rect x="300" y="314" width="120" height="16" fill="#64748b" opacity="0.75"/>
         <rect x="0" y="330" width="420" height="90" fill="#0284c7"/>
@@ -1158,10 +1105,7 @@
     upper.innerHTML = uppers[idx];
     floor.style.background = seaFloors[idx];
     floor.style.borderTop = "none";
-    floor.innerHTML = `
-      <svg viewBox="0 0 420 112" width="100%" height="100%" preserveAspectRatio="none">
-        <path d="M20 34 Q55 26 90 34 M280 28 Q320 20 360 28 M140 62 Q180 54 220 62 M310 74 Q355 66 400 74" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
-      </svg>`;
+    floor.innerHTML = `<svg viewBox="0 0 420 112" width="100%" height="100%" preserveAspectRatio="none"><path d="M20 34 Q55 26 90 34 M280 28 Q320 20 360 28 M140 62 Q180 54 220 62 M310 74 Q355 66 400 74" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/></svg>`;
   }
 
   function renderBoat(styleIdx) {
@@ -1457,7 +1401,7 @@
       } else {
         if (variant === 0) {
           svg = `
-            <svg viewBox="12 16 96 124" width="264" height="336" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="228" height="290" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="#9333ea"/>
               <circle cx="60" cy="56" r="24" fill="${skin}"/>
               <circle cx="51" cy="54" r="3" fill="#1f2937"/>
@@ -1467,7 +1411,7 @@
             </svg>`;
         } else if (variant === 1) {
           svg = `
-            <svg viewBox="12 16 96 124" width="264" height="336" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="228" height="290" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L95 114 L25 114 Z" fill="#db2777"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
               <path d="M35 72 Q60 90 88 76 L92 108 Q60 116 28 106 Z" fill="#f9a8d4" opacity="0.9"/>
@@ -1481,7 +1425,7 @@
             </svg>`;
         } else if (variant === 2) {
           svg = `
-            <svg viewBox="12 16 96 124" width="264" height="336" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="228" height="290" preserveAspectRatio="xMidYMax meet">
               <path d="M27 52 C27 19, 93 19, 93 52 Q93 88 60 90 Q27 88 27 52 Z" fill="#0d9488"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
               <circle cx="51" cy="54" r="3" fill="#1f2937"/>
@@ -1494,7 +1438,7 @@
             </svg>`;
         } else if (variant === 3) {
           svg = `
-            <svg viewBox="12 16 96 124" width="264" height="336" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="228" height="290" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="#2563eb"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M38 44 Q60 32 82 44 Q82 34 60 32 Q38 34 38 44 Z" fill="#1e293b"/>
@@ -1506,7 +1450,7 @@
             </svg>`;
         } else {
           svg = `
-            <svg viewBox="12 16 96 124" width="264" height="336" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="228" height="290" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L58 118 L24 102 Z" fill="#d97706"/>
               <path d="M24 96 Q60 112 95 92 L96 116 L24 112 Z" fill="#b45309" opacity="0.85"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
