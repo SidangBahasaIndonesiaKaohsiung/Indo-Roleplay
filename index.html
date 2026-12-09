@@ -92,16 +92,16 @@
       background: #fef3c7;
     }
     .backdrop-upper {
-      position: absolute; top: 0; left: 0; right: 0; bottom: 112px;
+      position: absolute; top: 0; left: 0; right: 0; bottom: 136px;
       z-index: 0; pointer-events: none; overflow: hidden;
     }
     .backdrop-floor {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 112px;
+      position: absolute; left: 0; right: 0; bottom: 0; height: 136px;
       z-index: 0; pointer-events: none; overflow: hidden;
     }
     .door-interior {
-      position: absolute; left: 50%; margin-left: -110px; bottom: 84px;
-      width: 220px; height: 296px; z-index: 0; pointer-events: none;
+      position: absolute; left: 50%; margin-left: -115px; bottom: 128px;
+      width: 230px; height: 336px; z-index: 0; pointer-events: none;
       background: linear-gradient(180deg, #fef3c7 0%, #fde68a 82%, #d97706 82%, #b45309 100%);
     }
     .door-interior.dorm-interior {
@@ -109,8 +109,8 @@
     }
 
     .character-peek {
-      position: absolute; left: 50%; bottom: 84px; z-index: 1;
-      width: 264px; height: 296px;
+      position: absolute; left: 50%; bottom: 128px; z-index: 1;
+      width: 264px; height: 336px;
       opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.95);
       transform-origin: bottom center;
       transition: all 0.5s ease 0.15s;
@@ -119,15 +119,15 @@
     }
     .stage-box.port-bg .character-peek {
       z-index: 4;
-      bottom: 92px;
+      bottom: 132px;
     }
     .stage-box.is-open .character-peek {
       opacity: 1; transform: translateX(-50%) translateY(0) scale(1.06);
     }
 
     .door-panel {
-      position: absolute; left: 50%; margin-left: -118px; bottom: 84px;
-      width: 236px; height: 310px; background: #78350f; border: 9px solid #451a03;
+      position: absolute; left: 50%; margin-left: -123px; bottom: 128px;
+      width: 246px; height: 350px; background: #78350f; border: 9px solid #451a03;
       border-radius: 12px 12px 0 0; z-index: 3;
       box-shadow: 0 14px 28px rgba(0,0,0,0.3);
       transition: transform 0.55s ease; transform-origin: left center;
@@ -359,8 +359,8 @@
     }
 
     .boat-panel {
-      position: absolute; left: 50%; bottom: 82px;
-      width: min(336px, 88vw); height: calc(min(336px, 88vw) * 170 / 220);
+      position: absolute; left: 50%; bottom: 124px;
+      width: min(368px, 90vw); height: calc(min(368px, 90vw) * 170 / 220);
       z-index: 2;
       transform: translateX(-50%);
       transition: transform 0.55s ease;
