@@ -195,7 +195,7 @@
       border: 4px solid #ffedd5;
     }
 
-    /* 工廠宿舍專用鐵門樣式 */
+    /* 工廠宿舍專用鐵門樣式（5種變化） */
     .door-panel.dorm-door {
       background: linear-gradient(160deg, #64748b 0%, #475569 100%);
       border-color: #1e293b;
@@ -247,6 +247,88 @@
     }
     .dorm-vent span {
       display: block; height: 4px; border-radius: 2px; background: #0f172a;
+    }
+
+    /* 宿舍門 1：工廠深綠＋橫長圓角窗＋黃色門牌 */
+    .door-panel.dorm-door.dorm-style-1 {
+      background: linear-gradient(160deg, #166534 0%, #14532d 100%);
+      border-color: #052e16;
+    }
+    .door-panel.dorm-door.dorm-style-1 .dorm-window {
+      width: 100px; height: 34px; border-radius: 17px;
+      border-color: #052e16;
+    }
+    .door-panel.dorm-door.dorm-style-1 .dorm-window::before,
+    .door-panel.dorm-door.dorm-style-1 .dorm-window::after {
+      display: none;
+    }
+    .door-panel.dorm-door.dorm-style-1 .dorm-plate {
+      background: #fef08a; color: #713f12; border-color: #854d0e;
+    }
+    .door-panel.dorm-door.dorm-style-1 .dorm-vent {
+      background: #14532d; border-color: #052e16;
+    }
+
+    /* 宿舍門 2：鋼青藍＋圓形小窗＋不鏽鋼防踢板 */
+    .door-panel.dorm-door.dorm-style-2 {
+      background: linear-gradient(160deg, #0284c7 0%, #0369a1 100%);
+      border-color: #0c4a6e;
+    }
+    .door-panel.dorm-door.dorm-style-2 .dorm-window {
+      width: 54px; height: 54px; border-radius: 50%;
+      border-color: #0c4a6e;
+    }
+    .door-panel.dorm-door.dorm-style-2 .dorm-window::before,
+    .door-panel.dorm-door.dorm-style-2 .dorm-window::after {
+      display: none;
+    }
+    .door-panel.dorm-door.dorm-style-2 .dorm-vent {
+      height: 26px;
+      background: linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%);
+      border-color: #64748b;
+    }
+    .door-panel.dorm-door.dorm-style-2 .dorm-vent span {
+      display: none;
+    }
+
+    /* 宿舍門 3：淺灰米色鋁門＋霧面方窗＋深棕門牌 */
+    .door-panel.dorm-door.dorm-style-3 {
+      background: linear-gradient(160deg, #d6d3d1 0%, #a8a29e 100%);
+      border-color: #57534e;
+    }
+    .door-panel.dorm-door.dorm-style-3 .dorm-window {
+      width: 82px; height: 54px;
+      background: linear-gradient(180deg, #f5f5f4 0%, #cbd5e1 100%);
+      border-color: #57534e;
+    }
+    .door-panel.dorm-door.dorm-style-3 .dorm-window::before,
+    .door-panel.dorm-door.dorm-style-3 .dorm-window::after {
+      background: #78716c;
+    }
+    .door-panel.dorm-door.dorm-style-3 .dorm-plate {
+      background: #78350f; color: #fef3c7; border-color: #451a03;
+    }
+    .door-panel.dorm-door.dorm-style-3 .dorm-vent {
+      background: #57534e; border-color: #44403c;
+    }
+    .door-panel.dorm-door.dorm-style-3 .door-knob {
+      background: #44403c;
+    }
+
+    /* 宿舍門 4：深炭黑防盜鐵門＋直條窗＋橘色門牌 */
+    .door-panel.dorm-door.dorm-style-4 {
+      background: linear-gradient(160deg, #334155 0%, #1e293b 100%);
+      border-color: #0f172a;
+    }
+    .door-panel.dorm-door.dorm-style-4 .dorm-window {
+      width: 46px; height: 64px;
+      border-color: #0f172a;
+    }
+    .door-panel.dorm-door.dorm-style-4 .dorm-plate {
+      background: #f97316; color: #ffffff; border-color: #9a3412;
+    }
+    .door-panel.dorm-door.dorm-style-4 .dorm-vent {
+      background: #1e293b; border-color: #0f172a;
     }
 
     .boat-panel {
@@ -465,7 +547,7 @@
   const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
   const MIC_GRANTED_KEY = "indo_roleplay_mic_granted";
   const GRAMMAR_STORAGE_KEY = "indo_roleplay_grammar_on";
-  const DORM_ROOMS = ["102", "201", "203", "205", "302", "304", "308"];
+  const DORM_ROOMS = ["102", "105", "201", "203", "205", "302", "304", "308"];
 
   // 頁面載入時一律從最頂端開始顯示
   if ("scrollRestoration" in history) {
@@ -673,6 +755,7 @@
   let audioCtx = null;
   let lastPatternIndex = -1;
   let lastHomeDoorStyle = -1;
+  let lastDormDoorStyle = -1;
   let lastBoatStyle = -1;
   let micPermissionState = "unknown";
   let hasWarnedNoIdVoice = false;
@@ -730,6 +813,15 @@
       idx = Math.floor(Math.random() * 5);
     } while (idx === lastHomeDoorStyle);
     lastHomeDoorStyle = idx;
+    return idx;
+  }
+
+  function pickDormDoorStyle() {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * 5);
+    } while (idx === lastDormDoorStyle);
+    lastDormDoorStyle = idx;
     return idx;
   }
 
@@ -1373,7 +1465,7 @@
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
       doorPanel.style.display = "block";
-      doorPanel.className = "door-panel dorm-door";
+      doorPanel.className = "door-panel dorm-door dorm-style-" + pickDormDoorStyle();
       if (homeDetails) homeDetails.style.display = "none";
       if (dormDetails) dormDetails.style.display = "flex";
       if (dormPlate) dormPlate.textContent = pickRandom(DORM_ROOMS);
