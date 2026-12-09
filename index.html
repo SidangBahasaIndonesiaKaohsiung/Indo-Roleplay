@@ -105,9 +105,94 @@
       box-shadow: 0 10px 18px rgba(0,0,0,0.22);
       transition: transform 0.55s ease; transform-origin: left center;
     }
-    .door-knob { width: 15px; height: 15px; background: #fbbf24; border-radius: 50%; position: absolute; right: 15px; top: 50%; }
+    .door-knob { width: 15px; height: 15px; background: #fbbf24; border-radius: 50%; position: absolute; right: 13px; top: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
     .stage-box.is-open .door-panel {
       transform: perspective(650px) rotateY(-86deg) translateX(-20px);
+    }
+
+    /* 一般住家（居家看護）隨機多款門樣式 */
+    .home-details {
+      width: 100%; height: 100%;
+      display: none; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 18px 18px; pointer-events: none;
+    }
+    .home-top-panel, .home-bottom-panel {
+      width: 100px; height: 76px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.12);
+      border: 3px solid rgba(0, 0, 0, 0.22);
+    }
+
+    /* 住家門 0：經典深棕木門 */
+    .door-panel.home-style-0 {
+      background: linear-gradient(165deg, #854d0e 0%, #78350f 100%);
+      border-color: #451a03;
+    }
+
+    /* 住家門 1：清爽水藍＋圓形小窗 */
+    .door-panel.home-style-1 {
+      background: linear-gradient(165deg, #0ea5e9 0%, #0284c7 100%);
+      border-color: #0369a1;
+    }
+    .door-panel.home-style-1 .home-top-panel {
+      width: 74px; height: 74px; border-radius: 50%;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 5px solid #f8fafc;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
+    }
+    .door-panel.home-style-1 .home-bottom-panel {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    /* 住家門 2：森林綠＋暖光方窗 */
+    .door-panel.home-style-2 {
+      background: linear-gradient(165deg, #16a34a 0%, #15803d 100%);
+      border-color: #14532d;
+    }
+    .door-panel.home-style-2 .home-top-panel {
+      height: 68px;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      border: 4px solid #ecfdf5;
+      position: relative;
+    }
+    .door-panel.home-style-2 .home-top-panel::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+      width: 3px; background: #ecfdf5; transform: translateX(-50%);
+    }
+
+    /* 住家門 3：現代象牙白＋直條玻璃＋銀色長把手 */
+    .door-panel.home-style-3 {
+      background: linear-gradient(165deg, #f8fafc 0%, #e2e8f0 100%);
+      border-color: #94a3b8;
+    }
+    .door-panel.home-style-3 .home-details {
+      justify-content: center;
+    }
+    .door-panel.home-style-3 .home-top-panel {
+      width: 34px; height: 146px;
+      background: linear-gradient(180deg, #cbd5e1 0%, #bae6fd 100%);
+      border: 3px solid #64748b;
+      border-radius: 6px;
+    }
+    .door-panel.home-style-3 .home-bottom-panel {
+      display: none;
+    }
+    .door-panel.home-style-3 .door-knob {
+      width: 8px; height: 28px; border-radius: 4px;
+      background: #475569; right: 14px; top: 47%;
+    }
+
+    /* 住家門 4：溫馨赤褐＋圓拱裝飾窗 */
+    .door-panel.home-style-4 {
+      background: linear-gradient(165deg, #b45309 0%, #9a3412 100%);
+      border-color: #431407;
+    }
+    .door-panel.home-style-4 .home-top-panel {
+      width: 86px; height: 78px;
+      border-radius: 44px 44px 4px 4px;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border: 4px solid #ffedd5;
     }
 
     /* 工廠宿舍專用鐵門樣式 */
@@ -302,6 +387,10 @@
 
         <!-- 居家看護・工廠宿舍用門 -->
         <div class="door-panel" id="doorPanel">
+          <div class="home-details" id="homeDetails">
+            <div class="home-top-panel"></div>
+            <div class="home-bottom-panel"></div>
+          </div>
           <div class="dorm-details" id="dormDetails">
             <div class="dorm-top">
               <div class="dorm-window"></div>
@@ -594,6 +683,7 @@
   let cachedVoices = [];
   let audioCtx = null;
   let lastPatternIndex = -1;
+  let lastHomeDoorStyle = -1;
   let micPermissionState = "unknown";
   let hasWarnedNoIdVoice = false;
   let isGrammarCheckOn = true;
@@ -641,6 +731,15 @@
       idx = Math.floor(Math.random() * 5);
     } while (idx === lastPatternIndex);
     lastPatternIndex = idx;
+    return idx;
+  }
+
+  function pickHomeDoorStyle() {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * 5);
+    } while (idx === lastHomeDoorStyle);
+    lastHomeDoorStyle = idx;
     return idx;
   }
 
@@ -1174,6 +1273,7 @@
     const stageBox = document.getElementById("stageBox");
     const doorPanel = document.getElementById("doorPanel");
     const boatPanel = document.getElementById("boatPanel");
+    const homeDetails = document.getElementById("homeDetails");
     const dormDetails = document.getElementById("dormDetails");
     const dormPlate = document.getElementById("dormPlate");
     if (!btn || !stageBox || !doorPanel || !boatPanel) return;
@@ -1183,7 +1283,8 @@
       btn.classList.add("call-mode");
       stageBox.classList.add("port-bg");
       doorPanel.style.display = "none";
-      doorPanel.classList.remove("dorm-door");
+      doorPanel.className = "door-panel";
+      if (homeDetails) homeDetails.style.display = "none";
       if (dormDetails) dormDetails.style.display = "none";
       boatPanel.style.display = "block";
     } else if (scene === "factory") {
@@ -1191,7 +1292,8 @@
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
       doorPanel.style.display = "block";
-      doorPanel.classList.add("dorm-door");
+      doorPanel.className = "door-panel dorm-door";
+      if (homeDetails) homeDetails.style.display = "none";
       if (dormDetails) dormDetails.style.display = "flex";
       if (dormPlate) dormPlate.textContent = pickRandom(DORM_ROOMS);
       boatPanel.style.display = "none";
@@ -1200,7 +1302,8 @@
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
       doorPanel.style.display = "block";
-      doorPanel.classList.remove("dorm-door");
+      doorPanel.className = "door-panel home-style-" + pickHomeDoorStyle();
+      if (homeDetails) homeDetails.style.display = "flex";
       if (dormDetails) dormDetails.style.display = "none";
       boatPanel.style.display = "none";
     }
