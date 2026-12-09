@@ -384,10 +384,35 @@
   let currentSessionId = 0;
   let speechWatchTimer = null;
   let cachedVoices = [];
+  let audioCtx = null;
 
   document.getElementById("ageSelect").addEventListener("change", function () {
     this.classList.remove("needs-age");
   });
+
+  // iPhone (iOS) 向けにタップ操作のタイミングで音声出力を事前アンロック
+  function unlockSpeechOnTap() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+    } catch (e) {}
+
+    if (isIOS && "speechSynthesis" in window) {
+      try {
+        if (!window.speechSynthesis.speaking) {
+          const silent = new SpeechSynthesisUtterance("");
+          silent.lang = "id-ID";
+          silent.volume = 0;
+          window.speechSynthesis.speak(silent);
+        }
+      } catch (e) {}
+    }
+  }
 
   function loadVoices() {
     if ("speechSynthesis" in window) {
@@ -560,6 +585,7 @@
   }
 
   function sendDirectText() {
+    unlockSpeechOnTap();
     if (isWaiting) return;
     const input = document.getElementById("userInput");
     const text = input.value.trim();
@@ -673,6 +699,7 @@
   }
 
   function toggleVoiceInput() {
+    unlockSpeechOnTap();
     if (!recognition) {
       recognition = setupSpeechRecognition();
     }
@@ -686,7 +713,7 @@
       updateMicUI();
     } else {
       wantMicOn = true;
-      stopSpeaking();
+      stopSpeaking(true);
       updateMicUI();
       if (!isWaiting) {
         startRecognitionIfWanted();
@@ -694,13 +721,13 @@
     }
   }
 
-  function stopSpeaking() {
+  function stopSpeaking(shouldCancel = true) {
     isSpeaking = false;
     if (speechWatchTimer) {
       clearInterval(speechWatchTimer);
       speechWatchTimer = null;
     }
-    if ("speechSynthesis" in window) {
+    if (shouldCancel && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
   }
@@ -711,12 +738,13 @@
       return;
     }
 
-    stopSpeaking();
+    const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    stopSpeaking(wasSpeaking);
     isSpeaking = true;
     pauseRecognition();
     updateMicUI();
 
-    setTimeout(() => {
+    const runSpeak = () => {
       if (!isSpeaking) return;
       const uttr = new SpeechSynthesisUtterance(text);
       uttr.lang = "id-ID";
@@ -752,13 +780,19 @@
       let elapsed = 0;
       speechWatchTimer = setInterval(() => {
         elapsed += 300;
-        if (elapsed >= 1500 && !window.speechSynthesis.speaking) {
+        if (elapsed >= 1200 && !window.speechSynthesis.speaking) {
           finishSpeech();
         } else if (elapsed > 20000) {
           finishSpeech();
         }
       }, 300);
-    }, 60);
+    };
+
+    if (isIOS || !wasSpeaking) {
+      runSpeak();
+    } else {
+      setTimeout(runSpeak, 60);
+    }
   }
 
   async function triggerSceneAction() {
@@ -772,6 +806,7 @@
       return;
     }
 
+    unlockSpeechOnTap();
     currentSessionId++;
     const mySession = currentSessionId;
 
@@ -806,7 +841,7 @@
     isWaiting = false;
     wantMicOn = false;
     pauseRecognition();
-    stopSpeaking();
+    stopSpeaking(true);
     updateMicUI();
 
     document.getElementById("stageBox").classList.remove("is-open");
@@ -837,7 +872,10 @@
       speakBtn.type = "button";
       speakBtn.className = "tool-btn";
       speakBtn.textContent = "🔊 朗讀";
-      speakBtn.onclick = () => speakIndonesian(text);
+      speakBtn.onclick = () => {
+        unlockSpeechOnTap();
+        speakIndonesian(text);
+      };
       tools.appendChild(speakBtn);
 
       const transBtn = document.createElement("button");
