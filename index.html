@@ -479,18 +479,17 @@
       border: 1px solid #d1d5db; border-radius: 14px; font-size: 1.25rem; flex-shrink: 0;
     }
     .next-house-btn {
-      width: 56px; height: 58px; padding: 0; flex-shrink: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      background: #fff7ed; color: #9a3412; border: 1px solid #fdba74;
-      border-radius: 14px; font-size: 1.05rem; line-height: 1; font-weight: bold;
+      width: 50px; height: 58px; padding: 0; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #f3f4f6; color: #374151; border: 1px solid #d1d5db;
+      border-radius: 14px;
     }
-    .next-house-btn span { font-size: 0.68rem; line-height: 1; }
-    .next-house-btn:hover { background: #ffedd5; }
+    .next-house-btn:hover { background: #e5e7eb; }
     .text-dock { display: flex; gap: 6px; align-items: center; }
     .text-dock input { flex: 1; min-width: 0; height: 48px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 1rem; }
     .text-dock .btn-primary { height: 48px; padding: 0 12px; border-radius: 10px; flex-shrink: 0; }
     .text-dock .switch-kb-btn { height: 48px; width: 46px; background: #e5e7eb; border-radius: 10px; }
-    .text-dock .next-house-btn { height: 48px; width: 52px; border-radius: 10px; font-size: 0.98rem; }
+    .text-dock .next-house-btn { height: 48px; width: 46px; background: #e5e7eb; border-radius: 10px; }
   </style>
 </head>
 <body>
@@ -594,14 +593,14 @@
           🎤 按一下開始說話
         </button>
         <button type="button" class="switch-kb-btn" onclick="switchToKeyboardMode()" title="改用鍵盤輸入">⌨️</button>
-        <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家">➡️</button>
+       <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家" aria-label="下一家"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
       </div>
 
       <div class="text-dock" id="textDock" style="display:none;">
         <input type="text" id="userInput" placeholder="輸入印尼語..." autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
         <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
         <button type="button" class="switch-kb-btn" onclick="switchToVoiceMode()" title="切回語音按鈕">⌨️</button>
-        <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家">🚪<span>下一家</span></button>
+        <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家" aria-label="下一家"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></button>
       </div>
     </div>
   </div>
@@ -818,10 +817,10 @@
     if (!btn) return;
     if (isGrammarCheckOn) {
       btn.className = "grammar-toggle is-on";
-      btn.textContent = "💡 語順：開";
+      btn.textContent = "語順：開";
     } else {
       btn.className = "grammar-toggle is-off";
-      btn.textContent = "💡 語順：關";
+      btn.textContent = "語順：關";
     }
   }
 
