@@ -410,7 +410,7 @@
     .persona-detail { color: #78350f; }
 
     .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f1f5f9; }
-    .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; }
+    .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; overflow-wrap: break-word; word-break: break-word; }
     .msg-ai { background: #ffffff; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
     .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25); }
     .msg-correction {
@@ -425,6 +425,8 @@
       font-size: 0.92rem;
       line-height: 1.45;
       margin-top: -6px;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
     .correction-reason {
       margin-top: 3px;
@@ -578,7 +580,7 @@
       </div>
 
       <div class="text-dock" id="textDock" style="display:none;">
-        <input type="text" id="userInput" placeholder="輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
+        <input type="text" id="userInput" placeholder="輸入印尼語..." autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
         <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
         <button type="button" class="switch-kb-btn" onclick="switchToVoiceMode()" title="切回語音按鈕">⌨️</button>
       </div>
@@ -789,6 +791,7 @@
   let micStartWatchTimer = null;
   let cachedVoices = [];
   let audioCtx = null;
+  let isSpeechUnlocked = false;
   let lastPatternIndex = -1;
   let lastHomeDoorStyle = -1;
   let lastHomeBgStyle = -1;
@@ -801,9 +804,9 @@
   let isGrammarCheckOn = true;
   let lastGasTouchTime = 0;
 
-  function warmupGas() {
+  function warmupGas(force = false) {
     const now = Date.now();
-    if (now - lastGasTouchTime < 180000) return;
+    if (!force && now - lastGasTouchTime < 120000) return;
     lastGasTouchTime = now;
     fetch(GAS_URL, {
       method: "POST",
@@ -1280,6 +1283,14 @@
     ageSelect.focus();
   }
 
+  function setAudioSessionType(type) {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== type) {
+        navigator.audioSession.type = type;
+      }
+    } catch (e) {}
+  }
+
   function unlockAudioContext() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1291,14 +1302,19 @@
   }
 
   function unlockSpeechOnTap() {
+    setAudioSessionType("playback");
     unlockAudioContext();
-    if (isIOS && "speechSynthesis" in window) {
+    if (isIOS && "speechSynthesis" in window && !isSpeechUnlocked) {
       try {
-        if (!window.speechSynthesis.speaking) {
-          const silent = new SpeechSynthesisUtterance("");
+        if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+          const silent = new SpeechSynthesisUtterance(" ");
           silent.lang = "id-ID";
           silent.volume = 0;
+          silent.rate = 10;
+          silent.onstart = () => { isSpeechUnlocked = true; };
+          silent.onend = () => { isSpeechUnlocked = true; };
           window.speechSynthesis.speak(silent);
+          isSpeechUnlocked = true;
         }
       } catch (e) {}
     }
@@ -1985,6 +2001,7 @@
       return;
     }
 
+    setAudioSessionType("play-and-record");
     pauseRecognition();
     const rec = createSpeechRecognition(retryCount);
     recognition = rec;
@@ -2056,10 +2073,20 @@
       updateMicUI();
     } else {
       if (isWaiting) return;
+      unlockSpeechOnTap();
+      const wasSpeakingNow = isSpeaking || ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
       wantMicOn = true;
       stopSpeaking(true);
       updateMicUI();
-      startRecognitionIfWanted();
+      if (isIOS && wasSpeakingNow) {
+        setTimeout(() => {
+          if (wantMicOn && !isWaiting && !isSpeaking) {
+            startRecognitionIfWanted();
+          }
+        }, 180);
+      } else {
+        startRecognitionIfWanted();
+      }
     }
   }
 
@@ -2078,7 +2105,7 @@
     }
   }
 
-  function speakIndonesian(text) {
+  function speakIndonesian(text, fromUserTap = false) {
     const cleanSpeakText = String(text || "").trim();
     if (!cleanSpeakText) return;
 
@@ -2086,6 +2113,9 @@
       if (!isIOS) startRecognitionIfWanted();
       return;
     }
+
+    setAudioSessionType("playback");
+    unlockAudioContext();
 
     const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
     if (wasSpeaking) {
@@ -2109,6 +2139,7 @@
 
       const uttr = new SpeechSynthesisUtterance(cleanSpeakText);
       uttr.lang = "id-ID";
+      uttr.volume = 1;
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
 
       const isMaleScene = currentScene === "factory" || currentScene === "port";
@@ -2119,7 +2150,10 @@
         appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
       }
 
-      if (voice) uttr.voice = voice;
+      if (voice) {
+        uttr.voice = voice;
+        uttr.lang = voice.lang || "id-ID";
+      }
       uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
 
       let startedOnce = false;
@@ -2139,6 +2173,7 @@
 
       uttr.onstart = () => {
         startedOnce = true;
+        isSpeechUnlocked = true;
       };
       uttr.onend = finishSpeech;
       uttr.onerror = finishSpeech;
@@ -2159,7 +2194,6 @@
           startedOnce = true;
         }
 
-        // 起動待ちを考慮し、開始後または3500ms経過後に停止していれば終了とみなす
         if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
           finishSpeech();
         } else if (elapsed > 25000) {
@@ -2168,14 +2202,17 @@
       }, 300);
     };
 
-    if (isIOS) {
-      setTimeout(runSpeak, wasSpeaking ? 180 : 120);
+    if (fromUserTap && !wasSpeaking) {
+      runSpeak();
+    } else if (isIOS) {
+      setTimeout(runSpeak, wasSpeaking ? 150 : 60);
     } else if (!wasSpeaking) {
       runSpeak();
     } else {
       setTimeout(runSpeak, 80);
     }
   }
+
   async function triggerSceneAction() {
     const actionBtn = document.getElementById("actionBtn");
     if (actionBtn && actionBtn.disabled) return;
@@ -2188,7 +2225,7 @@
 
     if (actionBtn) actionBtn.disabled = true;
 
-    warmupGas();
+    warmupGas(true);
     unlockSpeechOnTap();
     currentSessionId++;
     const mySession = currentSessionId;
@@ -2227,6 +2264,7 @@
     pauseRecognition();
     stopSpeaking(true);
     switchToVoiceMode();
+    warmupGas(true);
 
     const actionBtn = document.getElementById("actionBtn");
     if (actionBtn) actionBtn.disabled = false;
@@ -2270,8 +2308,7 @@
     speakBtn.className = "tool-btn";
     speakBtn.textContent = "🔊 朗讀";
     speakBtn.onclick = () => {
-      unlockSpeechOnTap();
-      speakIndonesian(fixedText);
+      speakIndonesian(fixedText, true);
     };
     tools.appendChild(speakBtn);
     box.appendChild(tools);
@@ -2306,8 +2343,7 @@
       speakBtn.className = "tool-btn";
       speakBtn.textContent = "🔊 朗讀";
       speakBtn.onclick = () => {
-        unlockSpeechOnTap();
-        speakIndonesian(text);
+        speakIndonesian(text, true);
       };
       tools.appendChild(speakBtn);
 
@@ -2384,6 +2420,8 @@
   async function fetchGrammarHintAsync(userText, mySession, userMsgEl) {
     const cleanText = String(userText || "").trim();
     if (!cleanText || !isGrammarCheckOn) return;
+    if (userMsgEl && userMsgEl.dataset.grammarChecked === "1") return;
+    if (userMsgEl) userMsgEl.dataset.grammarChecked = "1";
 
     try {
       const res = await fetch(GAS_URL, {
@@ -2418,16 +2456,12 @@
     const lastUserText = lastUserMsg ? String(lastUserMsg.text || "").trim() : "";
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
-    if (isGrammarCheckOn && lastUserText) {
-      fetchGrammarHintAsync(lastUserText, mySession, userMsgEl);
-    }
-
     try {
       lastGasTouchTime = Date.now();
       const res = await fetch(GAS_URL, {
         method: "POST",
         body: JSON.stringify({
-          messages: historyToSend,
+          messages: historyToSend.slice(-16),
           persona: currentPersona,
           level: level,
           visitorAge: visitorAge
@@ -2453,6 +2487,10 @@
         persona: currentPersona
       });
       speakIndonesian(data.reply);
+
+      if (isGrammarCheckOn && lastUserText) {
+        fetchGrammarHintAsync(lastUserText, mySession, userMsgEl);
+      }
     } catch (err) {
       if (mySession !== currentSessionId) return;
       loadingEl.remove();
@@ -2472,7 +2510,7 @@
   updateActionButton(currentScene);
   renderCharacterPeek(currentScene, Math.floor(Math.random() * 5));
   scrollToTopNow();
-  setTimeout(warmupGas, 300);
+  warmupGas(true);
 </script>
 </body>
 </html>
