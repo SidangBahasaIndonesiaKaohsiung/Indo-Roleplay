@@ -8,32 +8,49 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     body { margin: 0; background: #f3f4f6; color: #1f2937; display: flex; justify-content: center; min-height: 100vh; }
     .app { width: 100%; max-width: 540px; height: 100vh; height: 100dvh; background: #fff; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-    header { background: #1e3a8a; color: #fff; padding: 16px; text-align: center; flex-shrink: 0; }
-    header h1 { margin: 0; font-size: 1.2rem; }
-    .controls { padding: 12px 16px; background: #e5e7eb; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; flex-shrink: 0; }
-    select, button { padding: 10px 14px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 1rem; cursor: pointer; }
+    header { background: #1e3a8a; color: #fff; padding: 14px 16px; text-align: center; flex-shrink: 0; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .controls { padding: 10px 14px; background: #e5e7eb; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .control-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    select, button { padding: 8px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.92rem; cursor: pointer; background: #fff; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
-    .btn-bell { background: #f59e0b; color: #fff; border: none; font-weight: bold; font-size: 1.1rem; width: 100%; padding: 16px; margin-top: 12px; }
-    .btn-bell:hover { background: #d97706; }
+    .btn-knock { background: #b45309; color: #fff; border: none; font-weight: bold; font-size: 1.15rem; width: 100%; padding: 16px; margin-top: 14px; }
+    .btn-knock:hover { background: #92400e; }
+    .btn-knock:disabled { background: #9ca3af; cursor: not-allowed; }
 
     /* 門口畫面 */
-    .door-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .door-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 20px; text-align: center; overflow-y: auto; }
     .door-box {
-      width: 180px; height: 260px; background: #78350f; border: 8px solid #451a03;
+      width: 135px; height: 185px; background: #78350f; border: 8px solid #451a03;
       border-radius: 8px 8px 0 0; position: relative; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 15px rgba(0,0,0,0.2); transition: transform 0.5s ease;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.2); transition: transform 0.5s ease; flex-shrink: 0;
     }
-    .door-knob { width: 16px; height: 16px; background: #fbbf24; border-radius: 50%; position: absolute; right: 16px; top: 50%; }
+    .door-knob { width: 13px; height: 13px; background: #fbbf24; border-radius: 50%; position: absolute; right: 13px; top: 50%; }
     .door-open { transform: perspective(600px) rotateY(-65deg); transform-origin: left; }
+
+    /* 對象與地點選擇按鈕區 */
+    .scene-picker { width: 100%; margin-top: 16px; }
+    .scene-picker-label { font-size: 0.95rem; font-weight: bold; color: #374151; margin-bottom: 8px; }
+    .scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .scene-btn {
+      padding: 12px 8px; border: 2px solid #d1d5db; border-radius: 10px;
+      background: #f9fafb; color: #374151; font-size: 0.95rem; font-weight: bold; transition: all 0.15s;
+      line-height: 1.3;
+    }
+    .scene-btn small { display: block; font-size: 0.78rem; font-weight: normal; opacity: 0.85; margin-top: 2px; }
+    .scene-btn.active-random { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .scene-btn.active-caregiver { background: #fdf2f8; border-color: #db2777; color: #be185d; }
+    .scene-btn.active-factory { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
+    .scene-btn.active-port { background: #ecfeff; border-color: #0891b2; color: #0e7490; }
 
     /* 對話畫面 */
     .chat-screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
-    .persona-bar { background: #fef3c7; padding: 12px 16px; font-size: 0.92rem; border-bottom: 1px solid #fde68a; flex-shrink: 0; line-height: 1.5; }
-    .persona-title { color: #92400e; font-weight: bold; margin-bottom: 4px; }
+    .persona-bar { background: #fef3c7; padding: 10px 14px; font-size: 0.9rem; border-bottom: 1px solid #fde68a; flex-shrink: 0; line-height: 1.45; }
+    .persona-title { color: #92400e; font-weight: bold; margin-bottom: 3px; }
     .persona-detail { color: #78350f; }
 
-    .messages { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
     .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; }
     .msg-ai { background: #f3f4f6; align-self: flex-start; border-bottom-left-radius: 4px; }
     .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
@@ -55,14 +72,25 @@
   </header>
 
   <div class="controls">
-    <div>
-      <label for="levelSelect">程度：</label>
-      <select id="levelSelect">
-        <option value="beginner">初級（慢速・簡單）</option>
-        <option value="intermediate">中級（自然對話・含口語）</option>
-      </select>
+    <div class="control-group">
+      <div>
+        <label for="sceneSelect">場景：</label>
+        <select id="sceneSelect" onchange="syncSceneButtons(this.value)">
+          <option value="random">🎲 隨機全部</option>
+          <option value="caregiver">🏠 居家看護（女）</option>
+          <option value="factory">🏭 工廠宿舍（男）</option>
+          <option value="port">⚓ 漁港船員（男）</option>
+        </select>
+      </div>
+      <div>
+        <label for="levelSelect">程度：</label>
+        <select id="levelSelect">
+          <option value="beginner">初級（慢速・簡單）</option>
+          <option value="intermediate">中級（自然對話・含口語）</option>
+        </select>
+      </div>
     </div>
-    <button onclick="resetToDoor()">下一家 ➔</button>
+    <button type="button" onclick="resetToDoor()">下一家 ➔</button>
   </div>
 
   <!-- 門口畫面 -->
@@ -70,14 +98,36 @@
     <div class="door-box" id="doorBox">
       <div class="door-knob"></div>
     </div>
-    <p style="margin-top: 20px; color: #4b5563;">按下電鈴，看看會是誰來開門吧！</p>
-    <button class="btn-bell" onclick="ringBell()">🔔 按電鈴</button>
+
+    <div class="scene-picker">
+      <div class="scene-picker-label">請選擇要拜訪的地點與對象（每次AI隨機產生不同人物）：</div>
+      <div class="scene-grid">
+        <button type="button" class="scene-btn active-random" id="btnSceneRandom" onclick="setScene('random')">
+          🎲 隨機全部
+          <small>不限地點與男女</small>
+        </button>
+        <button type="button" class="scene-btn" id="btnSceneCaregiver" onclick="setScene('caregiver')">
+          🏠 居家看護・幫傭
+          <small>一般住家（女性）</small>
+        </button>
+        <button type="button" class="scene-btn" id="btnSceneFactory" onclick="setScene('factory')">
+          🏭 工廠宿舍
+          <small>工廠作業員（男性）</small>
+        </button>
+        <button type="button" class="scene-btn" id="btnScenePort" onclick="setScene('port')">
+          ⚓ 漁港・漁船
+          <small>港口與船員（男性）</small>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="btn-knock" id="knockBtn" onclick="knockDoor()">✊ 敲門</button>
   </div>
 
   <!-- 對話畫面 -->
   <div class="chat-screen" id="chatScreen">
     <div class="persona-bar">
-      <div class="persona-title">👤 這次的對象背景：</div>
+      <div class="persona-title">👤 這次開門的對象背景：</div>
       <div class="persona-detail" id="personaDetail"></div>
     </div>
 
@@ -94,13 +144,49 @@
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
-  const PERSONAS = [
-    "30歲出頭的伊斯蘭教女性。在台灣照顧阿嬤已經第2年。信仰程度一般，有禮貌且個性溫和。現在剛好在休息，有時間可以聊天。",
-    "40多歲的伊斯蘭教女性。戴著頭巾（Hijab），每天五次禮拜從不間斷的虔誠穆斯林。對神明與道德的話題會抱持敬意傾聽，但對自己的信仰很有自信。",
-    "20歲後半的基督徒（新教）女性。來自印尼東部。剛來台灣第1年，有點想家。對聖經和神明的話題感到親切，會面帶微笑回應。",
-    "30歲後半的伊斯蘭教女性。一邊照顧阿公一邊做家事，看起來有點忙碌。一開始會比較有戒心、回答簡短，但如果對方的印尼語很客氣有禮貌，會慢慢敞開心房。",
-    "20歲出頭的伊斯蘭教女性。個性開朗健談。對宗教戒律沒有那麼嚴格，比較容易對在台灣的生活、家人的話題，以及人生幸福等主題感興趣。"
+  // ① 居家看護・幫傭（女性 10 人・含20代前半〜50代及家庭子女設定）
+  const CAREGIVER_PERSONAS = [
+    "【居家看護・女性・22歲・穆斯林】未婚，來自中爪哇農村。第一次出國來台灣照顧阿嬤才8個月，印尼語標準但帶點年輕人語氣。很想念父母，對人客氣帶點害羞。",
+    "【居家看護・女性・24歲・基督徒】未婚，來自印尼東部（努沙登加拉）。來台1年多，照顧行動不便的長輩。對聖經與神明話題感到親切，會面帶微笑傾聽。",
+    "【居家看護與家務・女性・31歲・穆斯林】已婚，在印尼老家有一個5歲的女兒交給媽媽照顧。來台第3年，一邊顧阿公一邊忙家事，聊到孩子與家庭時特別有共鳴。",
+    "【居家看護・女性・34歲・穆斯林】已婚，印尼家裡有兩個國小年紀的孩子。戴著頭巾（Hijab），每天按時禮拜，個性溫和有禮，但對宗教有自己的堅持。",
+    "【居家看護・女性・37歲・基督徒】已婚，丈夫在印尼打零工，自己來台灣賺錢養兩個小孩。個性務實堅強，剛推阿嬤散步回來在門口休息，願意聊生活與信仰盼望。",
+    "【居家看護・女性・42歲・穆斯林】已婚，孩子已經讀國中了。在台灣工作超過6年，國台語也能通幾句。一開始會禮貌性保持距離，確認對方真誠後才願意多聊。",
+    "【居家看護・女性・46歲・虔誠穆斯林】已婚，有三個孩子，大兒子剛出社會。性格穩重、重視道德與家庭責任，對神明與人生意義的話題會認真思考。",
+    "【居家看護・女性・51歲・穆斯林】50多歲的資深看護，在印尼已經當阿嬤了，孩子都已成家。為了幫家裡多存點退休金來台灣照顧長輩，講話像親切的阿姨，人生閱歷豐富。",
+    "【居家看護・女性・54歲・虔誠基督徒】50多歲的基督徒阿姨，子女在印尼都已長大獨立。在台照顧臥床長輩多年，很有愛心與耐心，對聖經教導與神的大愛非常熟悉。",
+    "【居家看護・女性・28歲・穆斯林】已婚但還沒有小孩，來台灣第2年。個性開朗健談，信仰態度自然不拘謹，喜歡聊台灣生活點滴與人生幸福的話題。"
   ];
+
+  // ② 工廠宿舍（男性 10 人・含20代〜50代及家庭子女設定）
+  const FACTORY_PERSONAS = [
+    "【工廠宿舍・男性・23歲・穆斯林】未婚，來自東爪哇。剛來台灣在金屬加工廠工作半年，在宿舍門口滑手機休息。個性單純直率，對外來訪客好奇又客氣。",
+    "【工廠宿舍・男性・26歲・穆斯林】未婚，在電子零件工廠上班第2年，存錢準備回印尼結婚。個性隨和好相處，喜歡聊台灣工作生活與未來規劃。",
+    "【工廠宿舍・男性・29歲・基督徒】已婚，印尼老家有剛滿1歲的寶寶。在塑膠射出工廠輪班，剛下班在宿舍外透氣，想念妻兒，對安慰人心與信仰話題接受度高。",
+    "【工廠宿舍・男性・32歲・穆斯林】已婚，印尼家裡有兩個年幼的孩子。在機械工廠工作第4年，作息規律、重視禮拜與誠信，聊到家庭責任與做人道理時很認真。",
+    "【工廠宿舍・男性・35歲・穆斯林】已婚，有兩個讀國小的孩子。在工廠擔任小組長，講話有條理，剛開始稍微謹慎，但對方態度尊重就會禮貌交流。",
+    "【工廠宿舍・男性・39歲・虔誠穆斯林】已婚，有三個孩子。在工廠任職多年，非常重視齋戒與禮拜，對敬畏神、行善與家庭教育的話題很有共鳴。",
+    "【工廠宿舍・男性・43歲・穆斯林】已婚，大孩子在印尼讀高中。工作辛苦但性格樂觀，下班後喜歡在宿舍門口喝咖啡聊天，對人生平安與幸福感興趣。",
+    "【工廠宿舍・男性・48歲・基督徒】已婚，兩個孩子都快成年了。在傳統產業工廠做技術工，為人沉穩重情義，在家鄉有去教會的習慣，樂意聊信仰。",
+    "【工廠宿舍・男性・52歲・穆斯林】50多歲的大哥，在印尼已有孫子，為了幫子女分擔家計仍來台灣工廠打拚。講話穩重客氣，看重真誠的關懷與人情味。",
+    "【工廠宿舍・男性・55歲・虔誠穆斯林】50多歲的資深作業員，子女皆已成家立業。平時按時禮拜、生活簡單規律，對神明與道德修養的話題抱持敬意傾聽。"
+  ];
+
+  // ③ 漁港・漁船（男性 10 人・クリスチャン多め・含20代〜50代及家庭子女設定）
+  const PORT_PERSONAS = [
+    "【漁港船員・男性・22歲・基督徒】未婚，來自北蘇拉威西（萬鴉老一帶）。第一次上遠洋漁船工作，剛靠岸在碼頭邊休息。個性活潑直接，在老家常去教會。",
+    "【漁港作業員・男性・25歲・基督徒】未婚，在漁港幫忙整理漁獲與補網。性格熱情友善，剛洗完澡在港邊吹風，聽懂簡單的印尼語就會很開心回應。",
+    "【漁港船員・男性・29歲・基督徒】已婚，印尼老家有妻子和2歲的兒子。平時出海捕魚辛苦，靠岸時在船邊休息，聊到家人平安與神的看顧時很有感觸。",
+    "【漁港船員・男性・33歲・基督徒】已婚，印尼家裡有兩個小孩。個性豪爽直率，在海上經歷過風浪，對聖經故事與祈禱很有親切感。",
+    "【漁港船員・男性・36歲・穆斯林】已婚，有兩個讀國小的孩子。在漁港負責搬運與船務整理，體力活多、講話簡潔有力，對真誠關懷與家庭話題願意停下來聽。",
+    "【漁港船員・男性・41歲・虔誠基督徒】已婚，有三個孩子。資深船員，在船上常帶年輕船員一起禱告，講話沉穩溫暖，對聖經與信仰交流非常歡迎。",
+    "【漁港船員・男性・45歲・基督徒】已婚，兩個孩子在印尼讀國中。出海多年、性格豁達，喜歡在碼頭邊和人聊天放鬆，對人生盼望的話題很有興趣。",
+    "【漁港船員・男性・48歲・穆斯林】已婚，大女兒已經大學畢業。性格務實穩重，對不同宗教保持尊重，聊到家庭幸福與平安時態度友善。",
+    "【漁港老船員・男性・52歲・基督徒】50多歲的資深船員，在印尼已經當阿公了。跑船半輩子，個性像親切的叔叔，深信海上平安都靠神的保佑。",
+    "【漁港老船員・男性・56歲・虔誠基督徒】50多歲的基督徒老船員，子女都已成家。見過世面、講話有智慧又慈祥，看到有人用印尼語來關心船員會非常高興。"
+  ];
+
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
 
   let currentPersona = "";
   let chatHistory = [];
@@ -110,8 +196,44 @@
   let recognition = null;
   let isListening = false;
   let processedResultIndex = 0;
+  let latestTranscriptBuffer = "";
   let currentSessionId = 0;
   let speechWatchTimer = null;
+
+  function setScene(scene) {
+    document.getElementById("sceneSelect").value = scene;
+    syncSceneButtons(scene);
+  }
+
+  function syncSceneButtons(scene) {
+    const map = {
+      random: ["btnSceneRandom", "active-random"],
+      caregiver: ["btnSceneCaregiver", "active-caregiver"],
+      factory: ["btnSceneFactory", "active-factory"],
+      port: ["btnScenePort", "active-port"]
+    };
+
+    Object.keys(map).forEach(key => {
+      const btn = document.getElementById(map[key][0]);
+      if (!btn) return;
+      btn.className = "scene-btn" + (key === scene ? " " + map[key][1] : "");
+    });
+  }
+
+  function pickBasePersonaByScene() {
+    const scene = document.getElementById("sceneSelect").value;
+    if (scene === "caregiver") {
+      return CAREGIVER_PERSONAS[Math.floor(Math.random() * CAREGIVER_PERSONAS.length)];
+    }
+    if (scene === "factory") {
+      return FACTORY_PERSONAS[Math.floor(Math.random() * FACTORY_PERSONAS.length)];
+    }
+    if (scene === "port") {
+      return PORT_PERSONAS[Math.floor(Math.random() * PORT_PERSONAS.length)];
+    }
+    const all = [...CAREGIVER_PERSONAS, ...FACTORY_PERSONAS, ...PORT_PERSONAS];
+    return all[Math.floor(Math.random() * all.length)];
+  }
 
   // 游標自動移至輸入框
   function focusInput() {
@@ -136,7 +258,7 @@
       } else if (isSpeaking) {
         input.placeholder = "🔊 對方正在說話...（說完自動恢復收音）";
       } else if (isListening) {
-        input.placeholder = "🎤 麥克風已開啟（收音中... 按 ⏹ 關閉）";
+        input.placeholder = "🎤 麥克風已開啟（說完自動傳送，按 ⏹ 關閉）";
       } else {
         input.placeholder = "🎤 麥克風準備中...";
       }
@@ -147,20 +269,32 @@
     }
   }
 
-  // 設定語音辨識（印尼語・連續收音）
+  function flushVoiceToSend() {
+    if (!wantMicOn || isWaiting || isSpeaking) return;
+    const input = document.getElementById("userInput");
+    const text = (latestTranscriptBuffer || input.value || "").trim();
+    latestTranscriptBuffer = "";
+    if (!text) return;
+
+    input.value = text;
+    sendMessage();
+  }
+
+  // 設定語音辨識（印尼語・自動傳送）
   function setupSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return null;
 
     const rec = new SpeechRecognition();
     rec.lang = "id-ID";
-    rec.continuous = true;
+    rec.continuous = !isIOS;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
       isListening = true;
       processedResultIndex = 0;
+      latestTranscriptBuffer = "";
       updateMicUI();
     };
 
@@ -183,10 +317,12 @@
 
       const input = document.getElementById("userInput");
       if (finalText.trim()) {
-        input.value = finalText.trim();
-        sendMessage();
-      } else if (interimText) {
-        input.value = interimText;
+        latestTranscriptBuffer = finalText.trim();
+        input.value = latestTranscriptBuffer;
+        flushVoiceToSend();
+      } else if (interimText.trim()) {
+        latestTranscriptBuffer = interimText.trim();
+        input.value = latestTranscriptBuffer;
       }
     };
 
@@ -206,11 +342,14 @@
 
     rec.onend = () => {
       isListening = false;
+      if (latestTranscriptBuffer.trim() && wantMicOn && !isWaiting && !isSpeaking) {
+        flushVoiceToSend();
+      }
       updateMicUI();
       if (wantMicOn && !isWaiting && !isSpeaking) {
         setTimeout(() => {
           startRecognitionIfWanted();
-        }, 300);
+        }, 250);
       }
     };
 
@@ -238,6 +377,7 @@
   }
 
   function pauseRecognition() {
+    latestTranscriptBuffer = "";
     if (isListening && recognition) {
       try {
         recognition.abort();
@@ -268,32 +408,6 @@
         startRecognitionIfWanted();
       }
     }
-  }
-
-  // 電鈴音效
-  function playDoorSound() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const now = ctx.currentTime;
-
-      const osc1 = ctx.createOscillator();
-      const gain1 = ctx.createGain();
-      osc1.type = "sine";
-      osc1.frequency.setValueAtTime(659.25, now);
-      gain1.gain.setValueAtTime(0.3, now);
-      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-      osc1.connect(gain1); gain1.connect(ctx.destination);
-      osc1.start(now); osc1.stop(now + 0.5);
-
-      const osc2 = ctx.createOscillator();
-      const gain2 = ctx.createGain();
-      osc2.type = "sine";
-      osc2.frequency.setValueAtTime(523.25, now + 0.35);
-      gain2.gain.setValueAtTime(0.3, now + 0.35);
-      gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
-      osc2.connect(gain2); gain2.connect(ctx.destination);
-      osc2.start(now + 0.35); osc2.stop(now + 1.0);
-    } catch (e) {}
   }
 
   function stopSpeaking() {
@@ -354,31 +468,63 @@
     }, 60);
   }
 
-  function ringBell() {
+  // 敲門後由 AI 動態隨機生成新的人物細節（若失敗則使用30人精選庫備援）
+  async function knockDoor() {
     if (GAS_URL === "YOUR_GAS_WEB_APP_URL_HERE") {
       alert("請在 HTML 內的 GAS_URL 設定 Google Apps Script 的網址！");
       return;
     }
 
+    const knockBtn = document.getElementById("knockBtn");
+    if (knockBtn.disabled) return;
+
     currentSessionId++;
     const mySession = currentSessionId;
 
-    playDoorSound();
+    knockBtn.disabled = true;
+    knockBtn.textContent = "🎲 正在隨機安排開門對象...";
     document.getElementById("doorBox").classList.add("door-open");
 
-    currentPersona = PERSONAS[Math.floor(Math.random() * PERSONAS.length)];
+    const fallbackPersona = pickBasePersonaByScene();
+    const scene = document.getElementById("sceneSelect").value;
+    const randomSeed = Math.floor(Math.random() * 1000000);
+
+    let generatedPersona = fallbackPersona;
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "generatePersona",
+          scene: scene,
+          basePersona: fallbackPersona,
+          seed: randomSeed
+        })
+      });
+      const data = await res.json();
+      if (data && data.persona) {
+        generatedPersona = data.persona;
+      }
+    } catch (e) {
+      // 若網路或 API 暫時忙碌，直接使用備援設定不中斷
+      generatedPersona = fallbackPersona;
+    }
+
+    if (mySession !== currentSessionId) return;
+
+    knockBtn.disabled = false;
+    knockBtn.textContent = "✊ 敲門";
+
+    currentPersona = generatedPersona;
     document.getElementById("personaDetail").textContent = currentPersona;
 
     chatHistory = [];
     document.getElementById("messages").innerHTML = "";
 
-    setTimeout(() => {
-      if (mySession !== currentSessionId) return;
-      document.getElementById("doorScreen").style.display = "none";
-      document.getElementById("chatScreen").style.display = "flex";
-      appendMessage("🚪 門打開了！請先用印尼語向對方打招呼吧。", "hint");
-      focusInput();
-    }, 900);
+    document.getElementById("doorScreen").style.display = "none";
+    document.getElementById("chatScreen").style.display = "flex";
+    appendMessage("🚪 門打開了！請先用印尼語向對方打招呼吧。", "hint");
+    focusInput();
   }
 
   function resetToDoor() {
@@ -388,6 +534,13 @@
     pauseRecognition();
     stopSpeaking();
     updateMicUI();
+
+    const knockBtn = document.getElementById("knockBtn");
+    if (knockBtn) {
+      knockBtn.disabled = false;
+      knockBtn.textContent = "✊ 敲門";
+    }
+
     document.getElementById("doorBox").classList.remove("door-open");
     document.getElementById("chatScreen").style.display = "none";
     document.getElementById("doorScreen").style.display = "flex";
@@ -440,6 +593,7 @@
     if (!text) return;
 
     const mySession = currentSessionId;
+    latestTranscriptBuffer = "";
     input.value = "";
     appendMessage(text, "user");
     chatHistory.push({ role: "user", text: text });
