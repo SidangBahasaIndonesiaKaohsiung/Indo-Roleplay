@@ -11,13 +11,13 @@
     header { background: #1e3a8a; color: #fff; padding: 14px 16px; text-align: center; flex-shrink: 0; }
     header h1 { margin: 0; font-size: 1.15rem; }
 
-    /* 上方控制列：程度（左）・年齡（中）・下一家（右） */
+    /* 上方控制列：程度（左）・你的年齡（中）・下一家（右） */
     .controls {
       padding: 8px 10px; background: #e5e7eb; display: flex; gap: 6px;
       align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap;
     }
-    .control-item { display: flex; align-items: center; gap: 4px; font-size: 0.88rem; white-space: nowrap; }
-    select, button { padding: 7px 8px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.88rem; cursor: pointer; background: #fff; }
+    .control-item { display: flex; align-items: center; gap: 3px; font-size: 0.84rem; white-space: nowrap; }
+    select, button { padding: 6px 7px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.84rem; cursor: pointer; background: #fff; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
 
@@ -140,7 +140,7 @@
     </div>
 
     <div class="control-item">
-      <label for="ageSelect">年齡：</label>
+      <label for="ageSelect">你的年齡：</label>
       <select id="ageSelect">
         <option value="young">20多歲以下</option>
         <option value="middle" selected>30～40多歲</option>
@@ -386,6 +386,40 @@
   let latestVoiceText = "";
   let currentSessionId = 0;
   let speechWatchTimer = null;
+  let cachedVoices = [];
+
+  function loadVoices() {
+    if ("speechSynthesis" in window) {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+  }
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function pickIndonesianVoice(isMale) {
+    const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+    const idVoices = voices.filter(v =>
+      (v.lang && v.lang.toLowerCase().startsWith("id")) ||
+      (v.name && v.name.toLowerCase().includes("indonesia"))
+    );
+    if (!idVoices.length) return { voice: null, matchedGender: false };
+
+    const maleKeywords = ["ardi", "andika", "male", "pria", "laki", "budi", "rizky", "putra", "anto"];
+    const femaleKeywords = ["gadis", "damayanti", "female", "wanita", "perempuan", "sari", "dewi", "putri", "google bahasa indonesia"];
+
+    if (isMale) {
+      const maleVoice = idVoices.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k)));
+      if (maleVoice) return { voice: maleVoice, matchedGender: true };
+      const localVoice = idVoices.find(v => v.localService);
+      return { voice: localVoice || idVoices[0], matchedGender: false };
+    } else {
+      const femaleVoice = idVoices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+      if (femaleVoice) return { voice: femaleVoice, matchedGender: true };
+      return { voice: idVoices[0], matchedGender: false };
+    }
+  }
 
   function renderCharacterPeek(scene, seed = 0) {
     const container = document.getElementById("characterPeek");
@@ -686,6 +720,18 @@
       const uttr = new SpeechSynthesisUtterance(text);
       uttr.lang = "id-ID";
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
+
+      // 宿舎・漁港は男性の声、居家看護は女性の声に設定
+      const isMaleScene = currentScene === "factory" || currentScene === "port";
+      const { voice, matchedGender } = pickIndonesianVoice(isMaleScene);
+      if (voice) {
+        uttr.voice = voice;
+      }
+      if (isMaleScene) {
+        uttr.pitch = matchedGender ? 1.0 : 0.72;
+      } else {
+        uttr.pitch = 1.05;
+      }
 
       const finishSpeech = () => {
         if (!isSpeaking) return;
