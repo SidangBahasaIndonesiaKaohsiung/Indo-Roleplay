@@ -12,13 +12,13 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #f3f4f6; color: #1f2937;
+      overflow: hidden; background: #e2e8f0; color: #1f2937;
     }
     body { display: flex; justify-content: center; }
     .app {
       width: 100%; max-width: 540px; height: 100%; height: 100dvh;
-      background: #fff; display: flex; flex-direction: column;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden;
+      background: #f8fafc; display: flex; flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1); overflow: hidden;
     }
     header {
       background: #1e3a8a; color: #fff;
@@ -63,25 +63,38 @@
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
 
-    /* 門口／船隻畫面 */
+    /* 門口／船隻畫面（依場景切換自然底色） */
     .door-screen {
       flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: space-between; padding: 16px 18px max(14px, env(safe-area-inset-bottom)); text-align: center; overflow-y: auto;
+      justify-content: space-between; padding: 16px 18px max(14px, env(safe-area-inset-bottom));
+      text-align: center; overflow-y: auto; transition: background 0.3s ease;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
     }
+    .door-screen.scene-caregiver {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+    }
+    .door-screen.scene-factory {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+    .door-screen.scene-port {
+      background: linear-gradient(180deg, #f0f9ff 0%, #dbeafe 100%);
+    }
+
     .door-center-group {
-      width: 220px; display: flex; flex-direction: column; align-items: center;
+      width: 260px; display: flex; flex-direction: column; align-items: center;
       margin: auto 0;
     }
     .stage-box {
-      width: 220px; height: 260px; position: relative; display: flex;
+      width: 260px; height: 260px; position: relative; display: flex;
       align-items: flex-end; justify-content: center; flex-shrink: 0; overflow: hidden;
-      border-radius: 10px; background: transparent;
+      border-radius: 14px; background: #fef3c7;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+      border: 2px solid rgba(255,255,255,0.85);
     }
     .stage-box.port-bg {
       background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 65%, #0284c7 65%, #0369a1 100%);
-      border-radius: 12px;
     }
-    .port-backdrop {
+    .scene-backdrop {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
     }
 
@@ -102,7 +115,7 @@
     }
 
     .door-panel {
-      position: absolute; left: 16px; bottom: 0;
+      position: absolute; left: 36px; bottom: 0;
       width: 188px; height: 248px; background: #78350f; border: 8px solid #451a03;
       border-radius: 10px 10px 0 0; z-index: 3;
       box-shadow: 0 10px 18px rgba(0,0,0,0.22);
@@ -335,17 +348,18 @@
     }
 
     .boat-panel {
-      position: absolute; left: 8px; bottom: 8px;
+      position: absolute; left: 28px; bottom: 8px;
       width: 204px; height: 170px; z-index: 2;
       transition: transform 0.55s ease;
     }
     .stage-box.is-open .boat-panel {
-      transform: translateX(-28px) scale(0.95);
+      transform: translateX(-34px) scale(0.95);
     }
 
     .btn-action {
       background: #b45309; color: #fff; border: none; font-weight: bold;
       font-size: 1.12rem; width: 100%; padding: 13px 16px; margin-top: 12px; border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
     }
     .btn-action:hover:not(:disabled) { background: #92400e; }
     .btn-action:disabled { opacity: 0.7; cursor: not-allowed; }
@@ -357,7 +371,7 @@
     .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
     .scene-btn {
       padding: 10px 6px; border: 2px solid #d1d5db; border-radius: 10px;
-      background: #f9fafb; color: #374151; font-size: 0.92rem; font-weight: bold; transition: all 0.15s;
+      background: rgba(255, 255, 255, 0.9); color: #374151; font-size: 0.92rem; font-weight: bold; transition: all 0.15s;
       line-height: 1.25;
     }
     .scene-btn small { display: block; font-size: 0.75rem; font-weight: normal; opacity: 0.85; margin-top: 2px; }
@@ -366,15 +380,15 @@
     .scene-btn.active-port { background: #ecfeff; border-color: #0891b2; color: #0e7490; }
 
     /* 對話畫面 */
-    .chat-screen { display: none; flex: 1; flex-direction: column; min-height: 0; }
+    .chat-screen { display: none; flex: 1; flex-direction: column; min-height: 0; background: #f1f5f9; }
     .persona-bar { background: #fef3c7; padding: 10px 14px; font-size: 0.9rem; border-bottom: 1px solid #fde68a; flex-shrink: 0; line-height: 1.45; max-height: 34vh; overflow-y: auto; z-index: 5; }
     .persona-title { color: #92400e; font-weight: bold; margin-bottom: 3px; }
     .persona-detail { color: #78350f; }
 
-    .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f1f5f9; }
     .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; }
-    .msg-ai { background: #f3f4f6; align-self: flex-start; border-bottom-left-radius: 4px; }
-    .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-ai { background: #ffffff; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25); }
     .msg-correction {
       max-width: 82%;
       align-self: flex-end;
@@ -394,13 +408,13 @@
       color: #92400e;
     }
     .msg-error { background: #fee2e2; color: #991b1b; align-self: center; font-size: 0.9rem; text-align: center; }
-    .msg-loading { background: #f3f4f6; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
-    .msg-hint { align-self: center; color: #6b7280; font-size: 0.9rem; background: #f9fafb; padding: 8px 14px; border-radius: 14px; border: 1px solid #e5e7eb; text-align: center; line-height: 1.45; }
+    .msg-loading { background: #ffffff; border: 1px solid #e2e8f0; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
+    .msg-hint { align-self: center; color: #475569; font-size: 0.9rem; background: rgba(255,255,255,0.88); padding: 8px 14px; border-radius: 14px; border: 1px solid #cbd5e1; text-align: center; line-height: 1.45; }
     .retry-btn { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; background: #fff; border: 1px solid #fca5a5; color: #991b1b; border-radius: 6px; cursor: pointer; display: inline-block; }
 
     .ai-tools { margin-top: 6px; display: flex; gap: 6px; align-items: center; }
-    .tool-btn { background: #fff; border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 8px; font-size: 0.82rem; color: #374151; cursor: pointer; }
-    .tool-btn:hover { background: #f9fafb; }
+    .tool-btn { background: #f8fafc; border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 8px; font-size: 0.82rem; color: #374151; cursor: pointer; }
+    .tool-btn:hover { background: #e2e8f0; }
     .trans-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 0.9rem; color: #4b5563; }
 
     /* 語音即時預覽列＋底部大麥克風按鈕區 */
@@ -410,7 +424,7 @@
     }
     .bottom-dock {
       padding: 10px 12px max(12px, env(safe-area-inset-bottom));
-      border-top: 1px solid #e5e7eb; background: #fff; flex-shrink: 0;
+      border-top: 1px solid #e2e8f0; background: #fff; flex-shrink: 0;
     }
     .voice-dock { display: flex; gap: 8px; align-items: stretch; }
     .big-mic-btn {
@@ -465,10 +479,10 @@
   </div>
 
   <!-- 門口／船隻畫面 -->
-  <div class="door-screen" id="doorScreen">
+  <div class="door-screen scene-caregiver" id="doorScreen">
     <div class="door-center-group">
       <div class="stage-box" id="stageBox">
-        <div class="port-backdrop" id="portBackdrop" style="display:none;"></div>
+        <div class="scene-backdrop" id="sceneBackdrop"></div>
         <div class="character-peek" id="characterPeek"></div>
 
         <!-- 居家看護・工廠宿舍用門 -->
@@ -848,13 +862,75 @@
     return idx;
   }
 
+  function renderHomeBackdrop() {
+    const backdrop = document.getElementById("sceneBackdrop");
+    if (!backdrop) return;
+    backdrop.innerHTML = `
+      <svg viewBox="0 0 260 260" width="260" height="260">
+        <rect x="0" y="0" width="260" height="260" fill="#fef9c3"/>
+        <rect x="0" y="164" width="260" height="96" fill="#fed7aa"/>
+        <line x1="0" y1="164" x2="260" y2="164" stroke="#fdba74" stroke-width="3"/>
+        <line x1="0" y1="196" x2="260" y2="196" stroke="#fdba74" stroke-width="1.5" opacity="0.6"/>
+        <line x1="0" y1="228" x2="260" y2="228" stroke="#fdba74" stroke-width="1.5" opacity="0.6"/>
+        <rect x="0" y="0" width="260" height="10" fill="#fb923c" opacity="0.35"/>
+
+        <!-- 門打開後的溫暖室內空間 -->
+        <rect x="36" y="12" width="188" height="248" fill="#fef3c7"/>
+        <rect x="36" y="232" width="188" height="28" fill="#d97706" opacity="0.22"/>
+        <line x1="36" y1="232" x2="224" y2="232" stroke="#b45309" stroke-width="1.5" opacity="0.35"/>
+
+        <!-- 右側牆壁小玄關燈與門外盆栽 -->
+        <circle cx="242" cy="82" r="8" fill="#fde047" opacity="0.45"/>
+        <circle cx="242" cy="82" r="4.5" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
+        <path d="M234 236 L252 236 L249 258 L237 258 Z" fill="#c2410c"/>
+        <rect x="232" y="232" width="22" height="5" rx="2" fill="#ea580c"/>
+        <circle cx="243" cy="222" r="9" fill="#22c55e"/>
+        <circle cx="236" cy="226" r="6" fill="#16a34a"/>
+        <circle cx="250" cy="226" r="6" fill="#15803d"/>
+
+        <!-- 左側門鈴小方塊 -->
+        <rect x="14" y="120" width="10" height="16" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+        <circle cx="19" cy="128" r="2.2" fill="#64748b"/>
+      </svg>`;
+  }
+
+  function renderDormBackdrop() {
+    const backdrop = document.getElementById("sceneBackdrop");
+    if (!backdrop) return;
+    backdrop.innerHTML = `
+      <svg viewBox="0 0 260 260" width="260" height="260">
+        <rect x="0" y="0" width="260" height="260" fill="#f1f5f9"/>
+        <rect x="0" y="158" width="260" height="102" fill="#cbd5e1"/>
+        <line x1="0" y1="158" x2="260" y2="158" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="0" y="0" width="260" height="8" fill="#cbd5e1"/>
+
+        <!-- 門打開後的宿舍房內空間 -->
+        <rect x="36" y="12" width="188" height="248" fill="#e2e8f0"/>
+        <rect x="36" y="232" width="188" height="28" fill="#94a3b8" opacity="0.35"/>
+        <line x1="36" y1="232" x2="224" y2="232" stroke="#64748b" stroke-width="1.5" opacity="0.45"/>
+
+        <!-- 左側走廊消防小設備裝飾 -->
+        <rect x="12" y="206" width="12" height="36" rx="4" fill="#ef4444" opacity="0.85"/>
+        <rect x="15" y="202" width="6" height="4" fill="#334155"/>
+        <rect x="10" y="242" width="16" height="18" fill="#94a3b8" opacity="0.4"/>
+
+        <!-- 右側走廊小公告牌與電燈開關 -->
+        <rect x="232" y="68" width="20" height="26" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+        <line x1="236" y1="76" x2="248" y2="76" stroke="#3b82f6" stroke-width="2"/>
+        <line x1="236" y1="82" x2="246" y2="82" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="236" y1="87" x2="244" y2="87" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="236" y="122" width="12" height="18" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+        <rect x="240" y="127" width="4" height="7" rx="1" fill="#cbd5e1"/>
+      </svg>`;
+  }
+
   function renderPortBackdrop(styleIdx) {
-    const backdrop = document.getElementById("portBackdrop");
+    const backdrop = document.getElementById("sceneBackdrop");
     if (!backdrop) return;
 
     const scenes = [
       // 0: 晴朗藍天＋白雲＋海鷗＋遠處紅白燈塔
-      `<svg viewBox="0 0 220 260" width="220" height="260">
+      `<svg viewBox="0 0 260 260" width="260" height="260">
         <defs>
           <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#bae6fd"/>
@@ -865,26 +941,26 @@
             <stop offset="100%" stop-color="#0369a1"/>
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="220" height="168" fill="url(#sky0)"/>
-        <circle cx="38" cy="36" r="14" fill="#fde047" opacity="0.9"/>
+        <rect x="0" y="0" width="260" height="168" fill="url(#sky0)"/>
+        <circle cx="42" cy="36" r="14" fill="#fde047" opacity="0.9"/>
         <g fill="#ffffff" opacity="0.9">
-          <circle cx="96" cy="44" r="11"/><circle cx="110" cy="40" r="14"/><circle cx="124" cy="45" r="10"/>
-          <rect x="96" y="42" width="28" height="13" rx="6"/>
-          <circle cx="164" cy="64" r="9"/><circle cx="176" cy="60" r="12"/><circle cx="188" cy="65" r="8"/>
-          <rect x="164" y="62" width="24" height="11" rx="5"/>
+          <circle cx="110" cy="44" r="11"/><circle cx="124" cy="40" r="14"/><circle cx="138" cy="45" r="10"/>
+          <rect x="110" y="42" width="28" height="13" rx="6"/>
+          <circle cx="192" cy="64" r="9"/><circle cx="204" cy="60" r="12"/><circle cx="216" cy="65" r="8"/>
+          <rect x="192" y="62" width="24" height="11" rx="5"/>
         </g>
-        <path d="M58 66 Q63 60 68 66 Q73 60 78 66" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M138 28 Q142 23 146 28 Q150 23 154 28" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
-        <rect x="150" y="160" width="70" height="8" fill="#64748b"/>
-        <polygon points="184,160 198,160 195,126 187,126" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-        <rect x="186" y="138" width="10" height="8" fill="#ef4444"/>
-        <rect x="185" y="121" width="12" height="6" fill="#ef4444"/>
-        <rect x="0" y="168" width="220" height="92" fill="url(#sea0)"/>
-        <path d="M12 184 Q28 180 44 184 M142 192 Q160 188 178 192 M36 212 Q52 208 68 212" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <path d="M68 66 Q73 60 78 66 Q83 60 88 66" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M164 28 Q168 23 172 28 Q176 23 180 28" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+        <rect x="182" y="160" width="78" height="8" fill="#64748b"/>
+        <polygon points="218,160 232,160 229,126 221,126" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+        <rect x="220" y="138" width="10" height="8" fill="#ef4444"/>
+        <rect x="219" y="121" width="12" height="6" fill="#ef4444"/>
+        <rect x="0" y="168" width="260" height="92" fill="url(#sea0)"/>
+        <path d="M14 184 Q32 180 50 184 M168 192 Q188 188 208 192 M36 212 Q54 208 72 212" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
       </svg>`,
 
       // 1: 熱帶翡翠海灣＋遠方小島與椰子樹
-      `<svg viewBox="0 0 220 260" width="220" height="260">
+      `<svg viewBox="0 0 260 260" width="260" height="260">
         <defs>
           <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#cffafe"/>
@@ -895,21 +971,21 @@
             <stop offset="100%" stop-color="#0e7490"/>
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="220" height="168" fill="url(#sky1)"/>
-        <circle cx="176" cy="40" r="15" fill="#fef08a"/>
+        <rect x="0" y="0" width="260" height="168" fill="url(#sky1)"/>
+        <circle cx="212" cy="40" r="15" fill="#fef08a"/>
         <g fill="#ffffff" opacity="0.9">
-          <circle cx="48" cy="46" r="11"/><circle cx="62" cy="42" r="13"/><circle cx="76" cy="47" r="9"/>
-          <rect x="48" y="44" width="28" height="12" rx="6"/>
+          <circle cx="58" cy="46" r="11"/><circle cx="72" cy="42" r="13"/><circle cx="86" cy="47" r="9"/>
+          <rect x="58" y="44" width="28" height="12" rx="6"/>
         </g>
-        <path d="M0 168 Q28 138 66 154 Q92 146 114 168 Z" fill="#10b981" opacity="0.75"/>
-        <path d="M18 156 Q22 132 26 118" stroke="#065f46" stroke-width="2.5" fill="none"/>
-        <path d="M26 118 Q14 114 10 122 M26 118 Q38 114 42 122 M26 118 Q26 106 34 108" stroke="#047857" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <rect x="0" y="168" width="220" height="92" fill="url(#sea1)"/>
-        <path d="M20 186 Q40 182 60 186 M136 180 Q154 176 172 180 M154 218 Q174 214 194 218" fill="none" stroke="#a5f3fc" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+        <path d="M0 168 Q34 138 78 154 Q108 146 132 168 Z" fill="#10b981" opacity="0.75"/>
+        <path d="M22 156 Q26 132 30 118" stroke="#065f46" stroke-width="2.5" fill="none"/>
+        <path d="M30 118 Q18 114 14 122 M30 118 Q42 114 46 122 M30 118 Q30 106 38 108" stroke="#047857" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <rect x="0" y="168" width="260" height="92" fill="url(#sea1)"/>
+        <path d="M22 186 Q44 182 66 186 M164 180 Q186 176 208 180 M184 218 Q206 214 228 218" fill="none" stroke="#a5f3fc" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
       </svg>`,
 
       // 2: 夕陽餘暉港灣（橘粉晚霞＋海上金光倒影）
-      `<svg viewBox="0 0 220 260" width="220" height="260">
+      `<svg viewBox="0 0 260 260" width="260" height="260">
         <defs>
           <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fda4af"/>
@@ -921,19 +997,19 @@
             <stop offset="100%" stop-color="#1e3a8a"/>
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="220" height="168" fill="url(#sky2)"/>
-        <circle cx="158" cy="146" r="24" fill="#fef08a" opacity="0.95"/>
-        <path d="M18 70 Q24 65 30 70 Q36 65 42 70" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
-        <path d="M52 54 Q57 50 62 54 Q67 50 72 54" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-        <rect x="0" y="168" width="220" height="92" fill="url(#sea2)"/>
-        <ellipse cx="158" cy="176" rx="22" ry="3" fill="#fde047" opacity="0.85"/>
-        <ellipse cx="158" cy="186" rx="16" ry="2.5" fill="#fde047" opacity="0.7"/>
-        <ellipse cx="158" cy="196" rx="11" ry="2" fill="#fde047" opacity="0.55"/>
-        <path d="M22 190 Q42 186 62 190 M30 222 Q50 218 70 222" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+        <rect x="0" y="0" width="260" height="168" fill="url(#sky2)"/>
+        <circle cx="192" cy="146" r="24" fill="#fef08a" opacity="0.95"/>
+        <path d="M22 70 Q28 65 34 70 Q40 65 46 70" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+        <path d="M64 54 Q69 50 74 54 Q79 50 84 54" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+        <rect x="0" y="168" width="260" height="92" fill="url(#sea2)"/>
+        <ellipse cx="192" cy="176" rx="22" ry="3" fill="#fde047" opacity="0.85"/>
+        <ellipse cx="192" cy="186" rx="16" ry="2.5" fill="#fde047" opacity="0.7"/>
+        <ellipse cx="192" cy="196" rx="11" ry="2" fill="#fde047" opacity="0.55"/>
+        <path d="M24 190 Q46 186 68 190 M34 222 Q56 218 78 222" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
       </svg>`,
 
       // 3: 清晨朝霞漁港（微暖晨光＋遠山剪影）
-      `<svg viewBox="0 0 220 260" width="220" height="260">
+      `<svg viewBox="0 0 260 260" width="260" height="260">
         <defs>
           <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#bae6fd"/>
@@ -945,19 +1021,19 @@
             <stop offset="100%" stop-color="#075985"/>
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="220" height="168" fill="url(#sky3)"/>
-        <circle cx="52" cy="136" r="18" fill="#fef08a" opacity="0.95"/>
-        <path d="M0 168 L0 144 Q42 122 86 146 Q138 118 184 142 Q204 134 220 146 L220 168 Z" fill="#64748b" opacity="0.45"/>
+        <rect x="0" y="0" width="260" height="168" fill="url(#sky3)"/>
+        <circle cx="58" cy="136" r="18" fill="#fef08a" opacity="0.95"/>
+        <path d="M0 168 L0 144 Q48 122 98 146 Q160 118 214 142 Q238 134 260 146 L260 168 Z" fill="#64748b" opacity="0.45"/>
         <g fill="#ffffff" opacity="0.75">
-          <circle cx="132" cy="48" r="10"/><circle cx="146" cy="45" r="13"/><circle cx="160" cy="49" r="9"/>
-          <rect x="132" y="47" width="28" height="10" rx="5"/>
+          <circle cx="156" cy="48" r="10"/><circle cx="170" cy="45" r="13"/><circle cx="184" cy="49" r="9"/>
+          <rect x="156" y="47" width="28" height="10" rx="5"/>
         </g>
-        <rect x="0" y="168" width="220" height="92" fill="url(#sea3)"/>
-        <path d="M26 184 Q48 180 70 184 M144 198 Q166 194 188 198" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+        <rect x="0" y="168" width="260" height="92" fill="url(#sea3)"/>
+        <path d="M28 184 Q52 180 76 184 M174 198 Q198 194 222 198" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
       </svg>`,
 
       // 4: 活力港灣（藍天＋遠景港口吊車防波堤＋浪花）
-      `<svg viewBox="0 0 220 260" width="220" height="260">
+      `<svg viewBox="0 0 260 260" width="260" height="260">
         <defs>
           <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#93c5fd"/>
@@ -968,19 +1044,19 @@
             <stop offset="100%" stop-color="#0369a1"/>
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="220" height="168" fill="url(#sky4)"/>
+        <rect x="0" y="0" width="260" height="168" fill="url(#sky4)"/>
         <g fill="#ffffff" opacity="0.92">
-          <circle cx="42" cy="38" r="10"/><circle cx="56" cy="34" r="13"/><circle cx="70" cy="39" r="9"/>
-          <rect x="42" y="36" width="28" height="11" rx="5"/>
-          <circle cx="152" cy="46" r="9"/><circle cx="164" cy="42" r="11"/><circle cx="176" cy="47" r="8"/>
-          <rect x="152" y="44" width="24" height="10" rx="5"/>
+          <circle cx="48" cy="38" r="10"/><circle cx="62" cy="34" r="13"/><circle cx="76" cy="39" r="9"/>
+          <rect x="48" y="36" width="28" height="11" rx="5"/>
+          <circle cx="182" cy="46" r="9"/><circle cx="194" cy="42" r="11"/><circle cx="206" cy="47" r="8"/>
+          <rect x="182" y="44" width="24" height="10" rx="5"/>
         </g>
-        <rect x="10" y="152" width="38" height="16" fill="#94a3b8" opacity="0.7"/>
-        <rect x="52" y="144" width="26" height="24" fill="#64748b" opacity="0.7"/>
-        <path d="M168 168 L168 130 L192 130 L182 142 L168 142" fill="none" stroke="#475569" stroke-width="2.5" opacity="0.7"/>
-        <rect x="154" y="158" width="66" height="10" fill="#64748b" opacity="0.7"/>
-        <rect x="0" y="168" width="220" height="92" fill="url(#sea4)"/>
-        <path d="M18 182 Q36 178 54 182 M132 194 Q152 190 172 194 M160 220 Q180 216 200 220" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <rect x="12" y="152" width="42" height="16" fill="#94a3b8" opacity="0.7"/>
+        <rect x="58" y="144" width="28" height="24" fill="#64748b" opacity="0.7"/>
+        <path d="M202 168 L202 130 L228 130 L218 142 L202 142" fill="none" stroke="#475569" stroke-width="2.5" opacity="0.7"/>
+        <rect x="188" y="158" width="72" height="10" fill="#64748b" opacity="0.7"/>
+        <rect x="0" y="168" width="260" height="92" fill="url(#sea4)"/>
+        <path d="M20 182 Q40 178 60 182 M162 194 Q184 190 206 194 M192 220 Q214 216 236 220" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
       </svg>`
     ];
 
@@ -1595,8 +1671,8 @@
 
   function updateActionButton(scene) {
     const btn = document.getElementById("actionBtn");
+    const doorScreen = document.getElementById("doorScreen");
     const stageBox = document.getElementById("stageBox");
-    const portBackdrop = document.getElementById("portBackdrop");
     const doorPanel = document.getElementById("doorPanel");
     const boatPanel = document.getElementById("boatPanel");
     const homeDetails = document.getElementById("homeDetails");
@@ -1604,14 +1680,15 @@
     const dormPlate = document.getElementById("dormPlate");
     if (!btn || !stageBox || !doorPanel || !boatPanel) return;
 
+    if (doorScreen) {
+      doorScreen.className = "door-screen scene-" + scene;
+    }
+
     if (scene === "port") {
       btn.textContent = "📣 呼叫";
       btn.classList.add("call-mode");
       stageBox.classList.add("port-bg");
-      if (portBackdrop) {
-        renderPortBackdrop(pickPortBgStyle());
-        portBackdrop.style.display = "block";
-      }
+      renderPortBackdrop(pickPortBgStyle());
       doorPanel.style.display = "none";
       doorPanel.className = "door-panel";
       if (homeDetails) homeDetails.style.display = "none";
@@ -1622,7 +1699,7 @@
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
-      if (portBackdrop) portBackdrop.style.display = "none";
+      renderDormBackdrop();
       doorPanel.style.display = "block";
       doorPanel.className = "door-panel dorm-door dorm-style-" + pickDormDoorStyle();
       if (homeDetails) homeDetails.style.display = "none";
@@ -1633,7 +1710,7 @@
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
-      if (portBackdrop) portBackdrop.style.display = "none";
+      renderHomeBackdrop();
       doorPanel.style.display = "block";
       doorPanel.className = "door-panel home-style-" + pickHomeDoorStyle();
       if (homeDetails) homeDetails.style.display = "flex";
