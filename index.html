@@ -11,12 +11,13 @@
     header { background: #1e3a8a; color: #fff; padding: 14px 16px; text-align: center; flex-shrink: 0; }
     header h1 { margin: 0; font-size: 1.15rem; }
 
-    /* 上方控制列：程度は一番左、下一家は一番右 */
+    /* 上方控制列：程度（左）・年齡（中）・下一家（右） */
     .controls {
-      padding: 8px 12px; background: #e5e7eb; display: flex; gap: 8px;
-      align-items: center; justify-content: space-between; flex-shrink: 0;
+      padding: 8px 10px; background: #e5e7eb; display: flex; gap: 6px;
+      align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap;
     }
-    select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; }
+    .control-item { display: flex; align-items: center; gap: 4px; font-size: 0.88rem; white-space: nowrap; }
+    select, button { padding: 7px 8px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.88rem; cursor: pointer; background: #fff; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
 
@@ -30,7 +31,7 @@
       margin: auto 0;
     }
     .stage-box {
-      width: 220px; height: 255px; position: relative; display: flex;
+      width: 220px; height: 260px; position: relative; display: flex;
       align-items: flex-end; justify-content: center; flex-shrink: 0; overflow: hidden;
       border-radius: 10px; background: transparent;
     }
@@ -41,22 +42,23 @@
 
     .character-peek {
       position: relative; z-index: 1;
-      width: 165px; height: 195px;
+      width: 210px; height: 238px;
       opacity: 0; transform: translateY(18px) scale(0.95);
+      transform-origin: bottom center;
       transition: all 0.5s ease 0.15s;
       display: flex; align-items: flex-end; justify-content: center;
     }
     .stage-box.port-bg .character-peek {
       z-index: 4;
-      bottom: 18px;
+      bottom: 10px;
     }
     .stage-box.is-open .character-peek {
-      opacity: 1; transform: translateY(0) scale(1.05);
+      opacity: 1; transform: translateY(0) scale(1.04);
     }
 
     .door-panel {
       position: absolute; left: 16px; bottom: 0;
-      width: 188px; height: 245px; background: #78350f; border: 8px solid #451a03;
+      width: 188px; height: 248px; background: #78350f; border: 8px solid #451a03;
       border-radius: 10px 10px 0 0; z-index: 3;
       box-shadow: 0 10px 18px rgba(0,0,0,0.22);
       transition: transform 0.55s ease; transform-origin: left center;
@@ -83,7 +85,7 @@
     .btn-action.call-mode { background: #0284c7; }
     .btn-action.call-mode:hover { background: #0369a1; }
 
-    /* 3つの場面ボタン：画面の一番下に配置 */
+    /* 3個場景按鈕：畫面最下方 */
     .scene-picker { width: 100%; margin-top: 14px; flex-shrink: 0; }
     .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
     .scene-btn {
@@ -111,6 +113,11 @@
     .msg-hint { align-self: center; color: #6b7280; font-size: 0.9rem; background: #f9fafb; padding: 8px 14px; border-radius: 999px; border: 1px solid #e5e7eb; }
     .retry-btn { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; background: #fff; border: 1px solid #fca5a5; color: #991b1b; border-radius: 6px; cursor: pointer; display: inline-block; }
 
+    .ai-tools { margin-top: 6px; display: flex; gap: 6px; align-items: center; }
+    .tool-btn { background: #fff; border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 8px; font-size: 0.82rem; color: #374151; cursor: pointer; }
+    .tool-btn:hover { background: #f9fafb; }
+    .trans-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 0.9rem; color: #4b5563; }
+
     .input-area { padding: 12px; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; flex-shrink: 0; background: #fff; }
     .input-area input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
     .mic-btn { background: #10b981; color: #fff; border: none; padding: 0 14px; border-radius: 8px; font-size: 1.2rem; font-weight: bold; }
@@ -124,13 +131,23 @@
   </header>
 
   <div class="controls">
-    <div>
+    <div class="control-item">
       <label for="levelSelect">程度：</label>
       <select id="levelSelect">
-        <option value="beginner">初級（慢速・簡單）</option>
-        <option value="intermediate">中級（自然對話・含口語）</option>
+        <option value="beginner">初級</option>
+        <option value="intermediate">中級</option>
       </select>
     </div>
+
+    <div class="control-item">
+      <label for="ageSelect">年齡：</label>
+      <select id="ageSelect">
+        <option value="young">20多歲以下</option>
+        <option value="middle" selected>30～40多歲</option>
+        <option value="senior">50歲以上</option>
+      </select>
+    </div>
+
     <button type="button" onclick="resetToDoor()">下一家 ➔</button>
   </div>
 
@@ -140,12 +157,12 @@
       <div class="stage-box" id="stageBox">
         <div class="character-peek" id="characterPeek"></div>
 
-        <!-- 居家看護・工廠宿舍用ドア -->
+        <!-- 居家看護・工廠宿舍用門 -->
         <div class="door-panel" id="doorPanel">
           <div class="door-knob"></div>
         </div>
 
-        <!-- 漁港用船のイラスト -->
+        <!-- 漁港用船隻插圖 -->
         <div class="boat-panel" id="boatPanel" style="display:none;">
           <svg viewBox="0 0 220 170" width="204" height="158">
             <path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
@@ -190,7 +207,7 @@
 
     <div class="messages" id="messages"></div>
 
-    <!-- 一番下：マイクを左、入力欄を中央、傳送を右 -->
+    <!-- 最下方：麥克風在左、輸入框在中、傳送在右 -->
     <div class="input-area">
       <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="語音輸入">🎤</button>
       <input type="text" id="userInput" placeholder="按 🎤 說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
@@ -203,10 +220,10 @@
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
   const AGE_BANDS = [
-    "20代前半", "20代後半",
-    "30代前半", "30代後半",
-    "40代前半", "40代後半",
-    "50代前半", "50代後半"
+    "20多歲（前半）", "20多歲（後半）",
+    "30多歲（前半）", "30多歲（後半）",
+    "40多歲（前半）", "40多歲（後半）",
+    "50多歲（前半）", "50多歲（後半）"
   ];
 
   const STAY_DURATIONS = [
@@ -241,8 +258,8 @@
   }
 
   function buildMaritalAndKids(ageBand) {
-    const isYoung = ageBand.startsWith("20代");
-    const isMid = ageBand.startsWith("30代");
+    const isYoung = ageBand.startsWith("20多歲");
+    const isMid = ageBand.startsWith("30多歲");
 
     if (isYoung) {
       const status = pickWeighted([
@@ -326,6 +343,17 @@
     ]);
   }
 
+  function getSuggestedCallForAI(scene, ageBand) {
+    const isFemale = scene === "caregiver";
+    if (ageBand.startsWith("20多歲")) {
+      return isFemale ? "Mbak" : "Mas";
+    }
+    if (ageBand.startsWith("30多歲") || ageBand.startsWith("40多歲")) {
+      return isFemale ? "Bu（或 Mbak）" : "Pak（或 Mas）";
+    }
+    return isFemale ? "Ibu / Bu" : "Bapak / Pak";
+  }
+
   function generateRealisticPersona(scene) {
     const ageBand = pickRandom(AGE_BANDS);
     const { marital, kids } = buildMaritalAndKids(ageBand);
@@ -333,14 +361,15 @@
     const education = buildEducation();
     const stay = pickRandom(STAY_DURATIONS);
     const hobby = pickRandom(HOBBIES);
+    const callHint = getSuggestedCallForAI(scene, ageBand);
 
     if (scene === "factory") {
-      return `【工廠宿舍・男性・${ageBand}・${religion}】婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在宿舍附近活動或休息時遇到你。`;
+      return `【工廠宿舍・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在宿舍附近活動或休息時遇到你。`;
     }
     if (scene === "port") {
-      return `【漁港・漁船・男性・${ageBand}・${religion}】婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在碼頭邊或船邊休息時遇到你。`;
+      return `【漁港・漁船・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在碼頭邊或船邊休息時遇到你。`;
     }
-    return `【居家看護・女性・${ageBand}・${religion}】婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛忙完家務或照顧長輩空檔在門口遇到你。`;
+    return `【居家看護・女性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛忙完家務或照顧長輩空檔在門口遇到你。`;
   }
 
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
@@ -370,7 +399,7 @@
       const shirtColor = ["#f472b6", "#c084fc", "#fb7185"][variant];
 
       svg = `
-        <svg viewBox="0 0 120 140" width="156" height="182">
+        <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
           <path d="M24 54 C24 18, 96 18, 96 54 L104 116 L16 116 Z" fill="${hijabColor}"/>
           <circle cx="60" cy="56" r="24" fill="#9c633b"/>
           <circle cx="51" cy="54" r="3" fill="#1f2937"/>
@@ -384,7 +413,7 @@
       const shirtColor = ["#38bdf8", "#4ade80", "#94a3b8"][variant];
 
       svg = `
-        <svg viewBox="0 0 120 140" width="156" height="182">
+        <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
           <path d="M35 52 C35 30, 85 30, 85 52 Z" fill="#1c1917"/>
           <circle cx="60" cy="58" r="24" fill="#8d5524"/>
           <circle cx="51" cy="56" r="3" fill="#111827"/>
@@ -400,12 +429,15 @@
       const shirtColor = ["#0ea5e9", "#f97316", "#22c55e"][variant];
 
       svg = `
-        <svg viewBox="0 0 120 140" width="156" height="182">
-          <path d="M34 54 C33 24, 87 24, 86 54 C84 40, 74 34, 60 34 C46 34, 36 40, 34 54 Z" fill="${hairColor}"/>
-          <circle cx="60" cy="58" r="24" fill="#854d22"/>
-          <circle cx="51" cy="56" r="3" fill="#111827"/>
-          <circle cx="69" cy="56" r="3" fill="#111827"/>
-          <path d="M51 68 Q60 74 69 68" stroke="#451a03" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <path d="M35 60 C33 18, 87 18, 85 60 Z" fill="${hairColor}"/>
+          <circle cx="60" cy="60" r="23" fill="#935b2a"/>
+          <path d="M36 53 C36 22, 84 22, 84 53 C80 44, 72 42, 63 45 C56 47, 50 42, 43 45 C39 47, 37 50, 36 53 Z" fill="${hairColor}"/>
+          <path d="M46 51 Q51 49 55 51" stroke="${hairColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M65 51 Q69 49 74 51" stroke="${hairColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="51" cy="58" r="3" fill="#111827"/>
+          <circle cx="69" cy="58" r="3" fill="#111827"/>
+          <path d="M51 69 Q60 75 69 69" stroke="#451a03" stroke-width="2.5" fill="none" stroke-linecap="round"/>
           <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${shirtColor}"/>
         </svg>
       `;
@@ -545,6 +577,8 @@
         sendSpokenTextDirectly(finalText.trim());
       } else if (interimText.trim()) {
         latestVoiceText = interimText.trim();
+        const input = document.getElementById("userInput");
+        if (input) input.value = latestVoiceText;
       }
     };
 
@@ -690,7 +724,6 @@
 
     const nextPersona = generateRealisticPersona(currentScene);
 
-    // ドアが開いて人が出てくる様子を約1.72秒（1150ms × 1.5）表示してから会話画面へ遷移
     setTimeout(() => {
       if (mySession !== currentSessionId) return;
 
@@ -734,15 +767,63 @@
       type === "loading" ? "msg-loading" :
       type === "hint" ? "msg-hint" : "msg-ai"
     );
-    div.textContent = text;
 
     if (type === "ai") {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = " 🔊";
-      btn.style.cssText = "background:none; border:none; padding:0 4px; font-size:1rem;";
-      btn.onclick = () => speakIndonesian(text);
-      div.appendChild(btn);
+      const textSpan = document.createElement("div");
+      textSpan.textContent = text;
+      div.appendChild(textSpan);
+
+      const tools = document.createElement("div");
+      tools.className = "ai-tools";
+
+      const speakBtn = document.createElement("button");
+      speakBtn.type = "button";
+      speakBtn.className = "tool-btn";
+      speakBtn.textContent = "🔊 朗讀";
+      speakBtn.onclick = () => speakIndonesian(text);
+      tools.appendChild(speakBtn);
+
+      const transBtn = document.createElement("button");
+      transBtn.type = "button";
+      transBtn.className = "tool-btn";
+      transBtn.textContent = "🈳 翻譯";
+      let transBox = null;
+      let isTranslating = false;
+
+      transBtn.onclick = async () => {
+        if (transBox) {
+          transBox.style.display = transBox.style.display === "none" ? "block" : "none";
+          return;
+        }
+        if (isTranslating) return;
+        isTranslating = true;
+        transBtn.textContent = "翻譯中...";
+
+        try {
+          const res = await fetch(GAS_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "translate", text: text })
+          });
+          const data = await res.json();
+          if (data.translation) {
+            transBox = document.createElement("div");
+            transBox.className = "trans-box";
+            transBox.textContent = data.translation;
+            div.appendChild(transBox);
+            transBtn.textContent = "🈳 翻譯";
+          } else {
+            transBtn.textContent = "🈳 重試翻譯";
+          }
+        } catch (e) {
+          transBtn.textContent = "🈳 重試翻譯";
+        } finally {
+          isTranslating = false;
+        }
+      };
+      tools.appendChild(transBtn);
+      div.appendChild(tools);
+    } else {
+      div.textContent = text;
     }
 
     if (type === "error" && retryCallback) {
@@ -772,6 +853,7 @@
     updateMicUI();
 
     const level = document.getElementById("levelSelect").value;
+    const visitorAge = document.getElementById("ageSelect").value;
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
     try {
@@ -780,7 +862,8 @@
         body: JSON.stringify({
           messages: historyToSend,
           persona: currentPersona,
-          level: level
+          level: level,
+          visitorAge: visitorAge
         })
       });
 
