@@ -2074,16 +2074,21 @@
   }
 
   function speakIndonesian(text, fromUserTap = false) {
-    const cleanSpeakText = String(text || "").trim();
-    if (!cleanSpeakText) return;
+  const cleanSpeakText = String(text || "").trim();
+  if (!cleanSpeakText) return;
 
-    if (!("speechSynthesis" in window)) {
-      if (!isIOS) startRecognitionIfWanted();
-      return;
-    }
+  if (!("speechSynthesis" in window)) {
+    if (!isIOS) startRecognitionIfWanted();
+    return;
+  }
 
-    setAudioSessionType("playback");
-    unlockAudioContext();
+  // iPhone Safari：ユーザー操作中に音声再生を解放する
+  if (isIOS && fromUserTap) {
+    unlockSpeechOnTap();
+  }
+
+  setAudioSessionType("playback");
+  unlockAudioContext();
 
     const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
     if (wasSpeaking) {
