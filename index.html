@@ -566,11 +566,11 @@
         </button>
         <button type="button" class="scene-btn" id="btnSceneFactory" onclick="setScene('factory')">
           🏭 工廠宿舍
-          <small>工廠作業（男）</small>
+          <small>工廠工人（男）</small>
         </button>
         <button type="button" class="scene-btn" id="btnScenePort" onclick="setScene('port')">
           ⚓ 漁港・漁船
-          <small>港口船員（男）</small>
+          <small>漁工（男）</small>
         </button>
       </div>
     </div>
@@ -756,7 +756,7 @@
 
     let sceneLabel = "看護・女性";
     if (scene === "factory") sceneLabel = "工廠宿舍・男性";
-    else if (scene === "port") sceneLabel = "漁港・漁船・男性";
+    else if (scene === "port") sceneLabel = "漁工・男性";
 
     const displayText = `${sceneLabel}・${ageBand}・${religion}｜建議稱呼：${callHint}`;
     const aiText = `【${sceneLabel}・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻：${marital}，${kids}。${stay}。`;
