@@ -21,22 +21,56 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.12); overflow: hidden;
     }
     header {
-      background: #1e3a8a; color: #fff;
-      padding: max(12px, env(safe-area-inset-top)) 12px 12px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 58%, #0284c7 100%);
+      color: #fff;
+      padding: max(12px, env(safe-area-inset-top)) 14px 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(30, 58, 138, 0.25);
+      z-index: 6;
     }
-    header h1 { margin: 0; font-size: 1.05rem; white-space: nowrap; }
+    .brand-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0;
+    }
+    @media (min-width: 440px) {
+      .brand-wrap {
+        padding-left: 56px;
+      }
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 6px rgba(0,0,0,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .brand-text {
+      display: flex; flex-direction: column; align-items: flex-start; min-width: 0;
+    }
+    header h1 {
+      margin: 0; font-size: 1.06rem; font-weight: 800;
+      letter-spacing: 0.6px; line-height: 1.2; white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    .brand-sub {
+      font-size: 0.72rem; color: #dbeafe; letter-spacing: 0.5px;
+      margin-top: 2px; font-weight: 500; white-space: nowrap; opacity: 0.92;
+    }
     .grammar-toggle {
-      height: 32px; padding: 0 10px; border-radius: 999px; font-size: 0.8rem;
+      height: 33px; padding: 0 11px; border-radius: 999px; font-size: 0.8rem;
       font-weight: bold; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent;
       transition: all 0.15s;
     }
     .grammar-toggle.is-on {
-      background: #fde68a; color: #92400e; border-color: #f59e0b;
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+      color: #78350f; border-color: #f59e0b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
     .grammar-toggle.is-off {
-      background: rgba(255, 255, 255, 0.16); color: #e5e7eb; border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.15);
+      color: #f1f5f9; border-color: rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(4px);
     }
 
     /* 上方控制列：程度・你的年齡・宗教・下一家（4個並排） */
@@ -81,8 +115,8 @@
       z-index: 0; pointer-events: none; overflow: hidden;
     }
     .door-interior {
-      position: absolute; left: 50%; margin-left: -92px; bottom: 90px;
-      width: 184px; height: 248px; z-index: 0; pointer-events: none;
+      position: absolute; left: 50%; margin-left: -110px; bottom: 84px;
+      width: 220px; height: 296px; z-index: 0; pointer-events: none;
       background: linear-gradient(180deg, #fef3c7 0%, #fde68a 82%, #d97706 82%, #b45309 100%);
     }
     .door-interior.dorm-interior {
@@ -90,9 +124,9 @@
     }
 
     .character-peek {
-      position: absolute; left: 50%; bottom: 90px; z-index: 1;
-      width: 220px; height: 250px;
-      opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.95);
+      position: absolute; left: 50%; bottom: 84px; z-index: 1;
+      width: 264px; height: 296px;
+      opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.95);
       transform-origin: bottom center;
       transition: all 0.5s ease 0.15s;
       display: flex; align-items: flex-end; justify-content: center;
@@ -100,33 +134,33 @@
     }
     .stage-box.port-bg .character-peek {
       z-index: 4;
-      bottom: 96px;
+      bottom: 92px;
     }
     .stage-box.is-open .character-peek {
       opacity: 1; transform: translateX(-50%) translateY(0) scale(1.06);
     }
 
     .door-panel {
-      position: absolute; left: 50%; margin-left: -100px; bottom: 90px;
-      width: 200px; height: 262px; background: #78350f; border: 8px solid #451a03;
-      border-radius: 10px 10px 0 0; z-index: 3;
-      box-shadow: 0 12px 24px rgba(0,0,0,0.28);
+      position: absolute; left: 50%; margin-left: -118px; bottom: 84px;
+      width: 236px; height: 310px; background: #78350f; border: 9px solid #451a03;
+      border-radius: 12px 12px 0 0; z-index: 3;
+      box-shadow: 0 14px 28px rgba(0,0,0,0.3);
       transition: transform 0.55s ease; transform-origin: left center;
     }
-    .door-knob { width: 16px; height: 16px; background: #fbbf24; border-radius: 50%; position: absolute; right: 14px; top: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .door-knob { width: 18px; height: 18px; background: #fbbf24; border-radius: 50%; position: absolute; right: 15px; top: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.32); }
     .stage-box.is-open .door-panel {
-      transform: perspective(650px) rotateY(-86deg) translateX(-20px);
+      transform: perspective(700px) rotateY(-86deg) translateX(-22px);
     }
 
     /* 一般住家（居家看護）隨機多款門樣式 */
     .home-details {
       width: 100%; height: 100%;
       display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 20px 18px; pointer-events: none;
+      padding: 24px 20px; pointer-events: none;
     }
     .home-top-panel, .home-bottom-panel {
-      width: 106px; height: 80px;
-      border-radius: 4px;
+      width: 126px; height: 96px;
+      border-radius: 5px;
       background: rgba(0, 0, 0, 0.12);
       border: 3px solid rgba(0, 0, 0, 0.22);
     }
@@ -143,9 +177,9 @@
       border-color: #0369a1;
     }
     .door-panel.home-style-1 .home-top-panel {
-      width: 78px; height: 78px; border-radius: 50%;
+      width: 92px; height: 92px; border-radius: 50%;
       background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
-      border: 5px solid #f8fafc;
+      border: 6px solid #f8fafc;
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
     }
     .door-panel.home-style-1 .home-bottom-panel {
@@ -159,14 +193,14 @@
       border-color: #14532d;
     }
     .door-panel.home-style-2 .home-top-panel {
-      height: 72px;
+      height: 86px;
       background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
-      border: 4px solid #ecfdf5;
+      border: 5px solid #ecfdf5;
       position: relative;
     }
     .door-panel.home-style-2 .home-top-panel::after {
       content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
-      width: 3px; background: #ecfdf5; transform: translateX(-50%);
+      width: 4px; background: #ecfdf5; transform: translateX(-50%);
     }
 
     /* 住家門 3：現代象牙白＋直條玻璃＋銀色長把手 */
@@ -178,7 +212,7 @@
       justify-content: center;
     }
     .door-panel.home-style-3 .home-top-panel {
-      width: 36px; height: 156px;
+      width: 42px; height: 186px;
       background: linear-gradient(180deg, #cbd5e1 0%, #bae6fd 100%);
       border: 3px solid #64748b;
       border-radius: 6px;
@@ -187,8 +221,8 @@
       display: none;
     }
     .door-panel.home-style-3 .door-knob {
-      width: 8px; height: 30px; border-radius: 4px;
-      background: #475569; right: 15px; top: 47%;
+      width: 9px; height: 34px; border-radius: 5px;
+      background: #475569; right: 16px; top: 47%;
     }
 
     /* 住家門 4：溫馨赤褐＋圓拱裝飾窗 */
@@ -197,10 +231,10 @@
       border-color: #431407;
     }
     .door-panel.home-style-4 .home-top-panel {
-      width: 90px; height: 82px;
-      border-radius: 46px 46px 4px 4px;
+      width: 106px; height: 96px;
+      border-radius: 54px 54px 5px 5px;
       background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
-      border: 4px solid #ffedd5;
+      border: 5px solid #ffedd5;
     }
 
     /* 工廠宿舍專用鐵門樣式（5種變化） */
@@ -210,27 +244,27 @@
       border-radius: 6px 6px 0 0;
     }
     .door-panel.dorm-door .door-knob {
-      width: 26px; height: 7px; border-radius: 4px;
-      background: #e2e8f0; right: 11px; top: 52%;
+      width: 30px; height: 8px; border-radius: 4px;
+      background: #e2e8f0; right: 12px; top: 52%;
       box-shadow: 0 2px 3px rgba(0,0,0,0.35);
     }
     .door-panel.dorm-door .door-knob::after {
       content: ""; position: absolute; right: 2px; top: -4px;
-      width: 11px; height: 15px; border-radius: 50%;
+      width: 12px; height: 16px; border-radius: 50%;
       border: 2px solid #94a3b8; background: #cbd5e1; z-index: -1;
     }
     .dorm-details {
       width: 100%; height: 100%;
       display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 20px 14px 18px; pointer-events: none;
+      padding: 24px 16px 20px; pointer-events: none;
     }
     .dorm-top {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
     .dorm-window {
-      width: 102px; height: 50px;
+      width: 120px; height: 60px;
       background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
-      border: 4px solid #334155; border-radius: 4px;
+      border: 5px solid #334155; border-radius: 5px;
       position: relative; overflow: hidden;
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
     }
@@ -244,14 +278,14 @@
     }
     .dorm-plate {
       background: #f8fafc; color: #1e293b; border: 2px solid #334155;
-      border-radius: 4px; padding: 2px 11px; font-size: 0.88rem;
+      border-radius: 5px; padding: 3px 14px; font-size: 0.96rem;
       font-weight: bold; letter-spacing: 1px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.25);
     }
     .dorm-vent {
-      width: 112px; height: 36px; border-radius: 4px;
+      width: 132px; height: 42px; border-radius: 5px;
       background: #334155; border: 2px solid #1e293b;
-      padding: 5px 8px; display: flex; flex-direction: column; justify-content: space-between;
+      padding: 6px 10px; display: flex; flex-direction: column; justify-content: space-between;
     }
     .dorm-vent span {
       display: block; height: 4px; border-radius: 2px; background: #0f172a;
@@ -263,7 +297,7 @@
       border-color: #052e16;
     }
     .door-panel.dorm-door.dorm-style-1 .dorm-window {
-      width: 106px; height: 36px; border-radius: 18px;
+      width: 124px; height: 42px; border-radius: 21px;
       border-color: #052e16;
     }
     .door-panel.dorm-door.dorm-style-1 .dorm-window::before,
@@ -283,7 +317,7 @@
       border-color: #0c4a6e;
     }
     .door-panel.dorm-door.dorm-style-2 .dorm-window {
-      width: 58px; height: 58px; border-radius: 50%;
+      width: 68px; height: 68px; border-radius: 50%;
       border-color: #0c4a6e;
     }
     .door-panel.dorm-door.dorm-style-2 .dorm-window::before,
@@ -291,7 +325,7 @@
       display: none;
     }
     .door-panel.dorm-door.dorm-style-2 .dorm-vent {
-      height: 28px;
+      height: 32px;
       background: linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%);
       border-color: #64748b;
     }
@@ -305,7 +339,7 @@
       border-color: #57534e;
     }
     .door-panel.dorm-door.dorm-style-3 .dorm-window {
-      width: 86px; height: 56px;
+      width: 100px; height: 66px;
       background: linear-gradient(180deg, #f5f5f4 0%, #cbd5e1 100%);
       border-color: #57534e;
     }
@@ -329,7 +363,7 @@
       border-color: #0f172a;
     }
     .door-panel.dorm-door.dorm-style-4 .dorm-window {
-      width: 48px; height: 68px;
+      width: 56px; height: 80px;
       border-color: #0f172a;
     }
     .door-panel.dorm-door.dorm-style-4 .dorm-plate {
@@ -340,14 +374,15 @@
     }
 
     .boat-panel {
-      position: absolute; left: 50%; bottom: 84px;
-      width: 280px; height: 216px; z-index: 2;
+      position: absolute; left: 50%; bottom: 82px;
+      width: min(336px, 88vw); height: calc(min(336px, 88vw) * 170 / 220);
+      z-index: 2;
       transform: translateX(-50%);
       transition: transform 0.55s ease;
       pointer-events: none;
     }
     .stage-box.is-open .boat-panel {
-      transform: translateX(calc(-50% - 46px)) scale(0.94);
+      transform: translateX(calc(-50% - 48px)) scale(0.92);
     }
 
     /* 加大型「敲門 / 呼叫」按鈕（直接立在前景地面或海面上） */
@@ -457,7 +492,13 @@
 <body>
 <div class="app">
   <header>
-    <h1>🚪 印尼語 見證練習</h1>
+    <div class="brand-wrap">
+      <div class="brand-icon">🚪</div>
+      <div class="brand-text">
+        <h1>印尼語 見證練習</h1>
+        <div class="brand-sub">角色扮演對話模擬</div>
+      </div>
+    </div>
     <button type="button" class="grammar-toggle is-on" id="grammarToggleBtn" onclick="toggleGrammarCheck()">💡 語順提示：開</button>
   </header>
 
@@ -573,7 +614,6 @@
   const GRAMMAR_STORAGE_KEY = "indo_roleplay_grammar_on";
   const DORM_ROOMS = ["102", "105", "201", "203", "205", "302", "304", "308"];
 
-  // 頁面載入時一律從最頂端開始顯示
   if ("scrollRestoration" in history) {
     history.scrollRestoration = "manual";
   }
@@ -638,9 +678,7 @@
         { value: "已婚", weight: 28 },
         { value: "離婚", weight: 7 }
       ]);
-      if (status === "未婚") {
-        return { marital: "未婚", kids: "沒有小孩" };
-      }
+      if (status === "未婚") return { marital: "未婚", kids: "沒有小孩" };
       const kidStage = pickWeighted([
         { value: "沒有小孩", weight: 45 },
         { value: "有年紀還小的孩子", weight: 55 }
@@ -673,9 +711,7 @@
       { value: "離婚", weight: 23 },
       { value: "未婚", weight: 15 }
     ]);
-    if (status === "未婚") {
-      return { marital: "未婚", kids: "沒有小孩" };
-    }
+    if (status === "未婚") return { marital: "未婚", kids: "沒有小孩" };
     const kidStage = pickWeighted([
       { value: "有讀國中或高中的孩子", weight: 40 },
       { value: "孩子都已經成年了", weight: 50 },
@@ -719,9 +755,7 @@
 
   function getSuggestedCallForAI(scene, ageBand) {
     const isFemale = scene === "caregiver";
-    if (ageBand.startsWith("20多歲")) {
-      return isFemale ? "Mbak" : "Mas";
-    }
+    if (ageBand.startsWith("20多歲")) return isFemale ? "Mbak" : "Mas";
     if (ageBand.startsWith("30多歲") || ageBand.startsWith("40多歲")) {
       return isFemale ? "Bu（或 Mbak）" : "Pak（或 Mas）";
     }
@@ -737,7 +771,6 @@
     const hobby = pickRandom(HOBBIES);
     const callHint = getSuggestedCallForAI(scene, ageBand);
 
-    // 穆斯林男性偶爾會戴傳統無簷黑帽（Songkok / Peci），約 25% 機率出現
     const hasSongkok =
       (scene === "factory" || scene === "port") &&
       religion === "穆斯林" &&
@@ -787,13 +820,21 @@
   let micPermissionState = "unknown";
   let hasWarnedNoIdVoice = false;
   let isGrammarCheckOn = true;
+  let lastGasTouchTime = 0;
 
-  // 讀取已記憶的語順提示開關狀態
+  function warmupGas() {
+    const now = Date.now();
+    if (now - lastGasTouchTime < 180000) return;
+    lastGasTouchTime = now;
+    fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "ping" })
+    }).catch(() => {});
+  }
+
   try {
     const savedGrammar = localStorage.getItem(GRAMMAR_STORAGE_KEY);
-    if (savedGrammar === "0") {
-      isGrammarCheckOn = false;
-    }
+    if (savedGrammar === "0") isGrammarCheckOn = false;
   } catch (e) {}
 
   function updateGrammarToggleUI() {
@@ -819,9 +860,7 @@
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "microphone" }).then(status => {
       micPermissionState = status.state;
-      status.onchange = () => {
-        micPermissionState = status.state;
-      };
+      status.onchange = () => { micPermissionState = status.state; };
     }).catch(() => {});
   }
 
@@ -844,7 +883,6 @@
     if (!upper || !floor) return;
 
     const uppers = [
-      // 0: 晴朗街區磚牆住宅（奶油牆＋紅磚腰牆＋門鈴＋門外燈＋植栽）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#fef9c3"/>
         <rect x="0" y="0" width="420" height="58" fill="#bae6fd"/>
@@ -855,52 +893,46 @@
         <g stroke="#fdba74" stroke-width="2" opacity="0.7">
           <line x1="0" y1="322" x2="420" y2="322"/><line x1="0" y1="354" x2="420" y2="354"/><line x1="0" y1="386" x2="420" y2="386"/>
         </g>
-        <rect x="46" y="232" width="38" height="28" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-        <rect x="52" y="239" width="26" height="4" rx="2" fill="#475569"/>
-        <rect x="58" y="260" width="14" height="160" fill="#94a3b8"/>
-        <circle cx="356" cy="186" r="14" fill="#fde047" opacity="0.45"/>
-        <circle cx="356" cy="186" r="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
-        <path d="M340 374 L376 374 L370 420 L346 420 Z" fill="#c2410c"/>
-        <rect x="336" y="366" width="44" height="10" rx="3" fill="#ea580c"/>
-        <circle cx="358" cy="346" r="18" fill="#22c55e"/><circle cx="344" cy="354" r="12" fill="#16a34a"/><circle cx="372" cy="354" r="12" fill="#15803d"/>
+        <rect x="52" y="226" width="34" height="24" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="58" y="232" width="22" height="4" rx="2" fill="#475569"/>
+        <rect x="63" y="250" width="12" height="170" fill="#94a3b8"/>
+        <circle cx="344" cy="176" r="14" fill="#fde047" opacity="0.45"/>
+        <circle cx="344" cy="176" r="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+        <path d="M332 374 L366 374 L360 420 L338 420 Z" fill="#c2410c"/>
+        <rect x="328" y="366" width="42" height="10" rx="3" fill="#ea580c"/>
+        <circle cx="349" cy="346" r="17" fill="#22c55e"/><circle cx="336" cy="354" r="11" fill="#16a34a"/><circle cx="362" cy="354" r="11" fill="#15803d"/>
       </svg>`,
-
-      // 1: 台灣白牆透天厝＋庭院綠葉與花盆
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#f8fafc"/>
         <rect x="0" y="0" width="420" height="66" fill="#7dd3fc"/>
-        <circle cx="66" cy="34" r="18" fill="#fef08a"/>
+        <circle cx="76" cy="34" r="18" fill="#fef08a"/>
         <rect x="0" y="66" width="420" height="16" fill="#64748b"/>
         <rect x="0" y="308" width="420" height="112" fill="#e2e8f0"/>
         <line x1="0" y1="308" x2="420" y2="308" stroke="#cbd5e1" stroke-width="3"/>
-        <rect x="26" y="170" width="56" height="84" rx="4" fill="#bae6fd" stroke="#475569" stroke-width="4"/>
-        <line x1="54" y1="170" x2="54" y2="254" stroke="#475569" stroke-width="3"/>
-        <line x1="26" y1="212" x2="82" y2="212" stroke="#475569" stroke-width="3"/>
-        <rect x="336" y="218" width="14" height="24" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
-        <circle cx="343" cy="230" r="3" fill="#22c55e"/>
-        <rect x="28" y="362" width="54" height="58" rx="4" fill="#d97706"/>
-        <circle cx="44" cy="346" r="14" fill="#16a34a"/><circle cx="64" cy="346" r="14" fill="#22c55e"/>
-        <circle cx="40" cy="340" r="5" fill="#f472b6"/><circle cx="68" cy="342" r="5" fill="#fb7185"/>
-        <circle cx="378" cy="382" r="22" fill="#15803d"/><circle cx="394" cy="396" r="18" fill="#16a34a"/>
+        <rect x="44" y="160" width="48" height="74" rx="4" fill="#bae6fd" stroke="#475569" stroke-width="4"/>
+        <line x1="68" y1="160" x2="68" y2="234" stroke="#475569" stroke-width="3"/>
+        <line x1="44" y1="197" x2="92" y2="197" stroke="#475569" stroke-width="3"/>
+        <rect x="334" y="218" width="14" height="24" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <circle cx="341" cy="230" r="3" fill="#22c55e"/>
+        <rect x="44" y="362" width="48" height="58" rx="4" fill="#d97706"/>
+        <circle cx="58" cy="346" r="13" fill="#16a34a"/><circle cx="76" cy="346" r="13" fill="#22c55e"/>
+        <circle cx="54" cy="340" r="4.5" fill="#f472b6"/><circle cx="80" cy="342" r="4.5" fill="#fb7185"/>
+        <circle cx="354" cy="382" r="20" fill="#15803d"/><circle cx="368" cy="396" r="16" fill="#16a34a"/>
       </svg>`,
-
-      // 2: 溫暖黃昏住宅＋木質格柵＋暖光壁燈
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#f5f5f4"/>
         <rect x="0" y="0" width="420" height="62" fill="#fdba74"/>
         <rect x="0" y="62" width="420" height="14" fill="#78350f"/>
-        <rect x="18" y="76" width="64" height="344" fill="#d97706" opacity="0.28"/>
+        <rect x="36" y="76" width="54" height="344" fill="#d97706" opacity="0.28"/>
         <g stroke="#92400e" stroke-width="3" opacity="0.38">
-          <line x1="30" y1="76" x2="30" y2="420"/><line x1="44" y1="76" x2="44" y2="420"/><line x1="58" y1="76" x2="58" y2="420"/><line x1="72" y1="76" x2="72" y2="420"/>
+          <line x1="46" y1="76" x2="46" y2="420"/><line x1="60" y1="76" x2="60" y2="420"/><line x1="74" y1="76" x2="74" y2="420"/>
         </g>
-        <rect x="330" y="160" width="26" height="36" rx="4" fill="#fef08a" stroke="#78350f" stroke-width="3"/>
-        <circle cx="343" cy="178" r="24" fill="#fde047" opacity="0.25"/>
-        <rect x="336" y="246" width="38" height="22" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
-        <line x1="342" y1="257" x2="368" y2="257" stroke="#64748b" stroke-width="3"/>
+        <rect x="332" y="156" width="24" height="34" rx="4" fill="#fef08a" stroke="#78350f" stroke-width="3"/>
+        <circle cx="344" cy="173" r="22" fill="#fde047" opacity="0.25"/>
+        <rect x="334" y="246" width="34" height="20" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="340" y1="256" x2="362" y2="256" stroke="#64748b" stroke-width="3"/>
         <rect x="0" y="320" width="420" height="100" fill="#e7e5e4"/>
       </svg>`,
-
-      // 3: 台灣公寓玄關梯廳（白牆＋淺綠磁磚腰壁＋傘架）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#f8fafc"/>
         <rect x="0" y="0" width="420" height="14" fill="#cbd5e1"/>
@@ -909,37 +941,30 @@
         <g stroke="#86efac" stroke-width="1.5" opacity="0.6">
           <line x1="0" y1="310" x2="420" y2="310"/><line x1="0" y1="346" x2="420" y2="346"/><line x1="0" y1="382" x2="420" y2="382"/>
         </g>
-        <rect x="40" y="346" width="32" height="74" rx="4" fill="#475569"/>
-        <line x1="50" y1="306" x2="50" y2="346" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
-        <line x1="62" y1="316" x2="62" y2="346" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+        <rect x="52" y="346" width="30" height="74" rx="4" fill="#475569"/>
+        <line x1="61" y1="306" x2="61" y2="346" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+        <line x1="72" y1="316" x2="72" y2="346" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
         <rect x="336" y="196" width="24" height="34" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
         <circle cx="348" cy="213" r="4" fill="#38bdf8"/>
       </svg>`,
-
-      // 4: 清新薄荷粉彩牆＋可愛圓拱窗與花盆
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#ecfdf5"/>
         <rect x="0" y="0" width="420" height="54" fill="#93c5fd"/>
         <rect x="0" y="54" width="420" height="12" fill="#0d9488"/>
-        <path d="M28 240 L28 190 A26 26 0 0 1 80 190 L80 240 Z" fill="#fef9c3" stroke="#0f766e" stroke-width="4"/>
-        <line x1="54" y1="164" x2="54" y2="240" stroke="#0f766e" stroke-width="3"/>
-        <rect x="22" y="240" width="64" height="12" rx="3" fill="#d97706"/>
-        <circle cx="38" cy="230" r="8" fill="#22c55e"/><circle cx="54" cy="228" r="9" fill="#f43f5e"/><circle cx="70" cy="230" r="8" fill="#22c55e"/>
+        <path d="M46 236 L46 192 A22 22 0 0 1 90 192 L90 236 Z" fill="#fef9c3" stroke="#0f766e" stroke-width="4"/>
+        <line x1="68" y1="170" x2="68" y2="236" stroke="#0f766e" stroke-width="3"/>
+        <rect x="42" y="236" width="52" height="10" rx="3" fill="#d97706"/>
+        <circle cx="54" cy="226" r="7" fill="#22c55e"/><circle cx="68" cy="224" r="8" fill="#f43f5e"/><circle cx="82" cy="226" r="7" fill="#22c55e"/>
         <rect x="0" y="318" width="420" height="102" fill="#a7f3d0" opacity="0.55"/>
-        <circle cx="356" cy="176" r="11" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+        <circle cx="348" cy="176" r="11" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
       </svg>`
     ];
 
     const floors = [
-      // 0: 暖色石磚玄關地
       `linear-gradient(180deg, #fdba74 0%, #fb923c 100%)`,
-      // 1: 米色庭院磁磚
       `linear-gradient(180deg, #e7e5e4 0%, #d6d3d1 100%)`,
-      // 2: 石板玄關地
       `linear-gradient(180deg, #d6d3d1 0%, #a8a29e 100%)`,
-      // 3: 磨石子公寓地
       `linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%)`,
-      // 4: 紅磚暖色地
       `linear-gradient(180deg, #fed7aa 0%, #f97316 100%)`
     ];
 
@@ -956,69 +981,60 @@
     if (!upper || !floor) return;
 
     const uppers = [
-      // 0: 乾淨白灰宿舍走廊（走廊窗＋滅火器＋公告牌）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#f1f5f9"/>
         <rect x="0" y="0" width="420" height="16" fill="#cbd5e1"/>
         <rect x="0" y="264" width="420" height="156" fill="#cbd5e1"/>
         <line x1="0" y1="264" x2="420" y2="264" stroke="#94a3b8" stroke-width="4"/>
-        <rect x="24" y="130" width="54" height="96" rx="4" fill="#bae6fd" stroke="#64748b" stroke-width="4"/>
-        <line x1="24" y1="178" x2="78" y2="178" stroke="#64748b" stroke-width="3"/>
-        <rect x="38" y="344" width="22" height="58" rx="6" fill="#ef4444"/>
-        <rect x="44" y="336" width="10" height="8" fill="#1e293b"/>
-        <rect x="342" y="160" width="48" height="62" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="3"/>
-        <line x1="350" y1="176" x2="382" y2="176" stroke="#2563eb" stroke-width="4"/>
-        <line x1="350" y1="190" x2="378" y2="190" stroke="#94a3b8" stroke-width="3"/>
-        <line x1="350" y1="202" x2="372" y2="202" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="44" y="130" width="46" height="86" rx="4" fill="#bae6fd" stroke="#64748b" stroke-width="4"/>
+        <line x1="44" y1="173" x2="90" y2="173" stroke="#64748b" stroke-width="3"/>
+        <rect x="54" y="344" width="22" height="58" rx="6" fill="#ef4444"/>
+        <rect x="60" y="336" width="10" height="8" fill="#1e293b"/>
+        <rect x="330" y="156" width="42" height="58" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="3"/>
+        <line x1="337" y1="172" x2="365" y2="172" stroke="#2563eb" stroke-width="4"/>
+        <line x1="337" y1="186" x2="361" y2="186" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="337" y1="198" x2="355" y2="198" stroke="#94a3b8" stroke-width="3"/>
       </svg>`,
-
-      // 1: 工廠薄荷綠腰壁走廊（日光燈＋安全標語）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#f8fafc"/>
         <rect x="130" y="22" width="160" height="10" rx="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
         <rect x="0" y="256" width="420" height="164" fill="#a7f3d0"/>
         <line x1="0" y1="256" x2="420" y2="256" stroke="#10b981" stroke-width="4"/>
-        <rect x="34" y="170" width="44" height="58" rx="3" fill="#fef08a" stroke="#15803d" stroke-width="3"/>
-        <polygon points="56,182 44,206 68,206" fill="#16a34a"/>
-        <rect x="344" y="210" width="22" height="32" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
-        <rect x="351" y="218" width="8" height="14" rx="1" fill="#cbd5e1"/>
+        <rect x="48" y="170" width="40" height="54" rx="3" fill="#fef08a" stroke="#15803d" stroke-width="3"/>
+        <polygon points="68,182 56,204 80,204" fill="#16a34a"/>
+        <rect x="338" y="210" width="22" height="32" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <rect x="345" y="218" width="8" height="14" rx="1" fill="#cbd5e1"/>
       </svg>`,
-
-      // 2: 工業風清水模灰牆（管線＋出口綠標誌）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#e2e8f0"/>
         <line x1="0" y1="36" x2="420" y2="36" stroke="#64748b" stroke-width="6"/>
         <line x1="0" y1="50" x2="420" y2="50" stroke="#94a3b8" stroke-width="4"/>
         <rect x="0" y="280" width="420" height="140" fill="#94a3b8" opacity="0.45"/>
-        <rect x="336" y="74" width="54" height="24" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
-        <text x="363" y="91" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">EXIT</text>
-        <rect x="34" y="110" width="38" height="310" fill="#cbd5e1" opacity="0.7"/>
+        <rect x="322" y="72" width="52" height="24" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+        <text x="348" y="89" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">EXIT</text>
+        <rect x="48" y="110" width="34" height="310" fill="#cbd5e1" opacity="0.7"/>
       </svg>`,
-
-      // 3: 暖米色生活宿舍走廊（鞋櫃剪影＋圓鐘）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#fefce8"/>
         <rect x="0" y="270" width="420" height="150" fill="#e7e5e4"/>
         <line x1="0" y1="270" x2="420" y2="270" stroke="#a8a29e" stroke-width="4"/>
-        <circle cx="58" cy="148" r="22" fill="#ffffff" stroke="#78716c" stroke-width="3"/>
-        <line x1="58" y1="148" x2="58" y2="134" stroke="#44403c" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="58" y1="148" x2="68" y2="152" stroke="#44403c" stroke-width="2.5" stroke-linecap="round"/>
-        <rect x="18" y="346" width="76" height="74" rx="3" fill="#d6d3d1" stroke="#78716c" stroke-width="3"/>
-        <line x1="18" y1="370" x2="94" y2="370" stroke="#78716c" stroke-width="2"/>
-        <line x1="18" y1="395" x2="94" y2="395" stroke="#78716c" stroke-width="2"/>
-        <rect x="336" y="180" width="44" height="58" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="2.5"/>
-        <line x1="344" y1="196" x2="372" y2="196" stroke="#f59e0b" stroke-width="4"/>
-        <line x1="344" y1="210" x2="368" y2="210" stroke="#a8a29e" stroke-width="3"/>
+        <circle cx="68" cy="148" r="20" fill="#ffffff" stroke="#78716c" stroke-width="3"/>
+        <line x1="68" y1="148" x2="68" y2="136" stroke="#44403c" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="68" y1="148" x2="77" y2="152" stroke="#44403c" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="42" y="346" width="52" height="74" rx="3" fill="#d6d3d1" stroke="#78716c" stroke-width="3"/>
+        <line x1="42" y1="370" x2="94" y2="370" stroke="#78716c" stroke-width="2"/>
+        <line x1="42" y1="395" x2="94" y2="395" stroke="#78716c" stroke-width="2"/>
+        <rect x="330" y="180" width="40" height="54" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="2.5"/>
+        <line x1="337" y1="196" x2="363" y2="196" stroke="#f59e0b" stroke-width="4"/>
+        <line x1="337" y1="210" x2="359" y2="210" stroke="#a8a29e" stroke-width="3"/>
       </svg>`,
-
-      // 4: 現代藍線條員工宿舍（藍色腰線＋圓形壁燈）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <rect x="0" y="0" width="420" height="420" fill="#ffffff"/>
         <rect x="0" y="246" width="420" height="14" fill="#0284c7"/>
         <rect x="0" y="260" width="420" height="160" fill="#e0f2fe"/>
-        <circle cx="56" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/>
-        <circle cx="364" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/>
-        <rect x="338" y="286" width="48" height="134" fill="#bae6fd" opacity="0.6"/>
+        <circle cx="68" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/>
+        <circle cx="352" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="332" y="286" width="42" height="134" fill="#bae6fd" opacity="0.6"/>
       </svg>`
     ];
 
@@ -1043,7 +1059,6 @@
     if (!upper || !floor) return;
 
     const uppers = [
-      // 0: 晴朗藍天＋白雲＋海鷗＋遠方燈塔
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="skyP0" x1="0" y1="0" x2="0" y2="1">
@@ -1052,24 +1067,22 @@
           </linearGradient>
         </defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP0)"/>
-        <circle cx="62" cy="70" r="24" fill="#fde047" opacity="0.92"/>
+        <circle cx="72" cy="70" r="24" fill="#fde047" opacity="0.92"/>
         <g fill="#ffffff" opacity="0.92">
           <circle cx="150" cy="86" r="18"/><circle cx="174" cy="80" r="22"/><circle cx="198" cy="88" r="16"/>
           <rect x="150" y="84" width="48" height="20" rx="10"/>
-          <circle cx="310" cy="116" r="14"/><circle cx="328" cy="110" r="18"/><circle cx="346" cy="117" r="13"/>
-          <rect x="310" y="114" width="36" height="16" rx="8"/>
+          <circle cx="298" cy="116" r="14"/><circle cx="316" cy="110" r="18"/><circle cx="334" cy="117" r="13"/>
+          <rect x="298" y="114" width="36" height="16" rx="8"/>
         </g>
         <path d="M98 134 Q106 126 114 134 Q122 126 130 134" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M258 64 Q264 58 270 64 Q276 58 282 64" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
-        <rect x="320" y="318" width="100" height="12" fill="#64748b"/>
-        <polygon points="364,318 384,318 380,264 368,264" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-        <rect x="367" y="284" width="14" height="12" fill="#ef4444"/>
-        <rect x="365" y="256" width="18" height="9" fill="#ef4444"/>
+        <rect x="310" y="318" width="110" height="12" fill="#64748b"/>
+        <polygon points="344,318 364,318 360,264 348,264" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <rect x="347" y="284" width="14" height="12" fill="#ef4444"/>
+        <rect x="345" y="256" width="18" height="9" fill="#ef4444"/>
         <rect x="0" y="330" width="420" height="90" fill="#0ea5e9"/>
-        <path d="M24 358 Q52 352 80 358 M296 372 Q326 366 356 372 M54 398 Q84 392 114 398" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+        <path d="M44 358 Q72 352 100 358 M286 372 Q316 366 346 372 M64 398 Q94 392 124 398" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
       </svg>`,
-
-      // 1: 熱帶翡翠海灣＋遠方小島與椰子樹
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="skyP1" x1="0" y1="0" x2="0" y2="1">
@@ -1078,19 +1091,17 @@
           </linearGradient>
         </defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP1)"/>
-        <circle cx="344" cy="76" r="24" fill="#fef08a"/>
+        <circle cx="334" cy="76" r="24" fill="#fef08a"/>
         <g fill="#ffffff" opacity="0.9">
-          <circle cx="90" cy="88" r="18"/><circle cx="114" cy="82" r="22"/><circle cx="138" cy="90" r="15"/>
-          <rect x="90" y="86" width="48" height="20" rx="10"/>
+          <circle cx="96" cy="88" r="18"/><circle cx="120" cy="82" r="22"/><circle cx="144" cy="90" r="15"/>
+          <rect x="96" y="86" width="48" height="20" rx="10"/>
         </g>
-        <path d="M0 330 Q48 282 114 308 Q154 294 188 330 Z" fill="#10b981" opacity="0.8"/>
-        <path d="M36 310 Q42 272 48 250" stroke="#065f46" stroke-width="4" fill="none"/>
-        <path d="M48 250 Q28 242 20 256 M48 250 Q68 242 76 256 M48 250 Q48 232 62 234" stroke="#047857" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <path d="M0 330 Q58 282 124 308 Q164 294 198 330 Z" fill="#10b981" opacity="0.8"/>
+        <path d="M56 310 Q62 272 68 250" stroke="#065f46" stroke-width="4" fill="none"/>
+        <path d="M68 250 Q48 242 40 256 M68 250 Q88 242 96 256 M68 250 Q68 232 82 234" stroke="#047857" stroke-width="3.5" fill="none" stroke-linecap="round"/>
         <rect x="0" y="330" width="420" height="90" fill="#06b6d4"/>
-        <path d="M30 356 Q62 350 94 356 M280 352 Q314 346 348 352 M306 394 Q340 388 374 394" fill="none" stroke="#a5f3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+        <path d="M50 356 Q82 350 114 356 M280 352 Q314 346 348 352 M296 394 Q330 388 364 394" fill="none" stroke="#a5f3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
       </svg>`,
-
-      // 2: 夕陽餘暉港灣（橘粉晚霞＋夕陽海上金光）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="skyP2" x1="0" y1="0" x2="0" y2="1">
@@ -1100,17 +1111,15 @@
           </linearGradient>
         </defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP2)"/>
-        <circle cx="326" cy="296" r="38" fill="#fef08a" opacity="0.95"/>
-        <path d="M38 140 Q48 132 58 140 Q68 132 78 140" fill="none" stroke="#7c2d12" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
-        <path d="M108 112 Q116 106 124 112 Q132 106 140 112" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+        <circle cx="318" cy="296" r="38" fill="#fef08a" opacity="0.95"/>
+        <path d="M58 140 Q68 132 78 140 Q88 132 98 140" fill="none" stroke="#7c2d12" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+        <path d="M118 112 Q126 106 134 112 Q142 106 150 112" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
         <rect x="0" y="330" width="420" height="90" fill="#1d4ed8"/>
-        <ellipse cx="326" cy="344" rx="34" ry="4" fill="#fde047" opacity="0.88"/>
-        <ellipse cx="326" cy="360" rx="24" ry="3.5" fill="#fde047" opacity="0.72"/>
-        <ellipse cx="326" cy="378" rx="16" ry="3" fill="#fde047" opacity="0.55"/>
-        <path d="M36 362 Q68 356 100 362 M54 402 Q86 396 118 402" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+        <ellipse cx="318" cy="344" rx="34" ry="4" fill="#fde047" opacity="0.88"/>
+        <ellipse cx="318" cy="360" rx="24" ry="3.5" fill="#fde047" opacity="0.72"/>
+        <ellipse cx="318" cy="378" rx="16" ry="3" fill="#fde047" opacity="0.55"/>
+        <path d="M52 362 Q84 356 116 362 M64 402 Q96 396 128 402" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
       </svg>`,
-
-      // 3: 清晨朝霞漁港（朝陽＋遠山剪影）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="skyP3" x1="0" y1="0" x2="0" y2="1">
@@ -1120,17 +1129,15 @@
           </linearGradient>
         </defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP3)"/>
-        <circle cx="88" cy="280" r="28" fill="#fef08a" opacity="0.95"/>
+        <circle cx="96" cy="280" r="28" fill="#fef08a" opacity="0.95"/>
         <path d="M0 330 L0 290 Q78 256 156 294 Q256 248 346 288 Q386 274 420 292 L420 330 Z" fill="#64748b" opacity="0.45"/>
         <g fill="#ffffff" opacity="0.8">
           <circle cx="256" cy="96" r="16"/><circle cx="278" cy="90" r="20"/><circle cx="300" cy="98" r="14"/>
           <rect x="256" y="94" width="44" height="16" rx="8"/>
         </g>
         <rect x="0" y="330" width="420" height="90" fill="#0284c7"/>
-        <path d="M40 356 Q78 350 116 356 M280 378 Q318 372 356 378" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+        <path d="M56 356 Q94 350 132 356 M270 378 Q308 372 346 378" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
       </svg>`,
-
-      // 4: 活力港灣（遠景港口吊車防波堤＋倉庫）
       `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
         <defs>
           <linearGradient id="skyP4" x1="0" y1="0" x2="0" y2="1">
@@ -1140,17 +1147,17 @@
         </defs>
         <rect x="0" y="0" width="420" height="330" fill="url(#skyP4)"/>
         <g fill="#ffffff" opacity="0.92">
-          <circle cx="78" cy="76" r="16"/><circle cx="100" cy="70" r="20"/><circle cx="122" cy="78" r="14"/>
-          <rect x="78" y="74" width="44" height="18" rx="9"/>
-          <circle cx="294" cy="94" r="14"/><circle cx="314" cy="88" r="18"/><circle cx="334" cy="96" r="13"/>
-          <rect x="294" y="92" width="40" height="16" rx="8"/>
+          <circle cx="88" cy="76" r="16"/><circle cx="110" cy="70" r="20"/><circle cx="132" cy="78" r="14"/>
+          <rect x="88" y="74" width="44" height="18" rx="9"/>
+          <circle cx="284" cy="94" r="14"/><circle cx="304" cy="88" r="18"/><circle cx="324" cy="96" r="13"/>
+          <rect x="284" y="92" width="40" height="16" rx="8"/>
         </g>
-        <rect x="18" y="304" width="66" height="26" fill="#94a3b8" opacity="0.75"/>
-        <rect x="90" y="290" width="44" height="40" fill="#64748b" opacity="0.75"/>
-        <path d="M332 330 L332 268 L374 268 L358 288 L332 288" fill="none" stroke="#475569" stroke-width="4" opacity="0.75"/>
-        <rect x="310" y="314" width="110" height="16" fill="#64748b" opacity="0.75"/>
+        <rect x="44" y="304" width="56" height="26" fill="#94a3b8" opacity="0.75"/>
+        <rect x="104" y="290" width="40" height="40" fill="#64748b" opacity="0.75"/>
+        <path d="M322 330 L322 268 L364 268 L348 288 L322 288" fill="none" stroke="#475569" stroke-width="4" opacity="0.75"/>
+        <rect x="300" y="314" width="120" height="16" fill="#64748b" opacity="0.75"/>
         <rect x="0" y="330" width="420" height="90" fill="#0284c7"/>
-        <path d="M32 356 Q64 350 96 356 M262 372 Q296 366 330 372 M310 402 Q344 396 378 402" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+        <path d="M50 356 Q82 350 114 356 M262 372 Q296 366 330 372 M298 402 Q332 396 366 402" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
       </svg>`
     ];
 
@@ -1177,8 +1184,7 @@
     if (!boatPanel) return;
 
     const boats = [
-      // 0: 經典深藍遠洋漁船（橘色線條＋紅煙囪）
-      `<svg viewBox="0 0 220 170" width="280" height="216">
+      `<svg viewBox="0 0 220 170" width="100%" height="100%">
         <path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
         <rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/>
         <rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
@@ -1188,9 +1194,7 @@
         <line x1="140" y1="14" x2="140" y2="36" stroke="#334155" stroke-width="3"/>
         <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
       </svg>`,
-
-      // 1: 藍白雙層漁船（黃色帶＋紅救生圈＋雙層船艙）
-      `<svg viewBox="0 0 220 170" width="280" height="216">
+      `<svg viewBox="0 0 220 170" width="100%" height="100%">
         <path d="M16 108 L204 108 L184 144 L36 144 Z" fill="#0369a1" stroke="#0f172a" stroke-width="3"/>
         <rect x="24" y="100" width="172" height="9" rx="3" fill="#facc15"/>
         <rect x="46" y="64" width="88" height="36" rx="5" fill="#ffffff" stroke="#334155" stroke-width="3"/>
@@ -1204,9 +1208,7 @@
         <line x1="138" y1="42" x2="170" y2="42" stroke="#334155" stroke-width="3"/>
         <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
       </svg>`,
-
-      // 2: 綠色魷釣漁船（船頂一排黃色集魚燈）
-      `<svg viewBox="0 0 220 170" width="280" height="216">
+      `<svg viewBox="0 0 220 170" width="100%" height="100%">
         <path d="M18 106 L202 106 L180 144 L40 144 Z" fill="#047857" stroke="#0f172a" stroke-width="3"/>
         <rect x="26" y="98" width="168" height="9" rx="3" fill="#f8fafc"/>
         <rect x="112" y="58" width="64" height="40" rx="5" fill="#fef3c7" stroke="#334155" stroke-width="3"/>
@@ -1222,9 +1224,7 @@
         <circle cx="148" cy="40" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
         <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
       </svg>`,
-
-      // 3: 鮮紅船身漁船（圓形舷窗＋紅旗桅杆）
-      `<svg viewBox="0 0 220 170" width="280" height="216">
+      `<svg viewBox="0 0 220 170" width="100%" height="100%">
         <path d="M16 106 L204 106 L184 144 L36 144 Z" fill="#b91c1c" stroke="#0f172a" stroke-width="3"/>
         <rect x="24" y="98" width="172" height="9" rx="3" fill="#1e293b"/>
         <rect x="52" y="56" width="76" height="42" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
@@ -1235,9 +1235,7 @@
         <polygon points="90,18 114,25 90,32" fill="#ef4444"/>
         <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
       </svg>`,
-
-      // 4: 木造風格近海漁船（水藍遮陽棚＋黃旗）
-      `<svg viewBox="0 0 220 170" width="280" height="216">
+      `<svg viewBox="0 0 220 170" width="100%" height="100%">
         <path d="M14 108 L206 106 L186 144 L38 144 Z" fill="#92400e" stroke="#451a03" stroke-width="3"/>
         <path d="M22 100 L198 98 L198 106 L22 108 Z" fill="#06b6d4"/>
         <rect x="54" y="64" width="84" height="35" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
@@ -1253,7 +1251,6 @@
     boatPanel.innerHTML = boats[Math.abs(styleIdx) % boats.length];
   }
 
-  // 讀取已記憶的「你的年齡」
   const ageSelectEl = document.getElementById("ageSelect");
   try {
     const savedAge = localStorage.getItem(AGE_STORAGE_KEY);
@@ -1265,9 +1262,7 @@
   ageSelectEl.addEventListener("change", function () {
     this.classList.remove("needs-age");
     try {
-      if (this.value) {
-        localStorage.setItem(AGE_STORAGE_KEY, this.value);
-      }
+      if (this.value) localStorage.setItem(AGE_STORAGE_KEY, this.value);
     } catch (e) {}
   });
 
@@ -1311,14 +1306,11 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx) {
         if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       }
     } catch (e) {}
   }
 
-  // 針對 iPhone (iOS) 於點擊當下預先解鎖語音播放
   function unlockSpeechOnTap() {
     unlockAudioContext();
     if (isIOS && "speechSynthesis" in window) {
@@ -1387,16 +1379,14 @@
 
     if (scene === "caregiver") {
       if (religion === "基督徒") {
-        // 基督徒女性：5種不同髮型與造型
         const hairColors = ["#1c1917", "#292524", "#3b2314", "#1f2937", "#271c15"];
         const hair = hairColors[variant];
         const shirts = ["#f472b6", "#38bdf8", "#a78bfa", "#34d399", "#fb923c"];
         const shirt = shirts[variant];
 
         if (variant === 0) {
-          // 1. 齊肩短鮑伯頭＋可愛圓領
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M30 76 C28 22, 92 22, 90 76 Q84 84 76 78 L44 78 Q36 84 30 76 Z" fill="${hair}"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M36 52 C36 25, 84 25, 84 52 C79 42, 68 38, 60 44 C51 38, 41 42, 36 52 Z" fill="${hair}"/>
@@ -1409,9 +1399,8 @@
               <path d="M46 88 Q60 98 74 88" fill="#fff"/>
             </svg>`;
         } else if (variant === 1) {
-          // 2. 高馬尾＋粉紅髮箍＋開朗笑容
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <ellipse cx="60" cy="25" rx="14" ry="8" fill="${hair}"/>
               <path d="M35 60 C34 26, 86 26, 85 60 Z" fill="${hair}"/>
               <circle cx="60" cy="58" r="23" fill="${skin}"/>
@@ -1425,9 +1414,8 @@
               <line x1="27" y1="122" x2="93" y2="122" stroke="#fff" stroke-width="3" opacity="0.5"/>
             </svg>`;
         } else if (variant === 2) {
-          // 3. 及肩微捲長髮＋圓框眼鏡
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M28 54 C28 19, 92 19, 92 54 L94 108 Q84 114 78 106 L42 106 Q36 114 26 108 Z" fill="${hair}"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M36 51 C37 25, 83 25, 84 51 C76 42, 65 40, 58 46 C50 40, 42 42, 36 51 Z" fill="${hair}"/>
@@ -1440,9 +1428,8 @@
               <path d="M26 140 L32 88 L88 88 L94 140 Z" fill="${shirt}"/>
             </svg>`;
         } else if (variant === 3) {
-          // 4. 旁分瀏海＋金色髮夾＋開襟針織衫
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M32 68 C30 22, 90 22, 88 68 L84 94 L36 94 Z" fill="${hair}"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M36 54 C35 25, 85 25, 84 48 C72 41, 48 45, 36 54 Z" fill="${hair}"/>
@@ -1454,9 +1441,8 @@
               <path d="M46 88 L60 120 L74 88 Z" fill="#f8fafc"/>
             </svg>`;
         } else {
-          // 5. 俐落包頭（丸子頭）＋方框眼鏡
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <circle cx="60" cy="26" r="10" fill="${hair}"/>
               <path d="M35 58 C34 26, 86 26, 85 58 Z" fill="${hair}"/>
               <circle cx="60" cy="58" r="23" fill="${skin}"/>
@@ -1471,11 +1457,9 @@
             </svg>`;
         }
       } else {
-        // 穆斯林女性：5種不同頭巾造型與風格
         if (variant === 0) {
-          // 1. 經典垂墜頭巾（紫＋粉）
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="#9333ea"/>
               <circle cx="60" cy="56" r="24" fill="${skin}"/>
               <circle cx="51" cy="54" r="3" fill="#1f2937"/>
@@ -1484,9 +1468,8 @@
               <path d="M26 140 L32 88 L88 88 L94 140 Z" fill="#f472b6"/>
             </svg>`;
         } else if (variant === 1) {
-          // 2. 雙層交疊頭巾＋圓框眼鏡（桃紅＋淺粉）
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L95 114 L25 114 Z" fill="#db2777"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
               <path d="M35 72 Q60 90 88 76 L92 108 Q60 116 28 106 Z" fill="#f9a8d4" opacity="0.9"/>
@@ -1499,9 +1482,8 @@
               <path d="M26 140 L32 88 L88 88 L94 140 Z" fill="#c084fc"/>
             </svg>`;
         } else if (variant === 2) {
-          // 3. 俐落短頭巾＋微笑露齒＋青綠上衣
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M27 52 C27 19, 93 19, 93 52 Q93 88 60 90 Q27 88 27 52 Z" fill="#0d9488"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
               <circle cx="51" cy="54" r="3" fill="#1f2937"/>
@@ -1513,9 +1495,8 @@
               <path d="M48 88 L60 102 L72 88 Z" fill="#f8fafc"/>
             </svg>`;
         } else if (variant === 3) {
-          // 4. 內搭打底帽＋天藍頭巾＋彎彎笑眼
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="#2563eb"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M38 44 Q60 32 82 44 Q82 34 60 32 Q38 34 38 44 Z" fill="#1e293b"/>
@@ -1526,9 +1507,8 @@
               <path d="M26 140 L32 88 L88 88 L94 140 Z" fill="#93c5fd"/>
             </svg>`;
         } else {
-          // 5. 暖橘斜披頭巾＋方框眼鏡＋溫柔笑容
           svg = `
-            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L58 118 L24 102 Z" fill="#d97706"/>
               <path d="M24 96 Q60 112 95 92 L96 116 L24 112 Z" fill="#b45309" opacity="0.85"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
@@ -1543,7 +1523,6 @@
         }
       }
     } else if (hasSongkok && religion === "穆斯林") {
-      // 穆斯林男性戴傳統黑色無簷帽（Songkok / Peci）
       const songkokHat = `
         <path d="M35 45 L38 24 Q60 20 82 24 L85 45 Q60 49 35 45 Z" fill="#18181b" stroke="#09090b" stroke-width="1.2"/>
         <path d="M40 25.5 Q60 22.5 80 25.5" stroke="#52525b" stroke-width="1.2" fill="none" opacity="0.75"/>
@@ -1582,7 +1561,7 @@
       }
 
       svg = `
-        <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+        <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
           <path d="M35 58 C35 32, 85 32, 85 58 Z" fill="#1c1917"/>
           <circle cx="60" cy="59" r="23" fill="${skin}"/>
           <path d="M46 52 Q51 50 55 52" stroke="#1c1917" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -1595,11 +1574,9 @@
           ${outfitSvg}
         </svg>`;
     } else if (scene === "factory") {
-      // 工廠男性：5種不同造型
       if (variant === 0) {
-        // 1. 經典工作帽＋圓領工作T
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 52 C35 30, 85 30, 85 52 Z" fill="#1c1917"/>
             <circle cx="60" cy="58" r="24" fill="${skin}"/>
             <circle cx="51" cy="56" r="3" fill="#111827"/>
@@ -1610,9 +1587,8 @@
             <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="#38bdf8"/>
           </svg>`;
       } else if (variant === 1) {
-        // 2. 工程安全帽＋眼鏡＋藍色有領制服
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 56 C35 32, 85 32, 85 56 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <circle cx="50" cy="58" r="2.8" fill="#111827"/>
@@ -1628,9 +1604,8 @@
             <path d="M46 88 L60 104 L74 88 Z" fill="#e2e8f0"/>
           </svg>`;
       } else if (variant === 2) {
-        // 3. 短刺蝟頭（無帽）＋小鬍子＋POLO衫
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 56 L36 36 L44 26 L53 31 L61 23 L70 30 L80 27 L85 56 Z" fill="#1c1917"/>
             <circle cx="60" cy="59" r="23" fill="${skin}"/>
             <path d="M37 49 L44 37 L52 44 L61 35 L70 43 L79 38 L83 49 Z" fill="#1c1917"/>
@@ -1646,9 +1621,8 @@
             <circle cx="60" cy="103" r="1.4" fill="#fff"/>
           </svg>`;
       } else if (variant === 3) {
-        // 4. 反戴棒球帽＋連帽T恤＋陽光大笑
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 55 C35 30, 85 30, 85 55 Z" fill="#1c1917"/>
             <circle cx="60" cy="59" r="23" fill="${skin}"/>
             <path d="M37 50 C42 40, 78 40, 83 50 C76 46, 44 46, 37 50 Z" fill="#1c1917"/>
@@ -1663,9 +1637,8 @@
             <line x1="68" y1="95" x2="68" y2="118" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
           </svg>`;
       } else {
-        // 5. 旁分髮型＋圓框眼鏡＋反光安全背心
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 58 C34 23, 86 23, 85 58 Z" fill="#292524"/>
             <circle cx="60" cy="59" r="23" fill="${skin}"/>
             <path d="M36 51 C37 26, 83 26, 84 48 C70 40, 46 42, 36 51 Z" fill="#292524"/>
@@ -1683,11 +1656,9 @@
           </svg>`;
       }
     } else {
-      // 漁港年輕男性：5種不同年輕帥氣造型
       if (variant === 0) {
-        // 1. 層次前瀏海＋亮藍T恤
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 60 C33 18, 87 18, 85 60 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M36 53 C36 22, 84 22, 84 53 C80 44, 72 42, 63 45 C56 47, 50 42, 43 45 C39 47, 37 50, 36 53 Z" fill="#1c1917"/>
@@ -1699,9 +1670,8 @@
             <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="#0ea5e9"/>
           </svg>`;
       } else if (variant === 1) {
-        // 2. 漁夫毛帽＋前瀏海＋連帽衣
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 60 C34 26, 86 26, 85 60 Z" fill="#0f172a"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M37 51 C40 43, 52 41, 60 45 C68 41, 80 43, 83 51 L84 42 L36 42 Z" fill="#0f172a"/>
@@ -1716,9 +1686,8 @@
             <path d="M40 88 Q60 100 80 88" fill="none" stroke="#ea580c" stroke-width="5"/>
           </svg>`;
       } else if (variant === 2) {
-        // 3. 帥氣抓髮（飛機頭）＋脖子掛毛巾
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 58 C33 24, 62 17, 86 29 C88 40, 86 50, 85 58 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M37 52 C38 35, 65 25, 84 36 C78 44, 62 42, 48 45 C42 47, 38 50, 37 52 Z" fill="#1c1917"/>
@@ -1731,9 +1700,8 @@
             <path d="M37 88 Q60 104 83 88 L86 98 Q60 114 34 98 Z" fill="#f8fafc"/>
           </svg>`;
       } else if (variant === 3) {
-        // 4. 蓬鬆捲髮＋紅色頭帶＋海風條紋T
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M33 58 C30 22, 90 22, 87 58 Z" fill="#292524"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M34 50 C34 22, 86 22, 86 50 C78 38, 68 38, 60 40 C52 38, 42 38, 34 50 Z" fill="#292524"/>
@@ -1749,9 +1717,8 @@
             <line x1="25" y1="133" x2="95" y2="133" stroke="#0284c7" stroke-width="5"/>
           </svg>`;
       } else {
-        // 5. 運動鴨舌帽（露前髮）＋防風外套
         svg = `
-          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="264" height="296" preserveAspectRatio="xMidYMax meet">
             <path d="M35 60 C34 24, 86 24, 85 60 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M37 53 C39 45, 50 42, 60 47 C70 42, 80 45, 83 53 L84 43 L36 43 Z" fill="#1c1917"/>
@@ -1987,9 +1954,7 @@
         isListening = false;
         recognition = null;
         latestVoiceText = "";
-        if (event.error === "not-allowed") {
-          micPermissionState = "denied";
-        }
+        if (event.error === "not-allowed") micPermissionState = "denied";
         updateMicUI();
       }
       let reason = event.error;
@@ -2007,7 +1972,6 @@
       isListening = false;
       recognition = null;
 
-      // 若在許可權彈窗後還沒開始就提前結束，先自動嘗試重連一次，不必再按第二次麥克風
       if (!hasStarted && wantMicOn && !isWaiting && !isSpeaking && retryCount < 1) {
         clearTimeout(micRetryTimer);
         micRetryTimer = setTimeout(() => {
@@ -2021,9 +1985,7 @@
         sendSpokenTextDirectly(latestVoiceText.trim());
       }
       latestVoiceText = "";
-      if (isIOS) {
-        wantMicOn = false;
-      }
+      if (isIOS) wantMicOn = false;
       updateMicUI();
       if (!isIOS && wantMicOn && !isWaiting && !isSpeaking) {
         clearTimeout(micRetryTimer);
@@ -2048,7 +2010,6 @@
     const rec = createSpeechRecognition(retryCount);
     recognition = rec;
 
-    // 首次開啟需等待使用者在瀏覽器彈窗按下「允許」，避免太快超時導致要按第二次麥克風
     let hasStartedBefore = false;
     try {
       hasStartedBefore = localStorage.getItem(MIC_GRANTED_KEY) === "1";
@@ -2152,7 +2113,6 @@
       uttr.lang = "id-ID";
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
 
-      // 宿舍・漁港使用男聲，居家看護使用女聲
       const isMaleScene = currentScene === "factory" || currentScene === "port";
       const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
 
@@ -2161,14 +2121,8 @@
         appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
       }
 
-      if (voice) {
-        uttr.voice = voice;
-      }
-      if (isMaleScene) {
-        uttr.pitch = matchedGender ? 1.0 : 0.72;
-      } else {
-        uttr.pitch = 1.05;
-      }
+      if (voice) uttr.voice = voice;
+      uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
 
       const finishSpeech = () => {
         if (!isSpeaking) return;
@@ -2178,9 +2132,7 @@
           speechWatchTimer = null;
         }
         updateMicUI();
-        if (!isIOS) {
-          startRecognitionIfWanted();
-        }
+        if (!isIOS) startRecognitionIfWanted();
       };
 
       uttr.onend = finishSpeech;
@@ -2217,6 +2169,7 @@
 
     if (actionBtn) actionBtn.disabled = true;
 
+    warmupGas();
     unlockSpeechOnTap();
     currentSessionId++;
     const mySession = currentSessionId;
@@ -2356,6 +2309,7 @@
         transBtn.textContent = "翻譯中...";
 
         try {
+          lastGasTouchTime = Date.now();
           const res = await fetch(GAS_URL, {
             method: "POST",
             body: JSON.stringify({
@@ -2424,6 +2378,7 @@
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
     try {
+      lastGasTouchTime = Date.now();
       const res = await fetch(GAS_URL, {
         method: "POST",
         body: JSON.stringify({
@@ -2467,9 +2422,7 @@
         isWaiting = false;
         if (!isSpeaking) {
           updateMicUI();
-          if (!isIOS) {
-            startRecognitionIfWanted();
-          }
+          if (!isIOS) startRecognitionIfWanted();
         }
       }
     }
@@ -2479,6 +2432,7 @@
   updateActionButton(currentScene);
   renderCharacterPeek(currentScene, Math.floor(Math.random() * 5));
   scrollToTopNow();
+  setTimeout(warmupGas, 300);
 </script>
 </body>
 </html>
