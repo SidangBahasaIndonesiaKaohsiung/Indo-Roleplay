@@ -11,68 +11,84 @@
     header { background: #1e3a8a; color: #fff; padding: 14px 16px; text-align: center; flex-shrink: 0; }
     header h1 { margin: 0; font-size: 1.15rem; }
 
-    /* 上方控制列：1行に収め、程度と下一家を右側に配置 */
+    /* 上方控制列：程度は一番左、下一家は一番右 */
     .controls {
       padding: 8px 12px; background: #e5e7eb; display: flex; gap: 8px;
-      align-items: center; justify-content: flex-end; flex-shrink: 0;
+      align-items: center; justify-content: space-between; flex-shrink: 0;
     }
     select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
-    .btn-action { background: #b45309; color: #fff; border: none; font-weight: bold; font-size: 1.1rem; width: 100%; max-width: 240px; padding: 13px 16px; margin-top: 12px; border-radius: 10px; }
-    .btn-action:hover { background: #92400e; }
-    .btn-action.call-mode { background: #0284c7; }
-    .btn-action.call-mode:hover { background: #0369a1; }
 
-    /* 門口／船隻畫面 */
-    .door-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 18px; text-align: center; overflow-y: auto; }
+    /* 門口／船隻畫面：上下にスペースを配分し、3つのボタンを一番下に */
+    .door-screen {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: space-between; padding: 16px 18px 14px; text-align: center; overflow-y: auto;
+    }
+    .door-center-group {
+      width: 220px; display: flex; flex-direction: column; align-items: center;
+      margin: auto 0;
+    }
     .stage-box {
-      width: 220px; height: 210px; position: relative; display: flex;
+      width: 220px; height: 255px; position: relative; display: flex;
       align-items: flex-end; justify-content: center; flex-shrink: 0; overflow: hidden;
-      border-radius: 12px; background: #fef9c3; border: 3px solid #e5e7eb;
+      border-radius: 10px; background: transparent;
     }
     .stage-box.port-bg {
-      background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 62%, #0284c7 62%, #0369a1 100%);
-      border-color: #bae6fd;
+      background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 65%, #0284c7 65%, #0369a1 100%);
+      border-radius: 12px;
     }
 
-    /* 人物イラスト（大きく中央に配置してドアに隠れないように） */
+    /* 人物イラスト：ドアモードではドアの奥(z-index:1)、船モードでは船の前(z-index:4) */
     .character-peek {
       position: relative; z-index: 1;
-      width: 150px; height: 175px;
+      width: 165px; height: 195px;
       opacity: 0; transform: translateY(18px) scale(0.95);
       transition: all 0.4s ease 0.12s;
       display: flex; align-items: flex-end; justify-content: center;
     }
+    .stage-box.port-bg .character-peek {
+      z-index: 4;
+      bottom: 18px;
+    }
     .stage-box.is-open .character-peek {
-      opacity: 1; transform: translateY(0) scale(1.04);
+      opacity: 1; transform: translateY(0) scale(1.05);
     }
 
-    /* ドア（開いたときに左へ大きく逃がして人物を遮らない） */
+    /* 大きなドア（開いたときに左へ大きく開いて人物を遮らない） */
     .door-panel {
-      position: absolute; left: 22px; bottom: 0;
-      width: 176px; height: 196px; background: #78350f; border: 7px solid #451a03;
-      border-radius: 8px 8px 0 0; z-index: 3;
-      box-shadow: 0 8px 15px rgba(0,0,0,0.22);
+      position: absolute; left: 16px; bottom: 0;
+      width: 188px; height: 245px; background: #78350f; border: 8px solid #451a03;
+      border-radius: 10px 10px 0 0; z-index: 3;
+      box-shadow: 0 10px 18px rgba(0,0,0,0.22);
       transition: transform 0.5s ease; transform-origin: left center;
     }
-    .door-knob { width: 13px; height: 13px; background: #fbbf24; border-radius: 50%; position: absolute; right: 13px; top: 50%; }
+    .door-knob { width: 15px; height: 15px; background: #fbbf24; border-radius: 50%; position: absolute; right: 15px; top: 50%; }
     .stage-box.is-open .door-panel {
-      transform: perspective(650px) rotateY(-85deg) translateX(-18px);
+      transform: perspective(650px) rotateY(-86deg) translateX(-20px);
     }
 
-    /* 漁港の船イラスト（開いたときに少しずらして船員がしっかり見えるように） */
+    /* 漁港の船イラスト（人物の後ろ z-index:2） */
     .boat-panel {
-      position: absolute; left: 10px; bottom: 6px;
-      width: 200px; height: 165px; z-index: 3;
+      position: absolute; left: 8px; bottom: 8px;
+      width: 204px; height: 170px; z-index: 2;
       transition: transform 0.5s ease;
     }
     .stage-box.is-open .boat-panel {
-      transform: translateX(-46px) scale(0.92);
+      transform: translateX(-28px) scale(0.95);
     }
 
-    /* 3つの場面ボタン */
-    .scene-picker { width: 100%; margin-top: 16px; }
+    /* ドア/船と同じ幅に合わせたアクションボタン */
+    .btn-action {
+      background: #b45309; color: #fff; border: none; font-weight: bold;
+      font-size: 1.12rem; width: 100%; padding: 13px 16px; margin-top: 12px; border-radius: 10px;
+    }
+    .btn-action:hover { background: #92400e; }
+    .btn-action.call-mode { background: #0284c7; }
+    .btn-action.call-mode:hover { background: #0369a1; }
+
+    /* 3つの場面ボタン：画面の一番下に配置 */
+    .scene-picker { width: 100%; margin-top: 14px; flex-shrink: 0; }
     .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
     .scene-btn {
       padding: 10px 6px; border: 2px solid #d1d5db; border-radius: 10px;
@@ -124,34 +140,36 @@
 
   <!-- 門口／船隻畫面 -->
   <div class="door-screen" id="doorScreen">
-    <div class="stage-box" id="stageBox">
-      <div class="character-peek" id="characterPeek"></div>
+    <div class="door-center-group">
+      <div class="stage-box" id="stageBox">
+        <div class="character-peek" id="characterPeek"></div>
 
-      <!-- 居家看護・工廠宿舍用ドア -->
-      <div class="door-panel" id="doorPanel">
-        <div class="door-knob"></div>
+        <!-- 居家看護・工廠宿舍用ドア -->
+        <div class="door-panel" id="doorPanel">
+          <div class="door-knob"></div>
+        </div>
+
+        <!-- 漁港用船のイラスト -->
+        <div class="boat-panel" id="boatPanel" style="display:none;">
+          <svg viewBox="0 0 220 170" width="204" height="158">
+            <!-- 船体 -->
+            <path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+            <rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/>
+            <!-- 操舵室・キャビン -->
+            <rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+            <rect x="55" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
+            <rect x="83" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
+            <!-- 煙突・マスト -->
+            <rect x="132" y="36" width="15" height="60" rx="2" fill="#dc2626"/>
+            <line x1="140" y1="14" x2="140" y2="36" stroke="#334155" stroke-width="3"/>
+            <!-- 波 -->
+            <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
 
-      <!-- 漁港用船のイラスト -->
-      <div class="boat-panel" id="boatPanel" style="display:none;">
-        <svg viewBox="0 0 220 170" width="200" height="155">
-          <!-- 船体 -->
-          <path d="M18 102 L202 102 L182 142 L38 142 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
-          <rect x="28" y="94" width="164" height="10" rx="3" fill="#f97316"/>
-          <!-- 操舵室・キャビン -->
-          <rect x="54" y="54" width="76" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
-          <rect x="66" y="64" width="18" height="14" rx="2" fill="#38bdf8"/>
-          <rect x="96" y="64" width="18" height="14" rx="2" fill="#38bdf8"/>
-          <!-- 煙突・マスト -->
-          <rect x="144" y="34" width="16" height="60" rx="2" fill="#dc2626"/>
-          <line x1="152" y1="14" x2="152" y2="34" stroke="#334155" stroke-width="3"/>
-          <!-- 波 -->
-          <path d="M6 150 Q30 142 54 150 T102 150 T150 150 T198 150 T214 150" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>
-      </div>
+      <button type="button" class="btn-action" id="actionBtn" onclick="triggerSceneAction()">✊ 敲門</button>
     </div>
-
-    <button type="button" class="btn-action" id="actionBtn" onclick="triggerSceneAction()">✊ 敲門</button>
 
     <div class="scene-picker">
       <div class="scene-grid">
@@ -248,7 +266,6 @@
   let currentSessionId = 0;
   let speechWatchTimer = null;
 
-  // 人物イラスト（肌濃いめ・女性はヒジャブ・工場男性は帽子あり・漁港男性は帽子なしの普通髪型）
   function renderCharacterPeek(scene, seed = 0) {
     const container = document.getElementById("characterPeek");
     if (!container) return;
@@ -257,59 +274,47 @@
     let svg = "";
 
     if (scene === "caregiver") {
-      // 女性・肌濃いめ・ヒジャブ着用
       const hijabColor = ["#9333ea", "#db2777", "#2563eb"][variant];
       const shirtColor = ["#f472b6", "#c084fc", "#fb7185"][variant];
 
       svg = `
-        <svg viewBox="0 0 120 140" width="144" height="168">
-          <!-- ヒジャブ -->
+        <svg viewBox="0 0 120 140" width="156" height="182">
           <path d="M24 54 C24 18, 96 18, 96 54 L104 116 L16 116 Z" fill="${hijabColor}"/>
-          <!-- 顔（濃いめの肌色） -->
           <circle cx="60" cy="56" r="24" fill="#9c633b"/>
           <circle cx="51" cy="54" r="3" fill="#1f2937"/>
           <circle cx="69" cy="54" r="3" fill="#1f2937"/>
           <path d="M51 66 Q60 72 69 66" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <!-- 服 -->
           <path d="M26 140 L32 88 L88 88 L94 140 Z" fill="${shirtColor}"/>
         </svg>
       `;
     } else if (scene === "factory") {
-      // 男性・工場作業員・肌濃いめ・帽子あり（キャップ）
       const capColor = ["#15803d", "#1d4ed8", "#d97706"][variant];
       const shirtColor = ["#38bdf8", "#4ade80", "#94a3b8"][variant];
 
       svg = `
-        <svg viewBox="0 0 120 140" width="144" height="168">
-          <!-- 短髪 -->
+        <svg viewBox="0 0 120 140" width="156" height="182">
           <path d="M35 52 C35 30, 85 30, 85 52 Z" fill="#1c1917"/>
-          <!-- 顔（濃いめの肌色） -->
           <circle cx="60" cy="58" r="24" fill="#8d5524"/>
           <circle cx="51" cy="56" r="3" fill="#111827"/>
           <circle cx="69" cy="56" r="3" fill="#111827"/>
           <path d="M52 68 Q60 73 68 68" stroke="#451a03" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <!-- 帽子（キャップ） -->
           <path d="M34 46 C34 22, 86 22, 86 46 Z" fill="${capColor}"/>
           <rect x="44" y="42" width="52" height="7" rx="3.5" fill="${capColor}"/>
-          <!-- 作業着 -->
           <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${shirtColor}"/>
         </svg>
       `;
     } else {
-      // 男性・漁港船員・肌濃いめ・帽子なし（普通の髪型）
+      // 漁港船員：帽子なし普通髪型・船の前でしっかり見える
       const hairColor = ["#1c1917", "#292524", "#0f172a"][variant];
       const shirtColor = ["#0ea5e9", "#f97316", "#22c55e"][variant];
 
       svg = `
-        <svg viewBox="0 0 120 140" width="144" height="168">
-          <!-- 普通の髪型（帽子なし） -->
+        <svg viewBox="0 0 120 140" width="156" height="182">
           <path d="M34 54 C33 24, 87 24, 86 54 C84 40, 74 34, 60 34 C46 34, 36 40, 34 54 Z" fill="${hairColor}"/>
-          <!-- 顔（濃いめの肌色） -->
           <circle cx="60" cy="58" r="24" fill="#854d22"/>
           <circle cx="51" cy="56" r="3" fill="#111827"/>
           <circle cx="69" cy="56" r="3" fill="#111827"/>
           <path d="M51 68 Q60 74 69 68" stroke="#451a03" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <!-- シャツ -->
           <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${shirtColor}"/>
         </svg>
       `;
@@ -368,7 +373,6 @@
     return CAREGIVER_PERSONAS[Math.floor(Math.random() * CAREGIVER_PERSONAS.length)];
   }
 
-  // 游標自動移至輸入框
   function focusInput() {
     if (wantMicOn) return;
     setTimeout(() => {
@@ -377,7 +381,6 @@
     }, 100);
   }
 
-  // 更新麥克風按鈕與輸入框提示文字
   function updateMicUI() {
     const btn = document.getElementById("micBtn");
     const input = document.getElementById("userInput");
@@ -413,7 +416,6 @@
     sendMessage();
   }
 
-  // 設定語音辨識（印尼語・自動傳送）
   function setupSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) return null;
@@ -554,7 +556,6 @@
     }
   }
 
-  // 印尼語語音朗讀
   function speakIndonesian(text) {
     if (!("speechSynthesis" in window)) {
       startRecognitionIfWanted();
@@ -601,7 +602,6 @@
     }, 60);
   }
 
-  // 敲門／呼叫後，人物が大きく現れ、AIで新人物を生成
   async function triggerSceneAction() {
     if (GAS_URL === "YOUR_GAS_WEB_APP_URL_HERE") {
       alert("請在 HTML 內的 GAS_URL 設定 Google Apps Script 的網址！");
@@ -618,7 +618,6 @@
     const fallbackPersona = pickBasePersonaByScene(currentScene);
     let generatedPersona = fallbackPersona;
 
-    // 裏側でAIがランダム生成を試みつつ、表示は待たせすぎずに開く
     const aiPromise = fetch(GAS_URL, {
       method: "POST",
       body: JSON.stringify({
@@ -653,7 +652,6 @@
       appendMessage("🚪 準備好了！請先用印尼語向對方打招呼吧。", "hint");
       focusInput();
 
-      // もし900ms以内にAI生成が終わっていなければ、裏で終わったら背景欄を更新する
       if (!quickRace) {
         const finalAiPersona = await aiPromise;
         if (mySession === currentSessionId && chatHistory.length === 0 && finalAiPersona) {
@@ -800,7 +798,6 @@
     }
   }
 
-  // 初期表示をセット
   updateActionButton(currentScene);
   renderCharacterPeek(currentScene, Math.floor(Math.random() * 100));
 </script>
