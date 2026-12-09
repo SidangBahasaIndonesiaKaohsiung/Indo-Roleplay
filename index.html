@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>印尼語 見證角色扮演練習</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
@@ -38,7 +38,7 @@
     /* 門口／船隻畫面 */
     .door-screen {
       flex: 1; display: flex; flex-direction: column; align-items: center;
-      justify-content: space-between; padding: 16px 18px 14px; text-align: center; overflow-y: auto;
+      justify-content: space-between; padding: 16px 18px max(14px, env(safe-area-inset-bottom)); text-align: center; overflow-y: auto;
     }
     .door-center-group {
       width: 220px; display: flex; flex-direction: column; align-items: center;
@@ -132,10 +132,39 @@
     .tool-btn:hover { background: #f9fafb; }
     .trans-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 0.9rem; color: #4b5563; }
 
-    .input-area { padding: 12px; border-top: 1px solid #e5e7eb; display: flex; gap: 8px; flex-shrink: 0; background: #fff; }
-    .input-area input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
-    .mic-btn { background: #10b981; color: #fff; border: none; padding: 0 14px; border-radius: 8px; font-size: 1.2rem; font-weight: bold; }
-    .mic-btn.listening { background: #ef4444; }
+    /* 語音即時預覽列＋底部大麥克風按鈕區 */
+    .voice-preview {
+      padding: 8px 14px; background: #ecfdf5; border-top: 1px solid #a7f3d0;
+      color: #065f46; font-size: 0.95rem; flex-shrink: 0;
+    }
+    .bottom-dock {
+      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid #e5e7eb; background: #fff; flex-shrink: 0;
+    }
+    .voice-dock { display: flex; gap: 8px; align-items: stretch; }
+    .big-mic-btn {
+      flex: 1; height: 58px; background: #10b981; color: #fff; border: none;
+      border-radius: 14px; font-size: 1.08rem; font-weight: bold;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.28);
+      transition: background 0.15s, transform 0.1s;
+      user-select: none; -webkit-user-select: none;
+    }
+    .big-mic-btn:active { transform: scale(0.98); }
+    .big-mic-btn.listening {
+      background: #ef4444;
+      box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35);
+    }
+    .switch-kb-btn {
+      width: 54px; height: 58px; background: #f3f4f6; color: #374151;
+      border: 1px solid #d1d5db; border-radius: 14px; font-size: 1.3rem; flex-shrink: 0;
+    }
+    .text-dock { display: flex; gap: 8px; align-items: center; }
+    .text-dock input { flex: 1; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 1rem; }
+    .text-dock .btn-primary { height: 48px; padding: 0 16px; border-radius: 10px; }
+    .small-mic-btn {
+      height: 48px; width: 48px; background: #10b981; color: #fff; border: none;
+      border-radius: 10px; font-size: 1.2rem; font-weight: bold; flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -216,11 +245,22 @@
 
     <div class="messages" id="messages"></div>
 
-    <!-- 最下方：麥克風在左、輸入框在中、傳送在右 -->
-    <div class="input-area">
-      <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="語音輸入">🎤</button>
-      <input type="text" id="userInput" placeholder="按 🎤 說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
-      <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
+    <div class="voice-preview" id="voicePreview" style="display:none;"></div>
+
+    <!-- 最下方：預設為大麥克風按鈕，點 ⌨️ 切換文字輸入 -->
+    <div class="bottom-dock">
+      <div class="voice-dock" id="voiceDock">
+        <button type="button" class="big-mic-btn" id="micBtn" onclick="toggleVoiceInput()">
+          🎤 按一下開始說話
+        </button>
+        <button type="button" class="switch-kb-btn" onclick="switchToKeyboardMode()" title="改用鍵盤輸入">⌨️</button>
+      </div>
+
+      <div class="text-dock" id="textDock" style="display:none;">
+        <button type="button" class="small-mic-btn" onclick="switchToVoiceMode(true)" title="切換回大麥克風">🎤</button>
+        <input type="text" id="userInput" placeholder="輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
+        <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
+      </div>
     </div>
   </div>
 </div>
@@ -396,7 +436,6 @@
   let isListening = false;
   let processedResultIndex = 0;
   let latestVoiceText = "";
-  let inputFromVoice = false;
   let currentSessionId = 0;
   let speechWatchTimer = null;
   let micRetryTimer = null;
@@ -422,9 +461,26 @@
     } catch (e) {}
   });
 
-  document.getElementById("userInput").addEventListener("input", function () {
-    inputFromVoice = false;
-  });
+  function switchToKeyboardMode() {
+    if (wantMicOn) {
+      wantMicOn = false;
+      pauseRecognition();
+    }
+    updateMicUI();
+    document.getElementById("voiceDock").style.display = "none";
+    document.getElementById("textDock").style.display = "flex";
+    const input = document.getElementById("userInput");
+    if (input) input.focus();
+  }
+
+  function switchToVoiceMode(startMic = false) {
+    document.getElementById("textDock").style.display = "none";
+    document.getElementById("voiceDock").style.display = "flex";
+    updateMicUI();
+    if (startMic && !wantMicOn && !isWaiting) {
+      toggleVoiceInput();
+    }
+  }
 
   function warnSelectAge() {
     const ageSelect = document.getElementById("ageSelect");
@@ -596,34 +652,48 @@
 
   function updateMicUI() {
     const btn = document.getElementById("micBtn");
-    const input = document.getElementById("userInput");
-    if (!btn || !input) return;
-
-    if (wantMicOn) {
-      btn.classList.add("listening");
-      btn.textContent = "⏹";
-      if (isWaiting) {
-        input.placeholder = "💬 等待對方回覆中...";
-      } else if (isSpeaking) {
-        input.placeholder = "🔊 對方正在說話...";
-      } else if (isListening) {
-        input.placeholder = "🎤 正在聽你說話（說完直接送出）";
+    const preview = document.getElementById("voicePreview");
+    if (btn) {
+      if (wantMicOn) {
+        btn.classList.add("listening");
+        if (isWaiting) {
+          btn.textContent = "💬 等待對方回覆中...（點此關閉）";
+        } else if (isSpeaking) {
+          btn.textContent = "🔊 對方正在說話...（點此關閉）";
+        } else if (isListening) {
+          btn.textContent = isIOS
+            ? "⏹ 正在聽你說...（說完自動送出）"
+            : "⏹ 麥克風開啟中（說完自動送出）";
+        } else {
+          btn.textContent = "🎤 準備麥克風中...";
+        }
       } else {
-        input.placeholder = "🎤 語音待命中...";
+        btn.classList.remove("listening");
+        if (isWaiting) {
+          btn.textContent = "💬 等待對方回覆中...";
+        } else if (isSpeaking) {
+          btn.textContent = "🎤 按一下打斷並說話";
+        } else {
+          btn.textContent = "🎤 按一下開始說話";
+        }
       }
-    } else {
-      btn.classList.remove("listening");
-      btn.textContent = "🎤";
-      input.placeholder = "按 🎤 說話或輸入印尼語...";
+    }
+
+    if (preview) {
+      if (latestVoiceText && wantMicOn) {
+        preview.textContent = "🎤 " + latestVoiceText;
+        preview.style.display = "block";
+      } else {
+        preview.textContent = "";
+        preview.style.display = "none";
+      }
     }
   }
 
   function sendSpokenTextDirectly(spokenText) {
     const cleanText = (spokenText || "").trim();
     latestVoiceText = "";
-    inputFromVoice = false;
-    const input = document.getElementById("userInput");
-    if (input) input.value = "";
+    updateMicUI();
 
     if (!cleanText || isWaiting) return;
 
@@ -642,7 +712,6 @@
 
     const mySession = currentSessionId;
     latestVoiceText = "";
-    inputFromVoice = false;
     input.value = "";
     appendMessage(text, "user");
     chatHistory.push({ role: "user", text: text });
@@ -665,11 +734,6 @@
       isListening = true;
       processedResultIndex = 0;
       latestVoiceText = "";
-      if (inputFromVoice) {
-        const input = document.getElementById("userInput");
-        if (input) input.value = "";
-        inputFromVoice = false;
-      }
       updateMicUI();
     };
 
@@ -695,11 +759,7 @@
         sendSpokenTextDirectly(finalText.trim());
       } else if (interimText.trim()) {
         latestVoiceText = interimText.trim();
-        const input = document.getElementById("userInput");
-        if (input) {
-          input.value = latestVoiceText;
-          inputFromVoice = true;
-        }
+        updateMicUI();
       }
     };
 
@@ -711,12 +771,13 @@
         wantMicOn = false;
         isListening = false;
         recognition = null;
+        latestVoiceText = "";
         updateMicUI();
       }
       let reason = event.error;
       if (event.error === "not-allowed") reason = "未允許使用麥克風，請確認瀏覽器權限。";
       if (event.error === "service-not-allowed") reason = isIOS
-        ? "iPhone 請改用 Safari 開啟，或使用鍵盤麥克風輸入。"
+        ? "iPhone 請改用 Safari 開啟，或點右側 ⌨️ 使用鍵盤麥克風。"
         : "此瀏覽器無法使用語音辨識服務。";
       if (event.error === "audio-capture") reason = "找不到麥克風或無法使用。";
       appendMessage("⚠️ 語音辨識錯誤：" + reason, "error");
@@ -732,7 +793,6 @@
         sendSpokenTextDirectly(latestVoiceText.trim());
       }
       latestVoiceText = "";
-      // iPhone Safari では音声再生後の自動再開で固まるバグを防ぐため、1回ごとに待機に戻す
       if (isIOS) {
         wantMicOn = false;
       }
@@ -760,7 +820,6 @@
     const rec = createSpeechRecognition();
     recognition = rec;
 
-    // 1.5秒経っても開始しない場合は固まり防止でリセット
     clearTimeout(micStartWatchTimer);
     micStartWatchTimer = setTimeout(() => {
       if (recognition === rec && !isListening) {
@@ -809,27 +868,21 @@
   function toggleVoiceInput() {
     if (!SpeechRecognitionAPI) {
       const msg = isIOS
-        ? "⚠️ iPhone 請改用「Safari」開啟此頁面才能使用 🎤，或直接使用鍵盤的麥克風輸入。"
-        : "⚠️ 此瀏覽器不支援麥克風語音輸入，請使用文字輸入或改用 Chrome。";
+        ? "⚠️ iPhone 請改用「Safari」開啟此頁面才能使用 🎤，或點右下角 ⌨️ 用鍵盤麥克風輸入。"
+        : "⚠️ 此瀏覽器不支援麥克風語音輸入，請點右下角 ⌨️ 使用文字輸入或改用 Chrome。";
       appendMessage(msg, "error");
       return;
     }
     if (wantMicOn) {
       wantMicOn = false;
       pauseRecognition();
-      if (inputFromVoice) {
-        const input = document.getElementById("userInput");
-        if (input) input.value = "";
-        inputFromVoice = false;
-      }
       updateMicUI();
     } else {
+      if (isWaiting) return;
       wantMicOn = true;
       stopSpeaking(true);
       updateMicUI();
-      if (!isWaiting) {
-        startRecognitionIfWanted();
-      }
+      startRecognitionIfWanted();
     }
   }
 
@@ -935,15 +988,14 @@
       chatHistory = [];
       document.getElementById("messages").innerHTML = "";
       document.getElementById("userInput").value = "";
-      inputFromVoice = false;
 
       wantMicOn = false;
       pauseRecognition();
-      updateMicUI();
+      switchToVoiceMode(false);
 
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
-      appendMessage("🚪 門開了！按 🎤 開始說話，或直接輸入印尼語。", "hint");
+      appendMessage("🚪 門開了！按下方綠色大按鈕開始說話。", "hint");
     }, 1725);
   }
 
@@ -951,10 +1003,9 @@
     currentSessionId++;
     isWaiting = false;
     wantMicOn = false;
-    inputFromVoice = false;
     pauseRecognition();
     stopSpeaking(true);
-    updateMicUI();
+    switchToVoiceMode(false);
 
     document.getElementById("stageBox").classList.remove("is-open");
     document.getElementById("chatScreen").style.display = "none";
