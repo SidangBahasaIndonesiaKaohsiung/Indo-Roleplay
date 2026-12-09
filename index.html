@@ -284,6 +284,7 @@
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
   const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
+  const MIC_GRANTED_KEY = "indo_roleplay_mic_granted";
 
   // 頁面載入時一律從最頂端開始顯示
   if ("scrollRestoration" in history) {
@@ -490,6 +491,16 @@
   let cachedVoices = [];
   let audioCtx = null;
   let lastPatternIndex = -1;
+  let micPermissionState = "unknown";
+
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "microphone" }).then(status => {
+      micPermissionState = status.state;
+      status.onchange = () => {
+        micPermissionState = status.state;
+      };
+    }).catch(() => {});
+  }
 
   function nextPatternSeed() {
     let idx;
@@ -811,7 +822,6 @@
           outfitSvg = `<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${shirtColors[variant]}"/>`;
         }
       } else {
-        // port
         const portShirts = ["#0ea5e9", "#f8fafc", "#22c55e", "#f97316", "#1e293b"];
         outfitSvg = `<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${portShirts[variant]}"/>`;
         if (variant === 2) {
@@ -1071,7 +1081,7 @@
             ? "⏹ 正在聽你說...（說完自動送出）"
             : "⏹ 麥克風開啟中（說完自動送出）";
         } else {
-          btn.textContent = "🎤 準備麥克風中...";
+          btn.textContent = "🎤 準備中...（跳出權限請按允許）";
         }
       } else {
         btn.classList.remove("listening");
@@ -1126,7 +1136,7 @@
     setTimeout(scrollToTopNow, 80);
   }
 
-  function createSpeechRecognition() {
+  function createSpeechRecognition(retryCount = 0) {
     if (!SpeechRecognitionAPI) return null;
 
     const rec = new SpeechRecognitionAPI();
@@ -1134,13 +1144,19 @@
     rec.continuous = !isIOS;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
+    let hasStarted = false;
 
     rec.onstart = () => {
       if (recognition !== rec) return;
       clearTimeout(micStartWatchTimer);
+      hasStarted = true;
       isListening = true;
       processedResultIndex = 0;
       latestVoiceText = "";
+      micPermissionState = "granted";
+      try {
+        localStorage.setItem(MIC_GRANTED_KEY, "1");
+      } catch (e) {}
       updateMicUI();
     };
 
@@ -1180,6 +1196,9 @@
         isListening = false;
         recognition = null;
         latestVoiceText = "";
+        if (event.error === "not-allowed") {
+          micPermissionState = "denied";
+        }
         updateMicUI();
       }
       let reason = event.error;
@@ -1196,6 +1215,16 @@
       clearTimeout(micStartWatchTimer);
       isListening = false;
       recognition = null;
+
+      // 若在許可權彈窗後還沒開始就提前結束，先自動嘗試重連一次，不必再按第二次麥克風
+      if (!hasStarted && wantMicOn && !isWaiting && !isSpeaking && retryCount < 1) {
+        clearTimeout(micRetryTimer);
+        micRetryTimer = setTimeout(() => {
+          startRecognitionIfWanted(retryCount + 1);
+        }, 200);
+        return;
+      }
+
       if (latestVoiceText.trim() && wantMicOn && !isWaiting && !isSpeaking) {
         if (isIOS) wantMicOn = false;
         sendSpokenTextDirectly(latestVoiceText.trim());
@@ -1225,8 +1254,17 @@
     }
 
     pauseRecognition();
-    const rec = createSpeechRecognition();
+    const rec = createSpeechRecognition(retryCount);
     recognition = rec;
+
+    // 首次開啟需等待使用者在瀏覽器彈窗按下「允許」，避免太快超時導致要按第二次麥克風
+    let hasStartedBefore = false;
+    try {
+      hasStartedBefore = localStorage.getItem(MIC_GRANTED_KEY) === "1";
+    } catch (e) {}
+    const waitTimeoutMs = (micPermissionState === "granted" || (micPermissionState === "unknown" && hasStartedBefore))
+      ? 3500
+      : 30000;
 
     clearTimeout(micStartWatchTimer);
     micStartWatchTimer = setTimeout(() => {
@@ -1235,7 +1273,7 @@
         pauseRecognition();
         updateMicUI();
       }
-    }, 1500);
+    }, waitTimeoutMs);
 
     try {
       rec.start();
