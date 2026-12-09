@@ -20,7 +20,7 @@
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
 
-    /* 門口／船隻畫面：上下にスペースを配分し、3つのボタンを一番下に */
+    /* 門口／船隻畫面 */
     .door-screen {
       flex: 1; display: flex; flex-direction: column; align-items: center;
       justify-content: space-between; padding: 16px 18px 14px; text-align: center; overflow-y: auto;
@@ -39,7 +39,6 @@
       border-radius: 12px;
     }
 
-    /* 人物イラスト：ドアモードではドアの奥(z-index:1)、船モードでは船の前(z-index:4) */
     .character-peek {
       position: relative; z-index: 1;
       width: 165px; height: 195px;
@@ -55,7 +54,6 @@
       opacity: 1; transform: translateY(0) scale(1.05);
     }
 
-    /* 大きなドア（開いたときに左へ大きく開いて人物を遮らない） */
     .door-panel {
       position: absolute; left: 16px; bottom: 0;
       width: 188px; height: 245px; background: #78350f; border: 8px solid #451a03;
@@ -68,7 +66,6 @@
       transform: perspective(650px) rotateY(-86deg) translateX(-20px);
     }
 
-    /* 漁港の船イラスト（人物の後ろ z-index:2） */
     .boat-panel {
       position: absolute; left: 8px; bottom: 8px;
       width: 204px; height: 170px; z-index: 2;
@@ -78,7 +75,6 @@
       transform: translateX(-28px) scale(0.95);
     }
 
-    /* ドア/船と同じ幅に合わせたアクションボタン */
     .btn-action {
       background: #b45309; color: #fff; border: none; font-weight: bold;
       font-size: 1.12rem; width: 100%; padding: 13px 16px; margin-top: 12px; border-radius: 10px;
@@ -196,13 +192,14 @@
 
     <div class="input-area">
       <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
-      <input type="text" id="userInput" placeholder="直接說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
+      <input type="text" id="userInput" placeholder="按 🎤 說話或輸入印尼語..." onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
       <button type="button" class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="語音輸入">🎤</button>
     </div>
   </div>
 </div>
 
 <script>
+  // APIキーはここには書かず、GAS側だけに隠します
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
   // ① 居家看護・幫傭（女性 10 人）
@@ -368,14 +365,6 @@
     return CAREGIVER_PERSONAS[Math.floor(Math.random() * CAREGIVER_PERSONAS.length)];
   }
 
-  function focusInput() {
-    if (wantMicOn) return;
-    setTimeout(() => {
-      const input = document.getElementById("userInput");
-      if (input) input.focus();
-    }, 100);
-  }
-
   function updateMicUI() {
     const btn = document.getElementById("micBtn");
     const input = document.getElementById("userInput");
@@ -389,18 +378,17 @@
       } else if (isSpeaking) {
         input.placeholder = "🔊 對方正在說話...";
       } else if (isListening) {
-        input.placeholder = "🎤 請直接說話（說完直接進入對話）";
+        input.placeholder = "🎤 正在聽你說話（說完直接送出）";
       } else {
-        input.placeholder = "🎤 正在進入說話模式...";
+        input.placeholder = "🎤 語音待命中...";
       }
     } else {
       btn.classList.remove("listening");
       btn.textContent = "🎤";
-      input.placeholder = "直接說話或輸入印尼語...";
+      input.placeholder = "按 🎤 說話或輸入印尼語...";
     }
   }
 
-  // 音声で話した言葉を、入力欄に出さず直接メッセージへ送る
   function sendSpokenTextDirectly(spokenText) {
     const cleanText = (spokenText || "").trim();
     latestVoiceText = "";
@@ -412,10 +400,9 @@
     const mySession = currentSessionId;
     appendMessage(cleanText, "user");
     chatHistory.push({ role: "user", text: cleanText });
-    callGemini(chatHistory, mySession);
+    callGeminiViaGas(chatHistory, mySession);
   }
 
-  // 手動で入力欄に打った文字を送る
   function sendDirectText() {
     if (isWaiting) return;
     const input = document.getElementById("userInput");
@@ -428,8 +415,7 @@
     appendMessage(text, "user");
     chatHistory.push({ role: "user", text: text });
 
-    callGemini(chatHistory, mySession);
-    focusInput();
+    callGeminiViaGas(chatHistory, mySession);
   }
 
   function setupSpeechRecognition() {
@@ -466,7 +452,6 @@
         }
       }
 
-      // 入力欄に文字を表示せず、裏側で保持して確定したら即座に会話へ飛ばす
       if (finalText.trim()) {
         sendSpokenTextDirectly(finalText.trim());
       } else if (interimText.trim()) {
@@ -476,21 +461,18 @@
 
     rec.onerror = (event) => {
       if (event.error === "aborted" || event.error === "no-speech") return;
-
       if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
         wantMicOn = false;
         updateMicUI();
       }
-
       let reason = event.error;
-      if (event.error === "not-allowed") reason = "未允許使用麥克風，請確認瀏覽器的權限設定。";
+      if (event.error === "not-allowed") reason = "未允許使用麥克風，請確認瀏覽器權限。";
       if (event.error === "audio-capture") reason = "找不到麥克風或無法使用。";
       appendMessage("⚠️ 語音辨識錯誤：" + reason, "error");
     };
 
     rec.onend = () => {
       isListening = false;
-      // 途中経過のまま收音終了した場合も、入力欄には出さず直接会話へ送る
       if (latestVoiceText.trim() && wantMicOn && !isWaiting && !isSpeaking) {
         sendSpokenTextDirectly(latestVoiceText.trim());
       }
@@ -508,7 +490,6 @@
 
   function startRecognitionIfWanted() {
     if (!wantMicOn || isListening || isWaiting || isSpeaking) return;
-
     if (!recognition) {
       recognition = setupSpeechRecognition();
     }
@@ -517,7 +498,6 @@
       updateMicUI();
       return;
     }
-
     try {
       recognition.start();
     } catch (e) {
@@ -538,13 +518,10 @@
     if (!recognition) {
       recognition = setupSpeechRecognition();
     }
-
     if (!recognition) {
       appendMessage("⚠️ 此瀏覽器不支援麥克風語音輸入，請使用文字輸入或改用 Chrome。", "error");
-      focusInput();
       return;
     }
-
     if (wantMicOn) {
       wantMicOn = false;
       pauseRecognition();
@@ -583,7 +560,6 @@
 
     setTimeout(() => {
       if (!isSpeaking) return;
-
       const uttr = new SpeechSynthesisUtterance(text);
       uttr.lang = "id-ID";
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
@@ -601,7 +577,6 @@
 
       uttr.onend = finishSpeech;
       uttr.onerror = finishSpeech;
-
       window.speechSynthesis.speak(uttr);
 
       let elapsed = 0;
@@ -617,11 +592,6 @@
   }
 
   async function triggerSceneAction() {
-    if (GAS_URL === "YOUR_GAS_WEB_APP_URL_HERE") {
-      alert("請在 HTML 內的 GAS_URL 設定 Google Apps Script 的網址！");
-      return;
-    }
-
     currentSessionId++;
     const mySession = currentSessionId;
 
@@ -629,56 +599,27 @@
     renderCharacterPeek(currentScene, randomSeed);
     document.getElementById("stageBox").classList.add("is-open");
 
-    const fallbackPersona = pickBasePersonaByScene(currentScene);
-    let generatedPersona = fallbackPersona;
+    const basePersona = pickBasePersonaByScene(currentScene);
 
-    const aiPromise = fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "generatePersona",
-        scene: currentScene,
-        basePersona: fallbackPersona,
-        seed: randomSeed
-      })
-    })
-      .then(res => res.json())
-      .then(data => (data && data.persona) ? data.persona : fallbackPersona)
-      .catch(() => fallbackPersona);
-
-    const quickRace = await Promise.race([
-      aiPromise,
-      new Promise(resolve => setTimeout(() => resolve(null), 900))
-    ]);
-
-    generatedPersona = quickRace || fallbackPersona;
-
-    setTimeout(async () => {
+    setTimeout(() => {
       if (mySession !== currentSessionId) return;
 
-      currentPersona = generatedPersona;
+      currentPersona = basePersona;
       document.getElementById("personaDetail").textContent = currentPersona;
 
       chatHistory = [];
       document.getElementById("messages").innerHTML = "";
       document.getElementById("userInput").value = "";
 
+      // 自動起動はせず、マイクボタン押下で許可ダイアログの連発を防ぐ
+      wantMicOn = false;
+      pauseRecognition();
+      updateMicUI();
+
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
-      appendMessage("🚪 門開了！直接用印尼語說話吧。", "hint");
-
-      // 画面が切り替わったら自動で話すモード（自動收音）を開始
-      wantMicOn = true;
-      updateMicUI();
-      startRecognitionIfWanted();
-
-      if (!quickRace) {
-        const finalAiPersona = await aiPromise;
-        if (mySession === currentSessionId && chatHistory.length === 0 && finalAiPersona) {
-          currentPersona = finalAiPersona;
-          document.getElementById("personaDetail").textContent = currentPersona;
-        }
-      }
-    }, 550);
+      appendMessage("🚪 門開了！按 🎤 開始說話，或直接輸入印尼語。", "hint");
+    }, 450);
   }
 
   function resetToDoor() {
@@ -736,7 +677,7 @@
     return div;
   }
 
-  async function callGemini(historyToSend, mySession) {
+  async function callGeminiViaGas(historyToSend, mySession) {
     isWaiting = true;
     pauseRecognition();
     updateMicUI();
@@ -745,50 +686,35 @@
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
     try {
-      const maxAttempts = 3;
-      for (let attempt = 0; attempt < maxAttempts; attempt++) {
-        if (mySession !== currentSessionId) {
-          loadingEl.remove();
-          return;
-        }
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          messages: historyToSend,
+          persona: currentPersona,
+          level: level
+        })
+      });
 
-        const res = await fetch(GAS_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            messages: historyToSend,
-            persona: currentPersona,
-            level: level
-          })
-        });
-
-        const data = await res.json();
-        if (mySession !== currentSessionId) {
-          loadingEl.remove();
-          return;
-        }
-
-        if (data.error) {
-          const isOverloaded = String(data.error).includes("503") || String(data.error).includes("429");
-          if (isOverloaded && attempt < maxAttempts - 1) {
-            loadingEl.textContent = `💬 伺服器忙碌中，正在重試... (${attempt + 2}/${maxAttempts})`;
-            await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
-            continue;
-          }
-          loadingEl.remove();
-          appendMessage("⚠️ " + data.error, "error", () => callGemini(historyToSend, mySession));
-          return;
-        }
-
+      const data = await res.json();
+      if (mySession !== currentSessionId) {
         loadingEl.remove();
-        chatHistory.push({ role: "model", text: data.reply });
-        appendMessage(data.reply, "ai");
-        speakIndonesian(data.reply);
         return;
       }
+
+      if (data.error) {
+        loadingEl.remove();
+        appendMessage("⚠️ " + data.error, "error", () => callGeminiViaGas(historyToSend, mySession));
+        return;
+      }
+
+      loadingEl.remove();
+      chatHistory.push({ role: "model", text: data.reply });
+      appendMessage(data.reply, "ai");
+      speakIndonesian(data.reply);
     } catch (err) {
       if (mySession !== currentSessionId) return;
       loadingEl.remove();
-      appendMessage("⚠️ 連線發生錯誤：" + err.message, "error", () => callGemini(historyToSend, mySession));
+      appendMessage("⚠️ 連線發生錯誤：" + err.message, "error", () => callGeminiViaGas(historyToSend, mySession));
     } finally {
       if (mySession === currentSessionId) {
         isWaiting = false;
