@@ -2073,143 +2073,107 @@
     }
   }
 
-  let fallbackAudio = null;
+  function speakIndonesian(text, fromUserTap = false) {
+    const cleanSpeakText = String(text || "").trim();
+    if (!cleanSpeakText) return;
 
-  function stopFallbackAudio() {
-    if (fallbackAudio) {
-      try {
-        fallbackAudio.pause();
-        fallbackAudio.currentTime = 0;
-      } catch (e) {}
-      fallbackAudio = null;
+    if (!("speechSynthesis" in window)) {
+      if (!isIOS) startRecognitionIfWanted();
+      return;
     }
-  }
 
-  function speakWithAudioFallback(text, finishSpeech) {
-    stopFallbackAudio();
-    try {
-      const rateVal = document.getElementById("levelSelect")?.value === "beginner" ? 0.85 : 1.0;
-      const url =
-        "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=" +
-        encodeURIComponent(text);
+    setAudioSessionType("playback");
+    unlockAudioContext();
 
-      const audio = new Audio(url);
-      fallbackAudio = audio;
-      audio.playbackRate = rateVal;
+    const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    if (wasSpeaking) {
+      stopSpeaking(true);
+    } else {
+      stopSpeaking(false);
+    }
 
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        if (fallbackAudio === audio) fallbackAudio = null;
-        finishSpeech();
-      };
+    isSpeaking = true;
+    pauseRecognition();
+    updateMicUI();
 
-      audio.onended = done;
-      audio.onerror = done;
+    const runSpeak = () => {
+      if (!isSpeaking) return;
 
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(done);
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+
+      const uttr = new SpeechSynthesisUtterance(cleanSpeakText);
+      uttr.lang = "id-ID";
+      uttr.volume = 1;
+      uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
+
+      const isMaleScene = currentScene === "factory" || currentScene === "port";
+      const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
+
+      if (!hasIdVoice && !hasWarnedNoIdVoice && totalVoices > 0) {
+        hasWarnedNoIdVoice = true;
+        appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
       }
 
-      setTimeout(done, 25000);
-    } catch (e) {
-      finishSpeech();
-    }
-  }
+      if (voice) {
+        uttr.voice = voice;
+        uttr.lang = voice.lang || "id-ID";
+      }
+      uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
 
-  function speakIndonesian(text, fromUserTap = false) {
-  const cleanSpeakText = String(text || "").trim();
-  if (!cleanSpeakText) return;
+      let startedOnce = false;
 
-  if (!("speechSynthesis" in window)) {
-    if (!isIOS) startRecognitionIfWanted();
-    return;
-  }
+      const finishSpeech = () => {
+        if (!isSpeaking) return;
+        isSpeaking = false;
+        if (speechWatchTimer) {
+          clearInterval(speechWatchTimer);
+          speechWatchTimer = null;
+        }
+        updateMicUI();
+        if (!isIOS && wantMicOn && !isWaiting) {
+          startRecognitionIfWanted();
+        }
+      };
 
-  isSpeaking = true;
-  pauseRecognition();
-  updateMicUI();
+      uttr.onstart = () => {
+        startedOnce = true;
+        isSpeechUnlocked = true;
+      };
+      uttr.onend = finishSpeech;
+      uttr.onerror = finishSpeech;
 
-  try {
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-    }
-  } catch (e) {}
+      try {
+        window.speechSynthesis.speak(uttr);
+      } catch (e) {
+        finishSpeech();
+        return;
+      }
 
-  const uttr = new SpeechSynthesisUtterance(cleanSpeakText);
-  uttr.lang = "id-ID";
-  uttr.volume = 1;
-  uttr.rate = document.getElementById("levelSelect")?.value === "beginner" ? 0.85 : 1.0;
+      let elapsed = 0;
+      speechWatchTimer = setInterval(() => {
+        elapsed += 300;
+        const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
 
-  const isMaleScene = currentScene === "factory" || currentScene === "port";
-  const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
+        if (activeNow) {
+          startedOnce = true;
+        }
 
-  if (!hasIdVoice && !hasWarnedNoIdVoice && totalVoices > 0) {
-    hasWarnedNoIdVoice = true;
-    appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
-  }
-
-  if (!isIOS && voice) {
-    uttr.voice = voice;
-    uttr.lang = voice.lang || "id-ID";
-  }
-  uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
-
-  if (speechWatchTimer) {
-    clearInterval(speechWatchTimer);
-    speechWatchTimer = null;
-  }
-
-  let startedOnce = false;
-
-  const finishSpeech = () => {
-    if (!isSpeaking) return;
-    isSpeaking = false;
-    if (speechWatchTimer) {
-      clearInterval(speechWatchTimer);
-      speechWatchTimer = null;
-    }
-    updateMicUI();
-    if (!isIOS && wantMicOn && !isWaiting) {
-      startRecognitionIfWanted();
-    }
-  };
-
-  uttr.onstart = () => {
-    startedOnce = true;
-    isSpeechUnlocked = true;
-  };
-  uttr.onend = finishSpeech;
-  uttr.onerror = finishSpeech;
-
-  try {
-    window.speechSynthesis.speak(uttr);
-  } catch (e) {
-    finishSpeech();
-    return;
-  }
-
-  let elapsed = 0;
-  speechWatchTimer = setInterval(() => {
-    elapsed += 300;
-    const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-
-    if (activeNow) {
-      startedOnce = true;
-    }
-
-    if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 6000 && !activeNow)) {
-      finishSpeech();
-    } else if (elapsed > 25000) {
-      finishSpeech();
-    }
-  }, 300);
-}
+        if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
+          finishSpeech();
+        } else if (elapsed > 25000) {
+          finishSpeech();
+        }
+      }, 300);
+    };
 
     if (fromUserTap && !wasSpeaking) {
       runSpeak();
+    } else if (isIOS) {
+      setTimeout(runSpeak, wasSpeaking ? 150 : 60);
     } else if (!wasSpeaking) {
       runSpeak();
     } else {
