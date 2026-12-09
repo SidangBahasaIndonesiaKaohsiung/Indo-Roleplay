@@ -12,13 +12,13 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #e2e8f0; color: #1f2937;
+      overflow: hidden; background: #cbd5e1; color: #1f2937;
     }
     body { display: flex; justify-content: center; }
     .app {
       width: 100%; max-width: 540px; height: 100%; height: 100dvh;
-      background: #f8fafc; display: flex; flex-direction: column;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.1); overflow: hidden;
+      background: #f1f5f9; display: flex; flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.12); overflow: hidden;
     }
     header {
       background: #1e3a8a; color: #fff;
@@ -63,65 +63,57 @@
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
 
-    /* 門口／船隻畫面（依場景切換自然底色） */
+    /* 門口／船隻畫面：滿版大背景 */
     .door-screen {
-      flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
-      justify-content: space-between; padding: 16px 18px max(14px, env(safe-area-inset-bottom));
-      text-align: center; overflow-y: auto; transition: background 0.3s ease;
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
-    }
-    .door-screen.scene-caregiver {
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
-    }
-    .door-screen.scene-factory {
-      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
-    }
-    .door-screen.scene-port {
-      background: linear-gradient(180deg, #f0f9ff 0%, #dbeafe 100%);
-    }
-
-    .door-center-group {
-      width: 260px; display: flex; flex-direction: column; align-items: center;
-      margin: auto 0;
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      padding: 0; text-align: center; overflow: hidden; position: relative;
     }
     .stage-box {
-      width: 260px; height: 260px; position: relative; display: flex;
-      align-items: flex-end; justify-content: center; flex-shrink: 0; overflow: hidden;
-      border-radius: 14px; background: #fef3c7;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.10);
-      border: 2px solid rgba(255,255,255,0.85);
+      flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden;
+      background: #fef3c7;
     }
-    .stage-box.port-bg {
-      background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 65%, #0284c7 65%, #0369a1 100%);
+    .backdrop-upper {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 112px;
+      z-index: 0; pointer-events: none; overflow: hidden;
     }
-    .scene-backdrop {
-      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    .backdrop-floor {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 112px;
+      z-index: 0; pointer-events: none; overflow: hidden;
+    }
+    .door-interior {
+      position: absolute; left: 50%; margin-left: -92px; bottom: 90px;
+      width: 184px; height: 248px; z-index: 0; pointer-events: none;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 82%, #d97706 82%, #b45309 100%);
+    }
+    .door-interior.dorm-interior {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 82%, #94a3b8 82%, #64748b 100%);
     }
 
     .character-peek {
-      position: relative; z-index: 1;
-      width: 210px; height: 238px;
-      opacity: 0; transform: translateY(18px) scale(0.95);
+      position: absolute; left: 50%; bottom: 90px; z-index: 1;
+      width: 220px; height: 250px;
+      opacity: 0; transform: translateX(-50%) translateY(18px) scale(0.95);
       transform-origin: bottom center;
       transition: all 0.5s ease 0.15s;
       display: flex; align-items: flex-end; justify-content: center;
+      pointer-events: none;
     }
     .stage-box.port-bg .character-peek {
       z-index: 4;
-      bottom: 10px;
+      bottom: 96px;
     }
     .stage-box.is-open .character-peek {
-      opacity: 1; transform: translateY(0) scale(1.04);
+      opacity: 1; transform: translateX(-50%) translateY(0) scale(1.06);
     }
 
     .door-panel {
-      position: absolute; left: 36px; bottom: 0;
-      width: 188px; height: 248px; background: #78350f; border: 8px solid #451a03;
+      position: absolute; left: 50%; margin-left: -100px; bottom: 90px;
+      width: 200px; height: 262px; background: #78350f; border: 8px solid #451a03;
       border-radius: 10px 10px 0 0; z-index: 3;
-      box-shadow: 0 10px 18px rgba(0,0,0,0.22);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.28);
       transition: transform 0.55s ease; transform-origin: left center;
     }
-    .door-knob { width: 15px; height: 15px; background: #fbbf24; border-radius: 50%; position: absolute; right: 13px; top: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .door-knob { width: 16px; height: 16px; background: #fbbf24; border-radius: 50%; position: absolute; right: 14px; top: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
     .stage-box.is-open .door-panel {
       transform: perspective(650px) rotateY(-86deg) translateX(-20px);
     }
@@ -130,10 +122,10 @@
     .home-details {
       width: 100%; height: 100%;
       display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 18px 18px; pointer-events: none;
+      padding: 20px 18px; pointer-events: none;
     }
     .home-top-panel, .home-bottom-panel {
-      width: 100px; height: 76px;
+      width: 106px; height: 80px;
       border-radius: 4px;
       background: rgba(0, 0, 0, 0.12);
       border: 3px solid rgba(0, 0, 0, 0.22);
@@ -151,7 +143,7 @@
       border-color: #0369a1;
     }
     .door-panel.home-style-1 .home-top-panel {
-      width: 74px; height: 74px; border-radius: 50%;
+      width: 78px; height: 78px; border-radius: 50%;
       background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
       border: 5px solid #f8fafc;
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
@@ -167,7 +159,7 @@
       border-color: #14532d;
     }
     .door-panel.home-style-2 .home-top-panel {
-      height: 68px;
+      height: 72px;
       background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
       border: 4px solid #ecfdf5;
       position: relative;
@@ -186,7 +178,7 @@
       justify-content: center;
     }
     .door-panel.home-style-3 .home-top-panel {
-      width: 34px; height: 146px;
+      width: 36px; height: 156px;
       background: linear-gradient(180deg, #cbd5e1 0%, #bae6fd 100%);
       border: 3px solid #64748b;
       border-radius: 6px;
@@ -195,8 +187,8 @@
       display: none;
     }
     .door-panel.home-style-3 .door-knob {
-      width: 8px; height: 28px; border-radius: 4px;
-      background: #475569; right: 14px; top: 47%;
+      width: 8px; height: 30px; border-radius: 4px;
+      background: #475569; right: 15px; top: 47%;
     }
 
     /* 住家門 4：溫馨赤褐＋圓拱裝飾窗 */
@@ -205,8 +197,8 @@
       border-color: #431407;
     }
     .door-panel.home-style-4 .home-top-panel {
-      width: 86px; height: 78px;
-      border-radius: 44px 44px 4px 4px;
+      width: 90px; height: 82px;
+      border-radius: 46px 46px 4px 4px;
       background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
       border: 4px solid #ffedd5;
     }
@@ -218,8 +210,8 @@
       border-radius: 6px 6px 0 0;
     }
     .door-panel.dorm-door .door-knob {
-      width: 24px; height: 7px; border-radius: 4px;
-      background: #e2e8f0; right: 10px; top: 52%;
+      width: 26px; height: 7px; border-radius: 4px;
+      background: #e2e8f0; right: 11px; top: 52%;
       box-shadow: 0 2px 3px rgba(0,0,0,0.35);
     }
     .door-panel.dorm-door .door-knob::after {
@@ -230,13 +222,13 @@
     .dorm-details {
       width: 100%; height: 100%;
       display: none; flex-direction: column; align-items: center; justify-content: space-between;
-      padding: 18px 14px 16px; pointer-events: none;
+      padding: 20px 14px 18px; pointer-events: none;
     }
     .dorm-top {
       display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
     .dorm-window {
-      width: 96px; height: 48px;
+      width: 102px; height: 50px;
       background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
       border: 4px solid #334155; border-radius: 4px;
       position: relative; overflow: hidden;
@@ -252,12 +244,12 @@
     }
     .dorm-plate {
       background: #f8fafc; color: #1e293b; border: 2px solid #334155;
-      border-radius: 4px; padding: 2px 10px; font-size: 0.84rem;
+      border-radius: 4px; padding: 2px 11px; font-size: 0.88rem;
       font-weight: bold; letter-spacing: 1px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.25);
     }
     .dorm-vent {
-      width: 104px; height: 34px; border-radius: 4px;
+      width: 112px; height: 36px; border-radius: 4px;
       background: #334155; border: 2px solid #1e293b;
       padding: 5px 8px; display: flex; flex-direction: column; justify-content: space-between;
     }
@@ -271,7 +263,7 @@
       border-color: #052e16;
     }
     .door-panel.dorm-door.dorm-style-1 .dorm-window {
-      width: 100px; height: 34px; border-radius: 17px;
+      width: 106px; height: 36px; border-radius: 18px;
       border-color: #052e16;
     }
     .door-panel.dorm-door.dorm-style-1 .dorm-window::before,
@@ -291,7 +283,7 @@
       border-color: #0c4a6e;
     }
     .door-panel.dorm-door.dorm-style-2 .dorm-window {
-      width: 54px; height: 54px; border-radius: 50%;
+      width: 58px; height: 58px; border-radius: 50%;
       border-color: #0c4a6e;
     }
     .door-panel.dorm-door.dorm-style-2 .dorm-window::before,
@@ -299,7 +291,7 @@
       display: none;
     }
     .door-panel.dorm-door.dorm-style-2 .dorm-vent {
-      height: 26px;
+      height: 28px;
       background: linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%);
       border-color: #64748b;
     }
@@ -313,7 +305,7 @@
       border-color: #57534e;
     }
     .door-panel.dorm-door.dorm-style-3 .dorm-window {
-      width: 82px; height: 54px;
+      width: 86px; height: 56px;
       background: linear-gradient(180deg, #f5f5f4 0%, #cbd5e1 100%);
       border-color: #57534e;
     }
@@ -337,7 +329,7 @@
       border-color: #0f172a;
     }
     .door-panel.dorm-door.dorm-style-4 .dorm-window {
-      width: 46px; height: 64px;
+      width: 48px; height: 68px;
       border-color: #0f172a;
     }
     .door-panel.dorm-door.dorm-style-4 .dorm-plate {
@@ -348,30 +340,43 @@
     }
 
     .boat-panel {
-      position: absolute; left: 28px; bottom: 8px;
-      width: 204px; height: 170px; z-index: 2;
+      position: absolute; left: 50%; bottom: 84px;
+      width: 280px; height: 216px; z-index: 2;
+      transform: translateX(-50%);
       transition: transform 0.55s ease;
+      pointer-events: none;
     }
     .stage-box.is-open .boat-panel {
-      transform: translateX(-34px) scale(0.95);
+      transform: translateX(calc(-50% - 46px)) scale(0.94);
     }
 
+    /* 加大型「敲門 / 呼叫」按鈕（直接立在前景地面或海面上） */
     .btn-action {
-      background: #b45309; color: #fff; border: none; font-weight: bold;
-      font-size: 1.12rem; width: 100%; padding: 13px 16px; margin-top: 12px; border-radius: 10px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      position: absolute; left: 50%; transform: translateX(-50%); bottom: 16px;
+      width: calc(100% - 36px); max-width: 360px; z-index: 10;
+      background: #b45309; color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      font-weight: bold; font-size: 1.26rem; padding: 15px 20px; border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      transition: background 0.15s, transform 0.1s;
     }
     .btn-action:hover:not(:disabled) { background: #92400e; }
-    .btn-action:disabled { opacity: 0.7; cursor: not-allowed; }
+    .btn-action:active:not(:disabled) { transform: translateX(-50%) scale(0.98); }
+    .btn-action:disabled { opacity: 0.72; cursor: not-allowed; }
     .btn-action.call-mode { background: #0284c7; }
     .btn-action.call-mode:hover:not(:disabled) { background: #0369a1; }
 
     /* 3個場景按鈕：畫面最下方 */
-    .scene-picker { width: 100%; margin-top: 14px; flex-shrink: 0; }
+    .scene-picker {
+      width: 100%; flex-shrink: 0;
+      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      background: #ffffff; border-top: 1px solid #cbd5e1;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 5;
+    }
     .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
     .scene-btn {
       padding: 10px 6px; border: 2px solid #d1d5db; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.9); color: #374151; font-size: 0.92rem; font-weight: bold; transition: all 0.15s;
+      background: #f9fafb; color: #374151; font-size: 0.92rem; font-weight: bold; transition: all 0.15s;
       line-height: 1.25;
     }
     .scene-btn small { display: block; font-size: 0.75rem; font-weight: normal; opacity: 0.85; margin-top: 2px; }
@@ -479,37 +484,38 @@
   </div>
 
   <!-- 門口／船隻畫面 -->
-  <div class="door-screen scene-caregiver" id="doorScreen">
-    <div class="door-center-group">
-      <div class="stage-box" id="stageBox">
-        <div class="scene-backdrop" id="sceneBackdrop"></div>
-        <div class="character-peek" id="characterPeek"></div>
+  <div class="door-screen" id="doorScreen">
+    <div class="stage-box" id="stageBox">
+      <div class="backdrop-upper" id="backdropUpper"></div>
+      <div class="backdrop-floor" id="backdropFloor"></div>
+      <div class="door-interior" id="doorInterior"></div>
+      <div class="character-peek" id="characterPeek"></div>
 
-        <!-- 居家看護・工廠宿舍用門 -->
-        <div class="door-panel" id="doorPanel">
-          <div class="home-details" id="homeDetails">
-            <div class="home-top-panel"></div>
-            <div class="home-bottom-panel"></div>
-          </div>
-          <div class="dorm-details" id="dormDetails">
-            <div class="dorm-top">
-              <div class="dorm-window"></div>
-              <div class="dorm-plate" id="dormPlate">203</div>
-            </div>
-            <div class="dorm-vent">
-              <span></span>
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
-          </div>
-          <div class="door-knob"></div>
+      <!-- 居家看護・工廠宿舍用門 -->
+      <div class="door-panel" id="doorPanel">
+        <div class="home-details" id="homeDetails">
+          <div class="home-top-panel"></div>
+          <div class="home-bottom-panel"></div>
         </div>
-
-        <!-- 漁港用船隻插圖（隨機5種） -->
-        <div class="boat-panel" id="boatPanel" style="display:none;"></div>
+        <div class="dorm-details" id="dormDetails">
+          <div class="dorm-top">
+            <div class="dorm-window"></div>
+            <div class="dorm-plate" id="dormPlate">203</div>
+          </div>
+          <div class="dorm-vent">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+        <div class="door-knob"></div>
       </div>
 
+      <!-- 漁港用船隻插圖（隨機5種） -->
+      <div class="boat-panel" id="boatPanel" style="display:none;"></div>
+
+      <!-- 加大版敲門／呼叫按鈕 -->
       <button type="button" class="btn-action" id="actionBtn" onclick="triggerSceneAction()">✊ 敲門</button>
     </div>
 
@@ -773,7 +779,9 @@
   let audioCtx = null;
   let lastPatternIndex = -1;
   let lastHomeDoorStyle = -1;
+  let lastHomeBgStyle = -1;
   let lastDormDoorStyle = -1;
+  let lastDormBgStyle = -1;
   let lastBoatStyle = -1;
   let lastPortBgStyle = -1;
   let micPermissionState = "unknown";
@@ -817,250 +825,351 @@
     }).catch(() => {});
   }
 
+  function pickNonRepeating(prevIdx, count) {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * count);
+    } while (idx === prevIdx);
+    return idx;
+  }
+
   function nextPatternSeed() {
-    let idx;
-    do {
-      idx = Math.floor(Math.random() * 5);
-    } while (idx === lastPatternIndex);
-    lastPatternIndex = idx;
-    return idx;
+    lastPatternIndex = pickNonRepeating(lastPatternIndex, 5);
+    return lastPatternIndex;
   }
 
-  function pickHomeDoorStyle() {
-    let idx;
-    do {
-      idx = Math.floor(Math.random() * 5);
-    } while (idx === lastHomeDoorStyle);
-    lastHomeDoorStyle = idx;
-    return idx;
-  }
+  function renderHomeSceneBg(styleIdx) {
+    const upper = document.getElementById("backdropUpper");
+    const floor = document.getElementById("backdropFloor");
+    if (!upper || !floor) return;
 
-  function pickDormDoorStyle() {
-    let idx;
-    do {
-      idx = Math.floor(Math.random() * 5);
-    } while (idx === lastDormDoorStyle);
-    lastDormDoorStyle = idx;
-    return idx;
-  }
-
-  function pickBoatStyle() {
-    let idx;
-    do {
-      idx = Math.floor(Math.random() * 5);
-    } while (idx === lastBoatStyle);
-    lastBoatStyle = idx;
-    return idx;
-  }
-
-  function pickPortBgStyle() {
-    let idx;
-    do {
-      idx = Math.floor(Math.random() * 5);
-    } while (idx === lastPortBgStyle);
-    lastPortBgStyle = idx;
-    return idx;
-  }
-
-  function renderHomeBackdrop() {
-    const backdrop = document.getElementById("sceneBackdrop");
-    if (!backdrop) return;
-    backdrop.innerHTML = `
-      <svg viewBox="0 0 260 260" width="260" height="260">
-        <rect x="0" y="0" width="260" height="260" fill="#fef9c3"/>
-        <rect x="0" y="164" width="260" height="96" fill="#fed7aa"/>
-        <line x1="0" y1="164" x2="260" y2="164" stroke="#fdba74" stroke-width="3"/>
-        <line x1="0" y1="196" x2="260" y2="196" stroke="#fdba74" stroke-width="1.5" opacity="0.6"/>
-        <line x1="0" y1="228" x2="260" y2="228" stroke="#fdba74" stroke-width="1.5" opacity="0.6"/>
-        <rect x="0" y="0" width="260" height="10" fill="#fb923c" opacity="0.35"/>
-
-        <!-- 門打開後的溫暖室內空間 -->
-        <rect x="36" y="12" width="188" height="248" fill="#fef3c7"/>
-        <rect x="36" y="232" width="188" height="28" fill="#d97706" opacity="0.22"/>
-        <line x1="36" y1="232" x2="224" y2="232" stroke="#b45309" stroke-width="1.5" opacity="0.35"/>
-
-        <!-- 右側牆壁小玄關燈與門外盆栽 -->
-        <circle cx="242" cy="82" r="8" fill="#fde047" opacity="0.45"/>
-        <circle cx="242" cy="82" r="4.5" fill="#fef08a" stroke="#ca8a04" stroke-width="1.2"/>
-        <path d="M234 236 L252 236 L249 258 L237 258 Z" fill="#c2410c"/>
-        <rect x="232" y="232" width="22" height="5" rx="2" fill="#ea580c"/>
-        <circle cx="243" cy="222" r="9" fill="#22c55e"/>
-        <circle cx="236" cy="226" r="6" fill="#16a34a"/>
-        <circle cx="250" cy="226" r="6" fill="#15803d"/>
-
-        <!-- 左側門鈴小方塊 -->
-        <rect x="14" y="120" width="10" height="16" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
-        <circle cx="19" cy="128" r="2.2" fill="#64748b"/>
-      </svg>`;
-  }
-
-  function renderDormBackdrop() {
-    const backdrop = document.getElementById("sceneBackdrop");
-    if (!backdrop) return;
-    backdrop.innerHTML = `
-      <svg viewBox="0 0 260 260" width="260" height="260">
-        <rect x="0" y="0" width="260" height="260" fill="#f1f5f9"/>
-        <rect x="0" y="158" width="260" height="102" fill="#cbd5e1"/>
-        <line x1="0" y1="158" x2="260" y2="158" stroke="#94a3b8" stroke-width="3"/>
-        <rect x="0" y="0" width="260" height="8" fill="#cbd5e1"/>
-
-        <!-- 門打開後的宿舍房內空間 -->
-        <rect x="36" y="12" width="188" height="248" fill="#e2e8f0"/>
-        <rect x="36" y="232" width="188" height="28" fill="#94a3b8" opacity="0.35"/>
-        <line x1="36" y1="232" x2="224" y2="232" stroke="#64748b" stroke-width="1.5" opacity="0.45"/>
-
-        <!-- 左側走廊消防小設備裝飾 -->
-        <rect x="12" y="206" width="12" height="36" rx="4" fill="#ef4444" opacity="0.85"/>
-        <rect x="15" y="202" width="6" height="4" fill="#334155"/>
-        <rect x="10" y="242" width="16" height="18" fill="#94a3b8" opacity="0.4"/>
-
-        <!-- 右側走廊小公告牌與電燈開關 -->
-        <rect x="232" y="68" width="20" height="26" rx="2" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
-        <line x1="236" y1="76" x2="248" y2="76" stroke="#3b82f6" stroke-width="2"/>
-        <line x1="236" y1="82" x2="246" y2="82" stroke="#94a3b8" stroke-width="1.5"/>
-        <line x1="236" y1="87" x2="244" y2="87" stroke="#94a3b8" stroke-width="1.5"/>
-        <rect x="236" y="122" width="12" height="18" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
-        <rect x="240" y="127" width="4" height="7" rx="1" fill="#cbd5e1"/>
-      </svg>`;
-  }
-
-  function renderPortBackdrop(styleIdx) {
-    const backdrop = document.getElementById("sceneBackdrop");
-    if (!backdrop) return;
-
-    const scenes = [
-      // 0: 晴朗藍天＋白雲＋海鷗＋遠處紅白燈塔
-      `<svg viewBox="0 0 260 260" width="260" height="260">
-        <defs>
-          <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#bae6fd"/>
-            <stop offset="100%" stop-color="#e0f2fe"/>
-          </linearGradient>
-          <linearGradient id="sea0" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0ea5e9"/>
-            <stop offset="100%" stop-color="#0369a1"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="260" height="168" fill="url(#sky0)"/>
-        <circle cx="42" cy="36" r="14" fill="#fde047" opacity="0.9"/>
-        <g fill="#ffffff" opacity="0.9">
-          <circle cx="110" cy="44" r="11"/><circle cx="124" cy="40" r="14"/><circle cx="138" cy="45" r="10"/>
-          <rect x="110" y="42" width="28" height="13" rx="6"/>
-          <circle cx="192" cy="64" r="9"/><circle cx="204" cy="60" r="12"/><circle cx="216" cy="65" r="8"/>
-          <rect x="192" y="62" width="24" height="11" rx="5"/>
+    const uppers = [
+      // 0: 晴朗街區磚牆住宅（奶油牆＋紅磚腰牆＋門鈴＋門外燈＋植栽）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#fef9c3"/>
+        <rect x="0" y="0" width="420" height="58" fill="#bae6fd"/>
+        <polygon points="0,58 420,58 420,76 0,76" fill="#ea580c"/>
+        <rect x="0" y="76" width="420" height="8" fill="#c2410c" opacity="0.5"/>
+        <rect x="0" y="290" width="420" height="130" fill="#fed7aa"/>
+        <line x1="0" y1="290" x2="420" y2="290" stroke="#fb923c" stroke-width="4"/>
+        <g stroke="#fdba74" stroke-width="2" opacity="0.7">
+          <line x1="0" y1="322" x2="420" y2="322"/><line x1="0" y1="354" x2="420" y2="354"/><line x1="0" y1="386" x2="420" y2="386"/>
         </g>
-        <path d="M68 66 Q73 60 78 66 Q83 60 88 66" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M164 28 Q168 23 172 28 Q176 23 180 28" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
-        <rect x="182" y="160" width="78" height="8" fill="#64748b"/>
-        <polygon points="218,160 232,160 229,126 221,126" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-        <rect x="220" y="138" width="10" height="8" fill="#ef4444"/>
-        <rect x="219" y="121" width="12" height="6" fill="#ef4444"/>
-        <rect x="0" y="168" width="260" height="92" fill="url(#sea0)"/>
-        <path d="M14 184 Q32 180 50 184 M168 192 Q188 188 208 192 M36 212 Q54 208 72 212" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <rect x="46" y="232" width="38" height="28" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="52" y="239" width="26" height="4" rx="2" fill="#475569"/>
+        <rect x="58" y="260" width="14" height="160" fill="#94a3b8"/>
+        <circle cx="356" cy="186" r="14" fill="#fde047" opacity="0.45"/>
+        <circle cx="356" cy="186" r="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+        <path d="M340 374 L376 374 L370 420 L346 420 Z" fill="#c2410c"/>
+        <rect x="336" y="366" width="44" height="10" rx="3" fill="#ea580c"/>
+        <circle cx="358" cy="346" r="18" fill="#22c55e"/><circle cx="344" cy="354" r="12" fill="#16a34a"/><circle cx="372" cy="354" r="12" fill="#15803d"/>
       </svg>`,
 
-      // 1: 熱帶翡翠海灣＋遠方小島與椰子樹
-      `<svg viewBox="0 0 260 260" width="260" height="260">
-        <defs>
-          <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#cffafe"/>
-            <stop offset="100%" stop-color="#f0f9ff"/>
-          </linearGradient>
-          <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#06b6d4"/>
-            <stop offset="100%" stop-color="#0e7490"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="260" height="168" fill="url(#sky1)"/>
-        <circle cx="212" cy="40" r="15" fill="#fef08a"/>
-        <g fill="#ffffff" opacity="0.9">
-          <circle cx="58" cy="46" r="11"/><circle cx="72" cy="42" r="13"/><circle cx="86" cy="47" r="9"/>
-          <rect x="58" y="44" width="28" height="12" rx="6"/>
-        </g>
-        <path d="M0 168 Q34 138 78 154 Q108 146 132 168 Z" fill="#10b981" opacity="0.75"/>
-        <path d="M22 156 Q26 132 30 118" stroke="#065f46" stroke-width="2.5" fill="none"/>
-        <path d="M30 118 Q18 114 14 122 M30 118 Q42 114 46 122 M30 118 Q30 106 38 108" stroke="#047857" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <rect x="0" y="168" width="260" height="92" fill="url(#sea1)"/>
-        <path d="M22 186 Q44 182 66 186 M164 180 Q186 176 208 180 M184 218 Q206 214 228 218" fill="none" stroke="#a5f3fc" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+      // 1: 台灣白牆透天厝＋庭院綠葉與花盆
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#f8fafc"/>
+        <rect x="0" y="0" width="420" height="66" fill="#7dd3fc"/>
+        <circle cx="66" cy="34" r="18" fill="#fef08a"/>
+        <rect x="0" y="66" width="420" height="16" fill="#64748b"/>
+        <rect x="0" y="308" width="420" height="112" fill="#e2e8f0"/>
+        <line x1="0" y1="308" x2="420" y2="308" stroke="#cbd5e1" stroke-width="3"/>
+        <rect x="26" y="170" width="56" height="84" rx="4" fill="#bae6fd" stroke="#475569" stroke-width="4"/>
+        <line x1="54" y1="170" x2="54" y2="254" stroke="#475569" stroke-width="3"/>
+        <line x1="26" y1="212" x2="82" y2="212" stroke="#475569" stroke-width="3"/>
+        <rect x="336" y="218" width="14" height="24" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <circle cx="343" cy="230" r="3" fill="#22c55e"/>
+        <rect x="28" y="362" width="54" height="58" rx="4" fill="#d97706"/>
+        <circle cx="44" cy="346" r="14" fill="#16a34a"/><circle cx="64" cy="346" r="14" fill="#22c55e"/>
+        <circle cx="40" cy="340" r="5" fill="#f472b6"/><circle cx="68" cy="342" r="5" fill="#fb7185"/>
+        <circle cx="378" cy="382" r="22" fill="#15803d"/><circle cx="394" cy="396" r="18" fill="#16a34a"/>
       </svg>`,
 
-      // 2: 夕陽餘暉港灣（橘粉晚霞＋海上金光倒影）
-      `<svg viewBox="0 0 260 260" width="260" height="260">
-        <defs>
-          <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fda4af"/>
-            <stop offset="55%" stop-color="#fdba74"/>
-            <stop offset="100%" stop-color="#fef08a"/>
-          </linearGradient>
-          <linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1d4ed8"/>
-            <stop offset="100%" stop-color="#1e3a8a"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="260" height="168" fill="url(#sky2)"/>
-        <circle cx="192" cy="146" r="24" fill="#fef08a" opacity="0.95"/>
-        <path d="M22 70 Q28 65 34 70 Q40 65 46 70" fill="none" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
-        <path d="M64 54 Q69 50 74 54 Q79 50 84 54" fill="none" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-        <rect x="0" y="168" width="260" height="92" fill="url(#sea2)"/>
-        <ellipse cx="192" cy="176" rx="22" ry="3" fill="#fde047" opacity="0.85"/>
-        <ellipse cx="192" cy="186" rx="16" ry="2.5" fill="#fde047" opacity="0.7"/>
-        <ellipse cx="192" cy="196" rx="11" ry="2" fill="#fde047" opacity="0.55"/>
-        <path d="M24 190 Q46 186 68 190 M34 222 Q56 218 78 222" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+      // 2: 溫暖黃昏住宅＋木質格柵＋暖光壁燈
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#f5f5f4"/>
+        <rect x="0" y="0" width="420" height="62" fill="#fdba74"/>
+        <rect x="0" y="62" width="420" height="14" fill="#78350f"/>
+        <rect x="18" y="76" width="64" height="344" fill="#d97706" opacity="0.28"/>
+        <g stroke="#92400e" stroke-width="3" opacity="0.38">
+          <line x1="30" y1="76" x2="30" y2="420"/><line x1="44" y1="76" x2="44" y2="420"/><line x1="58" y1="76" x2="58" y2="420"/><line x1="72" y1="76" x2="72" y2="420"/>
+        </g>
+        <rect x="330" y="160" width="26" height="36" rx="4" fill="#fef08a" stroke="#78350f" stroke-width="3"/>
+        <circle cx="343" cy="178" r="24" fill="#fde047" opacity="0.25"/>
+        <rect x="336" y="246" width="38" height="22" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="342" y1="257" x2="368" y2="257" stroke="#64748b" stroke-width="3"/>
+        <rect x="0" y="320" width="420" height="100" fill="#e7e5e4"/>
       </svg>`,
 
-      // 3: 清晨朝霞漁港（微暖晨光＋遠山剪影）
-      `<svg viewBox="0 0 260 260" width="260" height="260">
-        <defs>
-          <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#bae6fd"/>
-            <stop offset="65%" stop-color="#fef3c7"/>
-            <stop offset="100%" stop-color="#fde68a"/>
-          </linearGradient>
-          <linearGradient id="sea3" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0284c7"/>
-            <stop offset="100%" stop-color="#075985"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="260" height="168" fill="url(#sky3)"/>
-        <circle cx="58" cy="136" r="18" fill="#fef08a" opacity="0.95"/>
-        <path d="M0 168 L0 144 Q48 122 98 146 Q160 118 214 142 Q238 134 260 146 L260 168 Z" fill="#64748b" opacity="0.45"/>
-        <g fill="#ffffff" opacity="0.75">
-          <circle cx="156" cy="48" r="10"/><circle cx="170" cy="45" r="13"/><circle cx="184" cy="49" r="9"/>
-          <rect x="156" y="47" width="28" height="10" rx="5"/>
+      // 3: 台灣公寓玄關梯廳（白牆＋淺綠磁磚腰壁＋傘架）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#f8fafc"/>
+        <rect x="0" y="0" width="420" height="14" fill="#cbd5e1"/>
+        <rect x="0" y="274" width="420" height="146" fill="#bbf7d0"/>
+        <line x1="0" y1="274" x2="420" y2="274" stroke="#4ade80" stroke-width="4"/>
+        <g stroke="#86efac" stroke-width="1.5" opacity="0.6">
+          <line x1="0" y1="310" x2="420" y2="310"/><line x1="0" y1="346" x2="420" y2="346"/><line x1="0" y1="382" x2="420" y2="382"/>
         </g>
-        <rect x="0" y="168" width="260" height="92" fill="url(#sea3)"/>
-        <path d="M28 184 Q52 180 76 184 M174 198 Q198 194 222 198" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+        <rect x="40" y="346" width="32" height="74" rx="4" fill="#475569"/>
+        <line x1="50" y1="306" x2="50" y2="346" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+        <line x1="62" y1="316" x2="62" y2="346" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+        <rect x="336" y="196" width="24" height="34" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+        <circle cx="348" cy="213" r="4" fill="#38bdf8"/>
       </svg>`,
 
-      // 4: 活力港灣（藍天＋遠景港口吊車防波堤＋浪花）
-      `<svg viewBox="0 0 260 260" width="260" height="260">
-        <defs>
-          <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#93c5fd"/>
-            <stop offset="100%" stop-color="#dbeafe"/>
-          </linearGradient>
-          <linearGradient id="sea4" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#0284c7"/>
-            <stop offset="100%" stop-color="#0369a1"/>
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="260" height="168" fill="url(#sky4)"/>
-        <g fill="#ffffff" opacity="0.92">
-          <circle cx="48" cy="38" r="10"/><circle cx="62" cy="34" r="13"/><circle cx="76" cy="39" r="9"/>
-          <rect x="48" y="36" width="28" height="11" rx="5"/>
-          <circle cx="182" cy="46" r="9"/><circle cx="194" cy="42" r="11"/><circle cx="206" cy="47" r="8"/>
-          <rect x="182" y="44" width="24" height="10" rx="5"/>
-        </g>
-        <rect x="12" y="152" width="42" height="16" fill="#94a3b8" opacity="0.7"/>
-        <rect x="58" y="144" width="28" height="24" fill="#64748b" opacity="0.7"/>
-        <path d="M202 168 L202 130 L228 130 L218 142 L202 142" fill="none" stroke="#475569" stroke-width="2.5" opacity="0.7"/>
-        <rect x="188" y="158" width="72" height="10" fill="#64748b" opacity="0.7"/>
-        <rect x="0" y="168" width="260" height="92" fill="url(#sea4)"/>
-        <path d="M20 182 Q40 178 60 182 M162 194 Q184 190 206 194 M192 220 Q214 216 236 220" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+      // 4: 清新薄荷粉彩牆＋可愛圓拱窗與花盆
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#ecfdf5"/>
+        <rect x="0" y="0" width="420" height="54" fill="#93c5fd"/>
+        <rect x="0" y="54" width="420" height="12" fill="#0d9488"/>
+        <path d="M28 240 L28 190 A26 26 0 0 1 80 190 L80 240 Z" fill="#fef9c3" stroke="#0f766e" stroke-width="4"/>
+        <line x1="54" y1="164" x2="54" y2="240" stroke="#0f766e" stroke-width="3"/>
+        <rect x="22" y="240" width="64" height="12" rx="3" fill="#d97706"/>
+        <circle cx="38" cy="230" r="8" fill="#22c55e"/><circle cx="54" cy="228" r="9" fill="#f43f5e"/><circle cx="70" cy="230" r="8" fill="#22c55e"/>
+        <rect x="0" y="318" width="420" height="102" fill="#a7f3d0" opacity="0.55"/>
+        <circle cx="356" cy="176" r="11" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
       </svg>`
     ];
 
-    backdrop.innerHTML = scenes[Math.abs(styleIdx) % scenes.length];
+    const floors = [
+      // 0: 暖色石磚玄關地
+      `linear-gradient(180deg, #fdba74 0%, #fb923c 100%)`,
+      // 1: 米色庭院磁磚
+      `linear-gradient(180deg, #e7e5e4 0%, #d6d3d1 100%)`,
+      // 2: 石板玄關地
+      `linear-gradient(180deg, #d6d3d1 0%, #a8a29e 100%)`,
+      // 3: 磨石子公寓地
+      `linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%)`,
+      // 4: 紅磚暖色地
+      `linear-gradient(180deg, #fed7aa 0%, #f97316 100%)`
+    ];
+
+    const idx = Math.abs(styleIdx) % uppers.length;
+    upper.innerHTML = uppers[idx];
+    floor.innerHTML = "";
+    floor.style.background = floors[idx];
+    floor.style.borderTop = "3px solid rgba(0,0,0,0.12)";
+  }
+
+  function renderDormSceneBg(styleIdx) {
+    const upper = document.getElementById("backdropUpper");
+    const floor = document.getElementById("backdropFloor");
+    if (!upper || !floor) return;
+
+    const uppers = [
+      // 0: 乾淨白灰宿舍走廊（走廊窗＋滅火器＋公告牌）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#f1f5f9"/>
+        <rect x="0" y="0" width="420" height="16" fill="#cbd5e1"/>
+        <rect x="0" y="264" width="420" height="156" fill="#cbd5e1"/>
+        <line x1="0" y1="264" x2="420" y2="264" stroke="#94a3b8" stroke-width="4"/>
+        <rect x="24" y="130" width="54" height="96" rx="4" fill="#bae6fd" stroke="#64748b" stroke-width="4"/>
+        <line x1="24" y1="178" x2="78" y2="178" stroke="#64748b" stroke-width="3"/>
+        <rect x="38" y="344" width="22" height="58" rx="6" fill="#ef4444"/>
+        <rect x="44" y="336" width="10" height="8" fill="#1e293b"/>
+        <rect x="342" y="160" width="48" height="62" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="3"/>
+        <line x1="350" y1="176" x2="382" y2="176" stroke="#2563eb" stroke-width="4"/>
+        <line x1="350" y1="190" x2="378" y2="190" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="350" y1="202" x2="372" y2="202" stroke="#94a3b8" stroke-width="3"/>
+      </svg>`,
+
+      // 1: 工廠薄荷綠腰壁走廊（日光燈＋安全標語）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#f8fafc"/>
+        <rect x="130" y="22" width="160" height="10" rx="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="0" y="256" width="420" height="164" fill="#a7f3d0"/>
+        <line x1="0" y1="256" x2="420" y2="256" stroke="#10b981" stroke-width="4"/>
+        <rect x="34" y="170" width="44" height="58" rx="3" fill="#fef08a" stroke="#15803d" stroke-width="3"/>
+        <polygon points="56,182 44,206 68,206" fill="#16a34a"/>
+        <rect x="344" y="210" width="22" height="32" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <rect x="351" y="218" width="8" height="14" rx="1" fill="#cbd5e1"/>
+      </svg>`,
+
+      // 2: 工業風清水模灰牆（管線＋出口綠標誌）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#e2e8f0"/>
+        <line x1="0" y1="36" x2="420" y2="36" stroke="#64748b" stroke-width="6"/>
+        <line x1="0" y1="50" x2="420" y2="50" stroke="#94a3b8" stroke-width="4"/>
+        <rect x="0" y="280" width="420" height="140" fill="#94a3b8" opacity="0.45"/>
+        <rect x="336" y="74" width="54" height="24" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+        <text x="363" y="91" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">EXIT</text>
+        <rect x="34" y="110" width="38" height="310" fill="#cbd5e1" opacity="0.7"/>
+      </svg>`,
+
+      // 3: 暖米色生活宿舍走廊（鞋櫃剪影＋圓鐘）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#fefce8"/>
+        <rect x="0" y="270" width="420" height="150" fill="#e7e5e4"/>
+        <line x1="0" y1="270" x2="420" y2="270" stroke="#a8a29e" stroke-width="4"/>
+        <circle cx="58" cy="148" r="22" fill="#ffffff" stroke="#78716c" stroke-width="3"/>
+        <line x1="58" y1="148" x2="58" y2="134" stroke="#44403c" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="58" y1="148" x2="68" y2="152" stroke="#44403c" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="18" y="346" width="76" height="74" rx="3" fill="#d6d3d1" stroke="#78716c" stroke-width="3"/>
+        <line x1="18" y1="370" x2="94" y2="370" stroke="#78716c" stroke-width="2"/>
+        <line x1="18" y1="395" x2="94" y2="395" stroke="#78716c" stroke-width="2"/>
+        <rect x="336" y="180" width="44" height="58" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="2.5"/>
+        <line x1="344" y1="196" x2="372" y2="196" stroke="#f59e0b" stroke-width="4"/>
+        <line x1="344" y1="210" x2="368" y2="210" stroke="#a8a29e" stroke-width="3"/>
+      </svg>`,
+
+      // 4: 現代藍線條員工宿舍（藍色腰線＋圓形壁燈）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <rect x="0" y="0" width="420" height="420" fill="#ffffff"/>
+        <rect x="0" y="246" width="420" height="14" fill="#0284c7"/>
+        <rect x="0" y="260" width="420" height="160" fill="#e0f2fe"/>
+        <circle cx="56" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/>
+        <circle cx="364" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/>
+        <rect x="338" y="286" width="48" height="134" fill="#bae6fd" opacity="0.6"/>
+      </svg>`
+    ];
+
+    const floors = [
+      `linear-gradient(180deg, #94a3b8 0%, #64748b 100%)`,
+      `linear-gradient(180deg, #6ee7b7 0%, #34d399 100%)`,
+      `linear-gradient(180deg, #94a3b8 0%, #475569 100%)`,
+      `linear-gradient(180deg, #d6d3d1 0%, #a8a29e 100%)`,
+      `linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%)`
+    ];
+
+    const idx = Math.abs(styleIdx) % uppers.length;
+    upper.innerHTML = uppers[idx];
+    floor.innerHTML = "";
+    floor.style.background = floors[idx];
+    floor.style.borderTop = "3px solid rgba(0,0,0,0.16)";
+  }
+
+  function renderPortSceneBg(styleIdx) {
+    const upper = document.getElementById("backdropUpper");
+    const floor = document.getElementById("backdropFloor");
+    if (!upper || !floor) return;
+
+    const uppers = [
+      // 0: 晴朗藍天＋白雲＋海鷗＋遠方燈塔
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyP0" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#e0f2fe"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="330" fill="url(#skyP0)"/>
+        <circle cx="62" cy="70" r="24" fill="#fde047" opacity="0.92"/>
+        <g fill="#ffffff" opacity="0.92">
+          <circle cx="150" cy="86" r="18"/><circle cx="174" cy="80" r="22"/><circle cx="198" cy="88" r="16"/>
+          <rect x="150" y="84" width="48" height="20" rx="10"/>
+          <circle cx="310" cy="116" r="14"/><circle cx="328" cy="110" r="18"/><circle cx="346" cy="117" r="13"/>
+          <rect x="310" y="114" width="36" height="16" rx="8"/>
+        </g>
+        <path d="M98 134 Q106 126 114 134 Q122 126 130 134" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M258 64 Q264 58 270 64 Q276 58 282 64" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+        <rect x="320" y="318" width="100" height="12" fill="#64748b"/>
+        <polygon points="364,318 384,318 380,264 368,264" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+        <rect x="367" y="284" width="14" height="12" fill="#ef4444"/>
+        <rect x="365" y="256" width="18" height="9" fill="#ef4444"/>
+        <rect x="0" y="330" width="420" height="90" fill="#0ea5e9"/>
+        <path d="M24 358 Q52 352 80 358 M296 372 Q326 366 356 372 M54 398 Q84 392 114 398" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+      </svg>`,
+
+      // 1: 熱帶翡翠海灣＋遠方小島與椰子樹
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyP1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a5f3fc"/>
+            <stop offset="100%" stop-color="#f0f9ff"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="330" fill="url(#skyP1)"/>
+        <circle cx="344" cy="76" r="24" fill="#fef08a"/>
+        <g fill="#ffffff" opacity="0.9">
+          <circle cx="90" cy="88" r="18"/><circle cx="114" cy="82" r="22"/><circle cx="138" cy="90" r="15"/>
+          <rect x="90" y="86" width="48" height="20" rx="10"/>
+        </g>
+        <path d="M0 330 Q48 282 114 308 Q154 294 188 330 Z" fill="#10b981" opacity="0.8"/>
+        <path d="M36 310 Q42 272 48 250" stroke="#065f46" stroke-width="4" fill="none"/>
+        <path d="M48 250 Q28 242 20 256 M48 250 Q68 242 76 256 M48 250 Q48 232 62 234" stroke="#047857" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <rect x="0" y="330" width="420" height="90" fill="#06b6d4"/>
+        <path d="M30 356 Q62 350 94 356 M280 352 Q314 346 348 352 M306 394 Q340 388 374 394" fill="none" stroke="#a5f3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+      </svg>`,
+
+      // 2: 夕陽餘暉港灣（橘粉晚霞＋夕陽海上金光）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyP2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fb7185"/>
+            <stop offset="55%" stop-color="#fdba74"/>
+            <stop offset="100%" stop-color="#fef08a"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="330" fill="url(#skyP2)"/>
+        <circle cx="326" cy="296" r="38" fill="#fef08a" opacity="0.95"/>
+        <path d="M38 140 Q48 132 58 140 Q68 132 78 140" fill="none" stroke="#7c2d12" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+        <path d="M108 112 Q116 106 124 112 Q132 106 140 112" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>
+        <rect x="0" y="330" width="420" height="90" fill="#1d4ed8"/>
+        <ellipse cx="326" cy="344" rx="34" ry="4" fill="#fde047" opacity="0.88"/>
+        <ellipse cx="326" cy="360" rx="24" ry="3.5" fill="#fde047" opacity="0.72"/>
+        <ellipse cx="326" cy="378" rx="16" ry="3" fill="#fde047" opacity="0.55"/>
+        <path d="M36 362 Q68 356 100 362 M54 402 Q86 396 118 402" fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+      </svg>`,
+
+      // 3: 清晨朝霞漁港（朝陽＋遠山剪影）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyP3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc"/>
+            <stop offset="65%" stop-color="#fef3c7"/>
+            <stop offset="100%" stop-color="#fde68a"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="330" fill="url(#skyP3)"/>
+        <circle cx="88" cy="280" r="28" fill="#fef08a" opacity="0.95"/>
+        <path d="M0 330 L0 290 Q78 256 156 294 Q256 248 346 288 Q386 274 420 292 L420 330 Z" fill="#64748b" opacity="0.45"/>
+        <g fill="#ffffff" opacity="0.8">
+          <circle cx="256" cy="96" r="16"/><circle cx="278" cy="90" r="20"/><circle cx="300" cy="98" r="14"/>
+          <rect x="256" y="94" width="44" height="16" rx="8"/>
+        </g>
+        <rect x="0" y="330" width="420" height="90" fill="#0284c7"/>
+        <path d="M40 356 Q78 350 116 356 M280 378 Q318 372 356 378" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+      </svg>`,
+
+      // 4: 活力港灣（遠景港口吊車防波堤＋倉庫）
+      `<svg viewBox="0 0 420 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="skyP4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#dbeafe"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="330" fill="url(#skyP4)"/>
+        <g fill="#ffffff" opacity="0.92">
+          <circle cx="78" cy="76" r="16"/><circle cx="100" cy="70" r="20"/><circle cx="122" cy="78" r="14"/>
+          <rect x="78" y="74" width="44" height="18" rx="9"/>
+          <circle cx="294" cy="94" r="14"/><circle cx="314" cy="88" r="18"/><circle cx="334" cy="96" r="13"/>
+          <rect x="294" y="92" width="40" height="16" rx="8"/>
+        </g>
+        <rect x="18" y="304" width="66" height="26" fill="#94a3b8" opacity="0.75"/>
+        <rect x="90" y="290" width="44" height="40" fill="#64748b" opacity="0.75"/>
+        <path d="M332 330 L332 268 L374 268 L358 288 L332 288" fill="none" stroke="#475569" stroke-width="4" opacity="0.75"/>
+        <rect x="310" y="314" width="110" height="16" fill="#64748b" opacity="0.75"/>
+        <rect x="0" y="330" width="420" height="90" fill="#0284c7"/>
+        <path d="M32 356 Q64 350 96 356 M262 372 Q296 366 330 372 M310 402 Q344 396 378 402" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+      </svg>`
+    ];
+
+    const seaFloors = [
+      `linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%)`,
+      `linear-gradient(180deg, #06b6d4 0%, #0e7490 100%)`,
+      `linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%)`,
+      `linear-gradient(180deg, #0284c7 0%, #075985 100%)`,
+      `linear-gradient(180deg, #0284c7 0%, #0369a1 100%)`
+    ];
+
+    const idx = Math.abs(styleIdx) % uppers.length;
+    upper.innerHTML = uppers[idx];
+    floor.style.background = seaFloors[idx];
+    floor.style.borderTop = "none";
+    floor.innerHTML = `
+      <svg viewBox="0 0 420 112" width="100%" height="100%" preserveAspectRatio="none">
+        <path d="M20 34 Q55 26 90 34 M280 28 Q320 20 360 28 M140 62 Q180 54 220 62 M310 74 Q355 66 400 74" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+      </svg>`;
   }
 
   function renderBoat(styleIdx) {
@@ -1069,7 +1178,7 @@
 
     const boats = [
       // 0: 經典深藍遠洋漁船（橘色線條＋紅煙囪）
-      `<svg viewBox="0 0 220 170" width="204" height="158">
+      `<svg viewBox="0 0 220 170" width="280" height="216">
         <path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
         <rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/>
         <rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
@@ -1081,7 +1190,7 @@
       </svg>`,
 
       // 1: 藍白雙層漁船（黃色帶＋紅救生圈＋雙層船艙）
-      `<svg viewBox="0 0 220 170" width="204" height="158">
+      `<svg viewBox="0 0 220 170" width="280" height="216">
         <path d="M16 108 L204 108 L184 144 L36 144 Z" fill="#0369a1" stroke="#0f172a" stroke-width="3"/>
         <rect x="24" y="100" width="172" height="9" rx="3" fill="#facc15"/>
         <rect x="46" y="64" width="88" height="36" rx="5" fill="#ffffff" stroke="#334155" stroke-width="3"/>
@@ -1097,7 +1206,7 @@
       </svg>`,
 
       // 2: 綠色魷釣漁船（船頂一排黃色集魚燈）
-      `<svg viewBox="0 0 220 170" width="204" height="158">
+      `<svg viewBox="0 0 220 170" width="280" height="216">
         <path d="M18 106 L202 106 L180 144 L40 144 Z" fill="#047857" stroke="#0f172a" stroke-width="3"/>
         <rect x="26" y="98" width="168" height="9" rx="3" fill="#f8fafc"/>
         <rect x="112" y="58" width="64" height="40" rx="5" fill="#fef3c7" stroke="#334155" stroke-width="3"/>
@@ -1115,7 +1224,7 @@
       </svg>`,
 
       // 3: 鮮紅船身漁船（圓形舷窗＋紅旗桅杆）
-      `<svg viewBox="0 0 220 170" width="204" height="158">
+      `<svg viewBox="0 0 220 170" width="280" height="216">
         <path d="M16 106 L204 106 L184 144 L36 144 Z" fill="#b91c1c" stroke="#0f172a" stroke-width="3"/>
         <rect x="24" y="98" width="172" height="9" rx="3" fill="#1e293b"/>
         <rect x="52" y="56" width="76" height="42" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
@@ -1128,7 +1237,7 @@
       </svg>`,
 
       // 4: 木造風格近海漁船（水藍遮陽棚＋黃旗）
-      `<svg viewBox="0 0 220 170" width="204" height="158">
+      `<svg viewBox="0 0 220 170" width="280" height="216">
         <path d="M14 108 L206 106 L186 144 L38 144 Z" fill="#92400e" stroke="#451a03" stroke-width="3"/>
         <path d="M22 100 L198 98 L198 106 L22 108 Z" fill="#06b6d4"/>
         <rect x="54" y="64" width="84" height="35" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
@@ -1287,7 +1396,7 @@
         if (variant === 0) {
           // 1. 齊肩短鮑伯頭＋可愛圓領
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M30 76 C28 22, 92 22, 90 76 Q84 84 76 78 L44 78 Q36 84 30 76 Z" fill="${hair}"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M36 52 C36 25, 84 25, 84 52 C79 42, 68 38, 60 44 C51 38, 41 42, 36 52 Z" fill="${hair}"/>
@@ -1302,7 +1411,7 @@
         } else if (variant === 1) {
           // 2. 高馬尾＋粉紅髮箍＋開朗笑容
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <ellipse cx="60" cy="25" rx="14" ry="8" fill="${hair}"/>
               <path d="M35 60 C34 26, 86 26, 85 60 Z" fill="${hair}"/>
               <circle cx="60" cy="58" r="23" fill="${skin}"/>
@@ -1318,7 +1427,7 @@
         } else if (variant === 2) {
           // 3. 及肩微捲長髮＋圓框眼鏡
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M28 54 C28 19, 92 19, 92 54 L94 108 Q84 114 78 106 L42 106 Q36 114 26 108 Z" fill="${hair}"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M36 51 C37 25, 83 25, 84 51 C76 42, 65 40, 58 46 C50 40, 42 42, 36 51 Z" fill="${hair}"/>
@@ -1333,7 +1442,7 @@
         } else if (variant === 3) {
           // 4. 旁分瀏海＋金色髮夾＋開襟針織衫
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M32 68 C30 22, 90 22, 88 68 L84 94 L36 94 Z" fill="${hair}"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M36 54 C35 25, 85 25, 84 48 C72 41, 48 45, 36 54 Z" fill="${hair}"/>
@@ -1347,7 +1456,7 @@
         } else {
           // 5. 俐落包頭（丸子頭）＋方框眼鏡
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <circle cx="60" cy="26" r="10" fill="${hair}"/>
               <path d="M35 58 C34 26, 86 26, 85 58 Z" fill="${hair}"/>
               <circle cx="60" cy="58" r="23" fill="${skin}"/>
@@ -1366,7 +1475,7 @@
         if (variant === 0) {
           // 1. 經典垂墜頭巾（紫＋粉）
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="#9333ea"/>
               <circle cx="60" cy="56" r="24" fill="${skin}"/>
               <circle cx="51" cy="54" r="3" fill="#1f2937"/>
@@ -1377,7 +1486,7 @@
         } else if (variant === 1) {
           // 2. 雙層交疊頭巾＋圓框眼鏡（桃紅＋淺粉）
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L95 114 L25 114 Z" fill="#db2777"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
               <path d="M35 72 Q60 90 88 76 L92 108 Q60 116 28 106 Z" fill="#f9a8d4" opacity="0.9"/>
@@ -1392,7 +1501,7 @@
         } else if (variant === 2) {
           // 3. 俐落短頭巾＋微笑露齒＋青綠上衣
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M27 52 C27 19, 93 19, 93 52 Q93 88 60 90 Q27 88 27 52 Z" fill="#0d9488"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
               <circle cx="51" cy="54" r="3" fill="#1f2937"/>
@@ -1406,7 +1515,7 @@
         } else if (variant === 3) {
           // 4. 內搭打底帽＋天藍頭巾＋彎彎笑眼
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="#2563eb"/>
               <circle cx="60" cy="57" r="23" fill="${skin}"/>
               <path d="M38 44 Q60 32 82 44 Q82 34 60 32 Q38 34 38 44 Z" fill="#1e293b"/>
@@ -1419,7 +1528,7 @@
         } else {
           // 5. 暖橘斜披頭巾＋方框眼鏡＋溫柔笑容
           svg = `
-            <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+            <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
               <path d="M26 54 C26 18, 94 18, 94 54 L96 116 L58 118 L24 102 Z" fill="#d97706"/>
               <path d="M24 96 Q60 112 95 92 L96 116 L24 112 Z" fill="#b45309" opacity="0.85"/>
               <circle cx="60" cy="56" r="23" fill="${skin}"/>
@@ -1473,7 +1582,7 @@
       }
 
       svg = `
-        <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+        <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
           <path d="M35 58 C35 32, 85 32, 85 58 Z" fill="#1c1917"/>
           <circle cx="60" cy="59" r="23" fill="${skin}"/>
           <path d="M46 52 Q51 50 55 52" stroke="#1c1917" stroke-width="2" fill="none" stroke-linecap="round"/>
@@ -1490,7 +1599,7 @@
       if (variant === 0) {
         // 1. 經典工作帽＋圓領工作T
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 52 C35 30, 85 30, 85 52 Z" fill="#1c1917"/>
             <circle cx="60" cy="58" r="24" fill="${skin}"/>
             <circle cx="51" cy="56" r="3" fill="#111827"/>
@@ -1503,7 +1612,7 @@
       } else if (variant === 1) {
         // 2. 工程安全帽＋眼鏡＋藍色有領制服
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 56 C35 32, 85 32, 85 56 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <circle cx="50" cy="58" r="2.8" fill="#111827"/>
@@ -1521,7 +1630,7 @@
       } else if (variant === 2) {
         // 3. 短刺蝟頭（無帽）＋小鬍子＋POLO衫
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 56 L36 36 L44 26 L53 31 L61 23 L70 30 L80 27 L85 56 Z" fill="#1c1917"/>
             <circle cx="60" cy="59" r="23" fill="${skin}"/>
             <path d="M37 49 L44 37 L52 44 L61 35 L70 43 L79 38 L83 49 Z" fill="#1c1917"/>
@@ -1539,7 +1648,7 @@
       } else if (variant === 3) {
         // 4. 反戴棒球帽＋連帽T恤＋陽光大笑
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 55 C35 30, 85 30, 85 55 Z" fill="#1c1917"/>
             <circle cx="60" cy="59" r="23" fill="${skin}"/>
             <path d="M37 50 C42 40, 78 40, 83 50 C76 46, 44 46, 37 50 Z" fill="#1c1917"/>
@@ -1556,7 +1665,7 @@
       } else {
         // 5. 旁分髮型＋圓框眼鏡＋反光安全背心
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 58 C34 23, 86 23, 85 58 Z" fill="#292524"/>
             <circle cx="60" cy="59" r="23" fill="${skin}"/>
             <path d="M36 51 C37 26, 83 26, 84 48 C70 40, 46 42, 36 51 Z" fill="#292524"/>
@@ -1578,7 +1687,7 @@
       if (variant === 0) {
         // 1. 層次前瀏海＋亮藍T恤
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 60 C33 18, 87 18, 85 60 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M36 53 C36 22, 84 22, 84 53 C80 44, 72 42, 63 45 C56 47, 50 42, 43 45 C39 47, 37 50, 36 53 Z" fill="#1c1917"/>
@@ -1592,7 +1701,7 @@
       } else if (variant === 1) {
         // 2. 漁夫毛帽＋前瀏海＋連帽衣
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 60 C34 26, 86 26, 85 60 Z" fill="#0f172a"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M37 51 C40 43, 52 41, 60 45 C68 41, 80 43, 83 51 L84 42 L36 42 Z" fill="#0f172a"/>
@@ -1609,7 +1718,7 @@
       } else if (variant === 2) {
         // 3. 帥氣抓髮（飛機頭）＋脖子掛毛巾
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 58 C33 24, 62 17, 86 29 C88 40, 86 50, 85 58 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M37 52 C38 35, 65 25, 84 36 C78 44, 62 42, 48 45 C42 47, 38 50, 37 52 Z" fill="#1c1917"/>
@@ -1624,7 +1733,7 @@
       } else if (variant === 3) {
         // 4. 蓬鬆捲髮＋紅色頭帶＋海風條紋T
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M33 58 C30 22, 90 22, 87 58 Z" fill="#292524"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M34 50 C34 22, 86 22, 86 50 C78 38, 68 38, 60 40 C52 38, 42 38, 34 50 Z" fill="#292524"/>
@@ -1642,7 +1751,7 @@
       } else {
         // 5. 運動鴨舌帽（露前髮）＋防風外套
         svg = `
-          <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <svg viewBox="12 16 96 124" width="220" height="250" preserveAspectRatio="xMidYMax meet">
             <path d="M35 60 C34 24, 86 24, 85 60 Z" fill="#1c1917"/>
             <circle cx="60" cy="60" r="23" fill="${skin}"/>
             <path d="M37 53 C39 45, 50 42, 60 47 C70 42, 80 45, 83 53 L84 43 L36 43 Z" fill="#1c1917"/>
@@ -1671,8 +1780,8 @@
 
   function updateActionButton(scene) {
     const btn = document.getElementById("actionBtn");
-    const doorScreen = document.getElementById("doorScreen");
     const stageBox = document.getElementById("stageBox");
+    const doorInterior = document.getElementById("doorInterior");
     const doorPanel = document.getElementById("doorPanel");
     const boatPanel = document.getElementById("boatPanel");
     const homeDetails = document.getElementById("homeDetails");
@@ -1680,28 +1789,33 @@
     const dormPlate = document.getElementById("dormPlate");
     if (!btn || !stageBox || !doorPanel || !boatPanel) return;
 
-    if (doorScreen) {
-      doorScreen.className = "door-screen scene-" + scene;
-    }
-
     if (scene === "port") {
       btn.textContent = "📣 呼叫";
       btn.classList.add("call-mode");
       stageBox.classList.add("port-bg");
-      renderPortBackdrop(pickPortBgStyle());
+      if (doorInterior) doorInterior.style.display = "none";
+      lastPortBgStyle = pickNonRepeating(lastPortBgStyle, 5);
+      renderPortSceneBg(lastPortBgStyle);
       doorPanel.style.display = "none";
       doorPanel.className = "door-panel";
       if (homeDetails) homeDetails.style.display = "none";
       if (dormDetails) dormDetails.style.display = "none";
-      renderBoat(pickBoatStyle());
+      lastBoatStyle = pickNonRepeating(lastBoatStyle, 5);
+      renderBoat(lastBoatStyle);
       boatPanel.style.display = "block";
     } else if (scene === "factory") {
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
-      renderDormBackdrop();
+      if (doorInterior) {
+        doorInterior.className = "door-interior dorm-interior";
+        doorInterior.style.display = "block";
+      }
+      lastDormBgStyle = pickNonRepeating(lastDormBgStyle, 5);
+      renderDormSceneBg(lastDormBgStyle);
+      lastDormDoorStyle = pickNonRepeating(lastDormDoorStyle, 5);
       doorPanel.style.display = "block";
-      doorPanel.className = "door-panel dorm-door dorm-style-" + pickDormDoorStyle();
+      doorPanel.className = "door-panel dorm-door dorm-style-" + lastDormDoorStyle;
       if (homeDetails) homeDetails.style.display = "none";
       if (dormDetails) dormDetails.style.display = "flex";
       if (dormPlate) dormPlate.textContent = pickRandom(DORM_ROOMS);
@@ -1710,9 +1824,15 @@
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
       stageBox.classList.remove("port-bg");
-      renderHomeBackdrop();
+      if (doorInterior) {
+        doorInterior.className = "door-interior";
+        doorInterior.style.display = "block";
+      }
+      lastHomeBgStyle = pickNonRepeating(lastHomeBgStyle, 5);
+      renderHomeSceneBg(lastHomeBgStyle);
+      lastHomeDoorStyle = pickNonRepeating(lastHomeDoorStyle, 5);
       doorPanel.style.display = "block";
-      doorPanel.className = "door-panel home-style-" + pickHomeDoorStyle();
+      doorPanel.className = "door-panel home-style-" + lastHomeDoorStyle;
       if (homeDetails) homeDetails.style.display = "flex";
       if (dormDetails) dormDetails.style.display = "none";
       boatPanel.style.display = "none";
