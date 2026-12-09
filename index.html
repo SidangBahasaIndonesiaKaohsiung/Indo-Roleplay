@@ -19,39 +19,59 @@
     select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
-    .btn-knock { background: #b45309; color: #fff; border: none; font-weight: bold; font-size: 1.1rem; width: 100%; max-width: 240px; padding: 13px 16px; margin-top: 12px; border-radius: 10px; }
-    .btn-knock:hover { background: #92400e; }
-    .btn-knock:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-action { background: #b45309; color: #fff; border: none; font-weight: bold; font-size: 1.1rem; width: 100%; max-width: 240px; padding: 13px 16px; margin-top: 12px; border-radius: 10px; }
+    .btn-action:hover { background: #92400e; }
+    .btn-action.call-mode { background: #0284c7; }
+    .btn-action.call-mode:hover { background: #0369a1; }
 
-    /* 門口畫面 */
+    /* 門口／船隻畫面 */
     .door-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 18px; text-align: center; overflow-y: auto; }
-    .door-stage {
-      width: 144px; height: 196px; position: relative; display: flex;
-      align-items: center; justify-content: center; flex-shrink: 0;
+    .stage-box {
+      width: 220px; height: 210px; position: relative; display: flex;
+      align-items: flex-end; justify-content: center; flex-shrink: 0; overflow: hidden;
+      border-radius: 12px; background: #fef9c3; border: 3px solid #e5e7eb;
     }
-    .door-interior {
-      position: absolute; inset: 0; background: #fef9c3; border: 6px solid #fde68a;
-      border-radius: 8px 8px 0 0; display: flex; align-items: flex-end; justify-content: center;
-      overflow: hidden;
+    .stage-box.port-bg {
+      background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 62%, #0284c7 62%, #0369a1 100%);
+      border-color: #bae6fd;
     }
-    .door-box {
-      width: 100%; height: 100%; background: #78350f; border: 7px solid #451a03;
-      border-radius: 8px 8px 0 0; position: relative; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 15px rgba(0,0,0,0.2); transition: transform 0.55s ease;
-      transform-origin: left; z-index: 2;
+
+    /* 人物イラスト（大きく中央に配置してドアに隠れないように） */
+    .character-peek {
+      position: relative; z-index: 1;
+      width: 150px; height: 175px;
+      opacity: 0; transform: translateY(18px) scale(0.95);
+      transition: all 0.4s ease 0.12s;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .stage-box.is-open .character-peek {
+      opacity: 1; transform: translateY(0) scale(1.04);
+    }
+
+    /* ドア（開いたときに左へ大きく逃がして人物を遮らない） */
+    .door-panel {
+      position: absolute; left: 22px; bottom: 0;
+      width: 176px; height: 196px; background: #78350f; border: 7px solid #451a03;
+      border-radius: 8px 8px 0 0; z-index: 3;
+      box-shadow: 0 8px 15px rgba(0,0,0,0.22);
+      transition: transform 0.5s ease; transform-origin: left center;
     }
     .door-knob { width: 13px; height: 13px; background: #fbbf24; border-radius: 50%; position: absolute; right: 13px; top: 50%; }
-    .door-open { transform: perspective(600px) rotateY(-72deg); }
-
-    .character-peek {
-      width: 112px; height: 136px; opacity: 0; transform: translateY(24px) scale(0.92);
-      transition: all 0.45s ease 0.15s; display: flex; align-items: flex-end; justify-content: center;
-    }
-    .door-stage.is-open .character-peek {
-      opacity: 1; transform: translateY(0) scale(1);
+    .stage-box.is-open .door-panel {
+      transform: perspective(650px) rotateY(-85deg) translateX(-18px);
     }
 
-    /* 3つの場面ボタン（ランダムなし） */
+    /* 漁港の船イラスト（開いたときに少しずらして船員がしっかり見えるように） */
+    .boat-panel {
+      position: absolute; left: 10px; bottom: 6px;
+      width: 200px; height: 165px; z-index: 3;
+      transition: transform 0.5s ease;
+    }
+    .stage-box.is-open .boat-panel {
+      transform: translateX(-46px) scale(0.92);
+    }
+
+    /* 3つの場面ボタン */
     .scene-picker { width: 100%; margin-top: 16px; }
     .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
     .scene-btn {
@@ -102,18 +122,36 @@
     <button type="button" onclick="resetToDoor()">下一家 ➔</button>
   </div>
 
-  <!-- 門口畫面 -->
+  <!-- 門口／船隻畫面 -->
   <div class="door-screen" id="doorScreen">
-    <div class="door-stage" id="doorStage">
-      <div class="door-interior">
-        <div class="character-peek" id="characterPeek"></div>
-      </div>
-      <div class="door-box" id="doorBox">
+    <div class="stage-box" id="stageBox">
+      <div class="character-peek" id="characterPeek"></div>
+
+      <!-- 居家看護・工廠宿舍用ドア -->
+      <div class="door-panel" id="doorPanel">
         <div class="door-knob"></div>
+      </div>
+
+      <!-- 漁港用船のイラスト -->
+      <div class="boat-panel" id="boatPanel" style="display:none;">
+        <svg viewBox="0 0 220 170" width="200" height="155">
+          <!-- 船体 -->
+          <path d="M18 102 L202 102 L182 142 L38 142 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+          <rect x="28" y="94" width="164" height="10" rx="3" fill="#f97316"/>
+          <!-- 操舵室・キャビン -->
+          <rect x="54" y="54" width="76" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+          <rect x="66" y="64" width="18" height="14" rx="2" fill="#38bdf8"/>
+          <rect x="96" y="64" width="18" height="14" rx="2" fill="#38bdf8"/>
+          <!-- 煙突・マスト -->
+          <rect x="144" y="34" width="16" height="60" rx="2" fill="#dc2626"/>
+          <line x1="152" y1="14" x2="152" y2="34" stroke="#334155" stroke-width="3"/>
+          <!-- 波 -->
+          <path d="M6 150 Q30 142 54 150 T102 150 T150 150 T198 150 T214 150" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
       </div>
     </div>
 
-    <button type="button" class="btn-knock" id="knockBtn" onclick="knockDoor()">✊ 敲門</button>
+    <button type="button" class="btn-action" id="actionBtn" onclick="triggerSceneAction()">✊ 敲門</button>
 
     <div class="scene-picker">
       <div class="scene-grid">
@@ -210,65 +248,96 @@
   let currentSessionId = 0;
   let speechWatchTimer = null;
 
-  // いろんな人物がドアの奥から出てくるSVGイラストを生成
+  // 人物イラスト（肌濃いめ・女性はヒジャブ・工場男性は帽子あり・漁港男性は帽子なしの普通髪型）
   function renderCharacterPeek(scene, seed = 0) {
     const container = document.getElementById("characterPeek");
     if (!container) return;
 
-    const variant = seed % 4;
+    const variant = seed % 3;
     let svg = "";
 
     if (scene === "caregiver") {
-      // 女性（頭巾あり・なし、服の色バリエーション）
-      const hasHijab = variant % 2 === 0;
-      const shirtColor = ["#f472b6", "#c084fc", "#fb7185", "#60a5fa"][variant];
-      const hairOrHijab = hasHijab
-        ? `<path d="M22 44 C22 18, 78 18, 78 44 L82 88 L18 88 Z" fill="#a855f7"/>`
-        : `<path d="M24 42 C24 16, 76 16, 76 42 L78 74 L22 74 Z" fill="#292524"/>`;
+      // 女性・肌濃いめ・ヒジャブ着用
+      const hijabColor = ["#9333ea", "#db2777", "#2563eb"][variant];
+      const shirtColor = ["#f472b6", "#c084fc", "#fb7185"][variant];
 
       svg = `
-        <svg viewBox="0 0 100 120" width="104" height="126">
-          ${hairOrHijab}
-          <circle cx="50" cy="48" r="22" fill="#f5cfa0"/>
-          <circle cx="42" cy="46" r="2.6" fill="#1f2937"/>
-          <circle cx="58" cy="46" r="2.6" fill="#1f2937"/>
-          <path d="M43 56 Q50 62 57 56" stroke="#9f1239" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <path d="M24 120 L28 76 L72 76 L76 120 Z" fill="${shirtColor}"/>
+        <svg viewBox="0 0 120 140" width="144" height="168">
+          <!-- ヒジャブ -->
+          <path d="M24 54 C24 18, 96 18, 96 54 L104 116 L16 116 Z" fill="${hijabColor}"/>
+          <!-- 顔（濃いめの肌色） -->
+          <circle cx="60" cy="56" r="24" fill="#9c633b"/>
+          <circle cx="51" cy="54" r="3" fill="#1f2937"/>
+          <circle cx="69" cy="54" r="3" fill="#1f2937"/>
+          <path d="M51 66 Q60 72 69 66" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- 服 -->
+          <path d="M26 140 L32 88 L88 88 L94 140 Z" fill="${shirtColor}"/>
         </svg>
       `;
     } else if (scene === "factory") {
-      // 男性・工場作業員（キャップや作業着の色バリエーション）
-      const capColor = ["#16a34a", "#2563eb", "#eab308", "#4b5563"][variant];
-      const shirtColor = ["#38bdf8", "#4ade80", "#94a3b8", "#f97316"][variant];
+      // 男性・工場作業員・肌濃いめ・帽子あり（キャップ）
+      const capColor = ["#15803d", "#1d4ed8", "#d97706"][variant];
+      const shirtColor = ["#38bdf8", "#4ade80", "#94a3b8"][variant];
+
       svg = `
-        <svg viewBox="0 0 100 120" width="104" height="126">
-          <circle cx="50" cy="50" r="22" fill="#e0b284"/>
-          <path d="M27 42 C27 20, 73 20, 73 42 Z" fill="${capColor}"/>
-          <rect x="42" y="38" width="76" height="6" rx="3" transform="translate(-28,0)" fill="${capColor}"/>
-          <circle cx="42" cy="49" r="2.7" fill="#111827"/>
-          <circle cx="58" cy="49" r="2.7" fill="#111827"/>
-          <path d="M44 59 Q50 63 56 59" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-          <path d="M22 120 L27 76 L73 76 L78 120 Z" fill="${shirtColor}"/>
+        <svg viewBox="0 0 120 140" width="144" height="168">
+          <!-- 短髪 -->
+          <path d="M35 52 C35 30, 85 30, 85 52 Z" fill="#1c1917"/>
+          <!-- 顔（濃いめの肌色） -->
+          <circle cx="60" cy="58" r="24" fill="#8d5524"/>
+          <circle cx="51" cy="56" r="3" fill="#111827"/>
+          <circle cx="69" cy="56" r="3" fill="#111827"/>
+          <path d="M52 68 Q60 73 68 68" stroke="#451a03" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          <!-- 帽子（キャップ） -->
+          <path d="M34 46 C34 22, 86 22, 86 46 Z" fill="${capColor}"/>
+          <rect x="44" y="42" width="52" height="7" rx="3.5" fill="${capColor}"/>
+          <!-- 作業着 -->
+          <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${shirtColor}"/>
         </svg>
       `;
     } else {
-      // 男性・漁港船員（漁師帽・バンダナ・海風の表情バリエーション）
-      const hatColor = ["#0284c7", "#f59e0b", "#0d9488", "#dc2626"][variant];
-      const shirtColor = ["#0ea5e9", "#f97316", "#22c55e", "#6366f1"][variant];
+      // 男性・漁港船員・肌濃いめ・帽子なし（普通の髪型）
+      const hairColor = ["#1c1917", "#292524", "#0f172a"][variant];
+      const shirtColor = ["#0ea5e9", "#f97316", "#22c55e"][variant];
+
       svg = `
-        <svg viewBox="0 0 100 120" width="104" height="126">
-          <circle cx="50" cy="50" r="22" fill="#d69e6c"/>
-          <ellipse cx="50" cy="36" rx="30" ry="7" fill="${hatColor}"/>
-          <path d="M29 36 C29 18, 71 18, 71 36 Z" fill="${hatColor}"/>
-          <circle cx="42" cy="49" r="2.7" fill="#111827"/>
-          <circle cx="58" cy="49" r="2.7" fill="#111827"/>
-          <path d="M43 59 Q50 64 57 59" stroke="#78350f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <path d="M22 120 L27 76 L73 76 L78 120 Z" fill="${shirtColor}"/>
+        <svg viewBox="0 0 120 140" width="144" height="168">
+          <!-- 普通の髪型（帽子なし） -->
+          <path d="M34 54 C33 24, 87 24, 86 54 C84 40, 74 34, 60 34 C46 34, 36 40, 34 54 Z" fill="${hairColor}"/>
+          <!-- 顔（濃いめの肌色） -->
+          <circle cx="60" cy="58" r="24" fill="#854d22"/>
+          <circle cx="51" cy="56" r="3" fill="#111827"/>
+          <circle cx="69" cy="56" r="3" fill="#111827"/>
+          <path d="M51 68 Q60 74 69 68" stroke="#451a03" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- シャツ -->
+          <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${shirtColor}"/>
         </svg>
       `;
     }
 
     container.innerHTML = svg;
+  }
+
+  function updateActionButton(scene) {
+    const btn = document.getElementById("actionBtn");
+    const stageBox = document.getElementById("stageBox");
+    const doorPanel = document.getElementById("doorPanel");
+    const boatPanel = document.getElementById("boatPanel");
+    if (!btn || !stageBox || !doorPanel || !boatPanel) return;
+
+    if (scene === "port") {
+      btn.textContent = "📣 呼叫";
+      btn.classList.add("call-mode");
+      stageBox.classList.add("port-bg");
+      doorPanel.style.display = "none";
+      boatPanel.style.display = "block";
+    } else {
+      btn.textContent = "✊ 敲門";
+      btn.classList.remove("call-mode");
+      stageBox.classList.remove("port-bg");
+      doorPanel.style.display = "block";
+      boatPanel.style.display = "none";
+    }
   }
 
   function setScene(scene) {
@@ -285,6 +354,7 @@
       btn.className = "scene-btn" + (key === scene ? " " + map[key][1] : "");
     });
 
+    updateActionButton(scene);
     renderCharacterPeek(scene, Math.floor(Math.random() * 100));
   }
 
@@ -531,54 +601,46 @@
     }, 60);
   }
 
-  // 敲門後ドアを開けて人物イラストを表示し、AIで新人物を生成
-  async function knockDoor() {
+  // 敲門／呼叫後，人物が大きく現れ、AIで新人物を生成
+  async function triggerSceneAction() {
     if (GAS_URL === "YOUR_GAS_WEB_APP_URL_HERE") {
       alert("請在 HTML 內的 GAS_URL 設定 Google Apps Script 的網址！");
       return;
     }
 
-    const knockBtn = document.getElementById("knockBtn");
-    if (knockBtn.disabled) return;
-
     currentSessionId++;
     const mySession = currentSessionId;
 
-    knockBtn.disabled = true;
-    knockBtn.textContent = "🎲 ...";
-
     const randomSeed = Math.floor(Math.random() * 1000000);
     renderCharacterPeek(currentScene, randomSeed);
-    document.getElementById("doorStage").classList.add("is-open");
-    document.getElementById("doorBox").classList.add("door-open");
+    document.getElementById("stageBox").classList.add("is-open");
 
     const fallbackPersona = pickBasePersonaByScene(currentScene);
     let generatedPersona = fallbackPersona;
 
-    try {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "generatePersona",
-          scene: currentScene,
-          basePersona: fallbackPersona,
-          seed: randomSeed
-        })
-      });
-      const data = await res.json();
-      if (data && data.persona) {
-        generatedPersona = data.persona;
-      }
-    } catch (e) {
-      generatedPersona = fallbackPersona;
-    }
+    // 裏側でAIがランダム生成を試みつつ、表示は待たせすぎずに開く
+    const aiPromise = fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "generatePersona",
+        scene: currentScene,
+        basePersona: fallbackPersona,
+        seed: randomSeed
+      })
+    })
+      .then(res => res.json())
+      .then(data => (data && data.persona) ? data.persona : fallbackPersona)
+      .catch(() => fallbackPersona);
 
-    if (mySession !== currentSessionId) return;
+    const quickRace = await Promise.race([
+      aiPromise,
+      new Promise(resolve => setTimeout(() => resolve(null), 900))
+    ]);
 
-    setTimeout(() => {
+    generatedPersona = quickRace || fallbackPersona;
+
+    setTimeout(async () => {
       if (mySession !== currentSessionId) return;
-      knockBtn.disabled = false;
-      knockBtn.textContent = "✊ 敲門";
 
       currentPersona = generatedPersona;
       document.getElementById("personaDetail").textContent = currentPersona;
@@ -588,8 +650,17 @@
 
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
-      appendMessage("🚪 門打開了！請先用印尼語向對方打招呼吧。", "hint");
+      appendMessage("🚪 準備好了！請先用印尼語向對方打招呼吧。", "hint");
       focusInput();
+
+      // もし900ms以内にAI生成が終わっていなければ、裏で終わったら背景欄を更新する
+      if (!quickRace) {
+        const finalAiPersona = await aiPromise;
+        if (mySession === currentSessionId && chatHistory.length === 0 && finalAiPersona) {
+          currentPersona = finalAiPersona;
+          document.getElementById("personaDetail").textContent = currentPersona;
+        }
+      }
     }, 550);
   }
 
@@ -601,16 +672,10 @@
     stopSpeaking();
     updateMicUI();
 
-    const knockBtn = document.getElementById("knockBtn");
-    if (knockBtn) {
-      knockBtn.disabled = false;
-      knockBtn.textContent = "✊ 敲門";
-    }
-
-    document.getElementById("doorStage").classList.remove("is-open");
-    document.getElementById("doorBox").classList.remove("door-open");
+    document.getElementById("stageBox").classList.remove("is-open");
     document.getElementById("chatScreen").style.display = "none";
     document.getElementById("doorScreen").style.display = "flex";
+    updateActionButton(currentScene);
     renderCharacterPeek(currentScene, Math.floor(Math.random() * 100));
   }
 
@@ -735,7 +800,8 @@
     }
   }
 
-  // 初期表示のキャラクターイラストをセット
+  // 初期表示をセット
+  updateActionButton(currentScene);
   renderCharacterPeek(currentScene, Math.floor(Math.random() * 100));
 </script>
 </body>
