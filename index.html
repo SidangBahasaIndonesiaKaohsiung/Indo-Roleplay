@@ -227,6 +227,7 @@
 
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
+  const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
 
   const AGE_BANDS = [
     "20多歲（前半）", "20多歲（後半）",
@@ -403,8 +404,22 @@
   let cachedVoices = [];
   let audioCtx = null;
 
-  document.getElementById("ageSelect").addEventListener("change", function () {
+  // 記憶していた「你的年齡」を読み込む
+  const ageSelectEl = document.getElementById("ageSelect");
+  try {
+    const savedAge = localStorage.getItem(AGE_STORAGE_KEY);
+    if (savedAge && ["young", "middle", "senior"].includes(savedAge)) {
+      ageSelectEl.value = savedAge;
+    }
+  } catch (e) {}
+
+  ageSelectEl.addEventListener("change", function () {
     this.classList.remove("needs-age");
+    try {
+      if (this.value) {
+        localStorage.setItem(AGE_STORAGE_KEY, this.value);
+      }
+    } catch (e) {}
   });
 
   document.getElementById("userInput").addEventListener("input", function () {
