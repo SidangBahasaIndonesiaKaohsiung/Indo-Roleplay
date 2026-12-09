@@ -22,10 +22,22 @@
     }
     header {
       background: #1e3a8a; color: #fff;
-      padding: max(14px, env(safe-area-inset-top)) 16px 14px;
-      text-align: center; flex-shrink: 0;
+      padding: max(12px, env(safe-area-inset-top)) 12px 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-shrink: 0;
     }
-    header h1 { margin: 0; font-size: 1.15rem; }
+    header h1 { margin: 0; font-size: 1.05rem; white-space: nowrap; }
+    .grammar-toggle {
+      height: 32px; padding: 0 10px; border-radius: 999px; font-size: 0.8rem;
+      font-weight: bold; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .grammar-toggle.is-on {
+      background: #fde68a; color: #92400e; border-color: #f59e0b;
+    }
+    .grammar-toggle.is-off {
+      background: rgba(255, 255, 255, 0.16); color: #e5e7eb; border-color: rgba(255, 255, 255, 0.35);
+    }
 
     /* 上方控制列：程度・你的年齡・宗教・下一家（4個並排） */
     .controls {
@@ -139,6 +151,24 @@
     .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; }
     .msg-ai { background: #f3f4f6; align-self: flex-start; border-bottom-left-radius: 4px; }
     .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-correction {
+      max-width: 82%;
+      align-self: flex-end;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border-top-right-radius: 4px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-top: -6px;
+    }
+    .correction-reason {
+      margin-top: 3px;
+      font-size: 0.84rem;
+      color: #92400e;
+    }
     .msg-error { background: #fee2e2; color: #991b1b; align-self: center; font-size: 0.9rem; text-align: center; }
     .msg-loading { background: #f3f4f6; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
     .msg-hint { align-self: center; color: #6b7280; font-size: 0.9rem; background: #f9fafb; padding: 8px 14px; border-radius: 14px; border: 1px solid #e5e7eb; text-align: center; line-height: 1.45; }
@@ -185,6 +215,7 @@
 <div class="app">
   <header>
     <h1>🚪 印尼語 見證練習</h1>
+    <button type="button" class="grammar-toggle is-on" id="grammarToggleBtn" onclick="toggleGrammarCheck()">💡 語順提示：開</button>
   </header>
 
   <div class="controls">
@@ -289,6 +320,7 @@
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
   const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
   const MIC_GRANTED_KEY = "indo_roleplay_mic_granted";
+  const GRAMMAR_STORAGE_KEY = "indo_roleplay_grammar_on";
 
   // 頁面載入時一律從最頂端開始顯示
   if ("scrollRestoration" in history) {
@@ -497,6 +529,35 @@
   let lastPatternIndex = -1;
   let micPermissionState = "unknown";
   let hasWarnedNoIdVoice = false;
+  let isGrammarCheckOn = true;
+
+  // 讀取已記憶的語順提示開關狀態
+  try {
+    const savedGrammar = localStorage.getItem(GRAMMAR_STORAGE_KEY);
+    if (savedGrammar === "0") {
+      isGrammarCheckOn = false;
+    }
+  } catch (e) {}
+
+  function updateGrammarToggleUI() {
+    const btn = document.getElementById("grammarToggleBtn");
+    if (!btn) return;
+    if (isGrammarCheckOn) {
+      btn.className = "grammar-toggle is-on";
+      btn.textContent = "💡 語順提示：開";
+    } else {
+      btn.className = "grammar-toggle is-off";
+      btn.textContent = "💡 語順提示：關";
+    }
+  }
+
+  function toggleGrammarCheck() {
+    isGrammarCheckOn = !isGrammarCheckOn;
+    try {
+      localStorage.setItem(GRAMMAR_STORAGE_KEY, isGrammarCheckOn ? "1" : "0");
+    } catch (e) {}
+    updateGrammarToggleUI();
+  }
 
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "microphone" }).then(status => {
@@ -1129,9 +1190,9 @@
     if (!cleanText || isWaiting) return;
 
     const mySession = currentSessionId;
-    appendMessage(cleanText, "user");
+    const userMsgEl = appendMessage(cleanText, "user");
     chatHistory.push({ role: "user", text: cleanText });
-    callGeminiViaGas(chatHistory, mySession);
+    callGeminiViaGas(chatHistory, mySession, userMsgEl);
   }
 
   function sendDirectText() {
@@ -1144,10 +1205,10 @@
     const mySession = currentSessionId;
     latestVoiceText = "";
     input.value = "";
-    appendMessage(text, "user");
+    const userMsgEl = appendMessage(text, "user");
     chatHistory.push({ role: "user", text: text });
 
-    callGeminiViaGas(chatHistory, mySession);
+    callGeminiViaGas(chatHistory, mySession, userMsgEl);
     setTimeout(scrollToTopNow, 80);
   }
 
@@ -1491,6 +1552,51 @@
     setTimeout(scrollToTopNow, 50);
   }
 
+  function appendCorrectionHint(userMsgEl, fixedText, reasonText) {
+    if (!fixedText) return;
+    const container = document.getElementById("messages");
+    if (!container) return;
+
+    const box = document.createElement("div");
+    box.className = "msg-correction";
+
+    const line = document.createElement("div");
+    const label = document.createElement("span");
+    label.textContent = "💡 建議說法：";
+    const strong = document.createElement("strong");
+    strong.textContent = fixedText;
+    line.appendChild(label);
+    line.appendChild(strong);
+    box.appendChild(line);
+
+    if (reasonText) {
+      const reason = document.createElement("div");
+      reason.className = "correction-reason";
+      reason.textContent = reasonText;
+      box.appendChild(reason);
+    }
+
+    const tools = document.createElement("div");
+    tools.className = "ai-tools";
+    const speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.className = "tool-btn";
+    speakBtn.textContent = "🔊 朗讀";
+    speakBtn.onclick = () => {
+      unlockSpeechOnTap();
+      speakIndonesian(fixedText);
+    };
+    tools.appendChild(speakBtn);
+    box.appendChild(tools);
+
+    if (userMsgEl && userMsgEl.parentNode === container) {
+      userMsgEl.insertAdjacentElement("afterend", box);
+    } else {
+      container.appendChild(box);
+    }
+    container.scrollTop = container.scrollHeight;
+  }
+
   function appendMessage(text, type, retryCallback = null, contextInfo = null) {
     const div = document.createElement("div");
     div.className = "msg " + (
@@ -1587,7 +1693,7 @@
     return div;
   }
 
-  async function callGeminiViaGas(historyToSend, mySession) {
+  async function callGeminiViaGas(historyToSend, mySession, userMsgEl = null) {
     const ageSelect = document.getElementById("ageSelect");
     const visitorAge = ageSelect ? ageSelect.value : "";
     if (!visitorAge) {
@@ -1609,7 +1715,8 @@
           messages: historyToSend,
           persona: currentPersona,
           level: level,
-          visitorAge: visitorAge
+          visitorAge: visitorAge,
+          grammarCheck: isGrammarCheckOn
         })
       });
 
@@ -1621,11 +1728,14 @@
 
       if (data.error) {
         loadingEl.remove();
-        appendMessage("⚠️ " + data.error, "error", () => callGeminiViaGas(historyToSend, mySession));
+        appendMessage("⚠️ " + data.error, "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
         return;
       }
 
       loadingEl.remove();
+      if (data.correction) {
+        appendCorrectionHint(userMsgEl, data.correction, data.correctionReason || "");
+      }
       chatHistory.push({ role: "model", text: data.reply });
       const lastUserMsg = [...historyToSend].reverse().find(m => m.role === "user");
       appendMessage(data.reply, "ai", null, {
@@ -1636,7 +1746,7 @@
     } catch (err) {
       if (mySession !== currentSessionId) return;
       loadingEl.remove();
-      appendMessage("⚠️ 連線發生錯誤：" + err.message, "error", () => callGeminiViaGas(historyToSend, mySession));
+      appendMessage("⚠️ 連線發生錯誤：" + err.message, "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
     } finally {
       if (mySession === currentSessionId) {
         isWaiting = false;
@@ -1650,6 +1760,7 @@
     }
   }
 
+  updateGrammarToggleUI();
   updateActionButton(currentScene);
   renderCharacterPeek(currentScene, Math.floor(Math.random() * 5));
   scrollToTopNow();
