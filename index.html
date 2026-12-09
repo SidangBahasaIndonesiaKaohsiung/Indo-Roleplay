@@ -2070,25 +2070,44 @@
       speechWatchTimer = null;
     }
     if (shouldCancel && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
     }
   }
 
   function speakIndonesian(text) {
+    const cleanSpeakText = String(text || "").trim();
+    if (!cleanSpeakText) return;
+
     if (!("speechSynthesis" in window)) {
       if (!isIOS) startRecognitionIfWanted();
       return;
     }
 
     const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
-    stopSpeaking(wasSpeaking);
+    if (wasSpeaking) {
+      stopSpeaking(true);
+    } else {
+      stopSpeaking(false);
+    }
+
     isSpeaking = true;
     pauseRecognition();
     updateMicUI();
 
     const runSpeak = () => {
       if (!isSpeaking) return;
-      const uttr = new SpeechSynthesisUtterance(text);
+
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+
+      const uttr = new SpeechSynthesisUtterance(cleanSpeakText);
       uttr.lang = "id-ID";
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
 
@@ -2103,6 +2122,8 @@
       if (voice) uttr.voice = voice;
       uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
 
+      let startedOnce = false;
+
       const finishSpeech = () => {
         if (!isSpeaking) return;
         isSpeaking = false;
@@ -2111,17 +2132,35 @@
           speechWatchTimer = null;
         }
         updateMicUI();
-        if (!isIOS) startRecognitionIfWanted();
+        if (!isIOS && wantMicOn && !isWaiting) {
+          startRecognitionIfWanted();
+        }
       };
 
+      uttr.onstart = () => {
+        startedOnce = true;
+      };
       uttr.onend = finishSpeech;
       uttr.onerror = finishSpeech;
-      window.speechSynthesis.speak(uttr);
+
+      try {
+        window.speechSynthesis.speak(uttr);
+      } catch (e) {
+        finishSpeech();
+        return;
+      }
 
       let elapsed = 0;
       speechWatchTimer = setInterval(() => {
         elapsed += 300;
-        if (elapsed >= 1200 && !window.speechSynthesis.speaking) {
+        const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+
+        if (activeNow) {
+          startedOnce = true;
+        }
+
+        // 起動待ちを考慮し、開始後または3500ms経過後に停止していれば終了とみなす
+        if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
           finishSpeech();
         } else if (elapsed > 25000) {
           finishSpeech();
@@ -2129,13 +2168,14 @@
       }, 300);
     };
 
-    if (isIOS || !wasSpeaking) {
+    if (isIOS) {
+      setTimeout(runSpeak, wasSpeaking ? 180 : 120);
+    } else if (!wasSpeaking) {
       runSpeak();
     } else {
-      setTimeout(runSpeak, 60);
+      setTimeout(runSpeak, 80);
     }
   }
-
   async function triggerSceneAction() {
     const actionBtn = document.getElementById("actionBtn");
     if (actionBtn && actionBtn.disabled) return;
