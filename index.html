@@ -2073,19 +2073,65 @@
     }
   }
 
+  let fallbackAudio = null;
+
+  function stopFallbackAudio() {
+    if (fallbackAudio) {
+      try {
+        fallbackAudio.pause();
+        fallbackAudio.currentTime = 0;
+      } catch (e) {}
+      fallbackAudio = null;
+    }
+  }
+
+  function speakWithAudioFallback(text, finishSpeech) {
+    stopFallbackAudio();
+    try {
+      const rateVal = document.getElementById("levelSelect")?.value === "beginner" ? 0.85 : 1.0;
+      const url =
+        "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q=" +
+        encodeURIComponent(text);
+
+      const audio = new Audio(url);
+      fallbackAudio = audio;
+      audio.playbackRate = rateVal;
+
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        if (fallbackAudio === audio) fallbackAudio = null;
+        finishSpeech();
+      };
+
+      audio.onended = done;
+      audio.onerror = done;
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(done);
+      }
+
+      setTimeout(done, 25000);
+    } catch (e) {
+      finishSpeech();
+    }
+  }
+
   function speakIndonesian(text, fromUserTap = false) {
     const cleanSpeakText = String(text || "").trim();
     if (!cleanSpeakText) return;
 
-    if (!("speechSynthesis" in window)) {
-      if (!isIOS) startRecognitionIfWanted();
-      return;
-    }
-
     setAudioSessionType("playback");
     unlockAudioContext();
 
-    const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    const wasSpeaking =
+      isSpeaking ||
+      Boolean(fallbackAudio) ||
+      ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+
+    stopFallbackAudio();
     if (wasSpeaking) {
       stopSpeaking(true);
     } else {
@@ -2095,6 +2141,25 @@
     isSpeaking = true;
     pauseRecognition();
     updateMicUI();
+
+    const finishSpeech = () => {
+      if (!isSpeaking) return;
+      isSpeaking = false;
+      if (speechWatchTimer) {
+        clearInterval(speechWatchTimer);
+        speechWatchTimer = null;
+      }
+      stopFallbackAudio();
+      updateMicUI();
+      if (!isIOS && wantMicOn && !isWaiting) {
+        startRecognitionIfWanted();
+      }
+    };
+
+    if (isIOS || !("speechSynthesis" in window)) {
+      speakWithAudioFallback(cleanSpeakText, finishSpeech);
+      return;
+    }
 
     const runSpeak = () => {
       if (!isSpeaking) return;
@@ -2126,30 +2191,17 @@
 
       let startedOnce = false;
 
-      const finishSpeech = () => {
-        if (!isSpeaking) return;
-        isSpeaking = false;
-        if (speechWatchTimer) {
-          clearInterval(speechWatchTimer);
-          speechWatchTimer = null;
-        }
-        updateMicUI();
-        if (!isIOS && wantMicOn && !isWaiting) {
-          startRecognitionIfWanted();
-        }
-      };
-
       uttr.onstart = () => {
         startedOnce = true;
         isSpeechUnlocked = true;
       };
       uttr.onend = finishSpeech;
-      uttr.onerror = finishSpeech;
+      uttr.onerror = () => speakWithAudioFallback(cleanSpeakText, finishSpeech);
 
       try {
         window.speechSynthesis.speak(uttr);
       } catch (e) {
-        finishSpeech();
+        speakWithAudioFallback(cleanSpeakText, finishSpeech);
         return;
       }
 
@@ -2163,7 +2215,15 @@
         }
 
         if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
-          finishSpeech();
+          if (!startedOnce) {
+            if (speechWatchTimer) {
+              clearInterval(speechWatchTimer);
+              speechWatchTimer = null;
+            }
+            speakWithAudioFallback(cleanSpeakText, finishSpeech);
+          } else {
+            finishSpeech();
+          }
         } else if (elapsed > 25000) {
           finishSpeech();
         }
@@ -2172,8 +2232,6 @@
 
     if (fromUserTap && !wasSpeaking) {
       runSpeak();
-    } else if (isIOS) {
-      setTimeout(runSpeak, wasSpeaking ? 150 : 60);
     } else if (!wasSpeaking) {
       runSpeak();
     } else {
