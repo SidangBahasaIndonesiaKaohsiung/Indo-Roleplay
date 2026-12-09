@@ -1279,6 +1279,17 @@
     window.speechSynthesis.onvoiceschanged = loadVoices;
   }
 
+  function getVoiceQualityScore(v) {
+    const info = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+    let score = 0;
+    if (info.includes("premium") || info.includes("neural") || info.includes("natural")) score += 40;
+    if (info.includes("enhanced") || info.includes("拡張") || info.includes("高品質")) score += 30;
+    if (info.includes("siri")) score += 25;
+    if (info.includes("google")) score += 20;
+    if (info.includes("compact") || info.includes("eloquence")) score -= 20;
+    return score;
+  }
+
   function pickIndonesianVoice(isMale) {
     const liveVoices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
     const voices = liveVoices.length ? liveVoices : cachedVoices;
@@ -1294,21 +1305,20 @@
       return { voice: null, matchedGender: false, hasIdVoice: false, totalVoices: voices.length };
     }
 
+    // 拡張・高音質版（Enhanced / Premium / Siri / Google）を優先し、Compact を後回しにする
+    const sorted = [...idVoices].sort((a, b) => getVoiceQualityScore(b) - getVoiceQualityScore(a));
+
     const maleKeywords = ["ardi", "andika", "male", "pria", "laki", "budi", "rizky", "putra", "anto"];
     const femaleKeywords = ["gadis", "damayanti", "female", "wanita", "perempuan", "sari", "dewi", "putri", "google bahasa indonesia"];
 
     if (isMale) {
-      const maleVoice = idVoices.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k)));
+      const maleVoice = sorted.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k)));
       if (maleVoice) return { voice: maleVoice, matchedGender: true, hasIdVoice: true, totalVoices: voices.length };
-      const googleVoice = idVoices.find(v => v.name.toLowerCase().includes("google"));
-      if (googleVoice) return { voice: googleVoice, matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
-      return { voice: idVoices[0], matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
+      return { voice: sorted[0], matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
     } else {
-      const femaleVoice = idVoices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
+      const femaleVoice = sorted.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k)));
       if (femaleVoice) return { voice: femaleVoice, matchedGender: true, hasIdVoice: true, totalVoices: voices.length };
-      const googleVoice = idVoices.find(v => v.name.toLowerCase().includes("google"));
-      if (googleVoice) return { voice: googleVoice, matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
-      return { voice: idVoices[0], matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
+      return { voice: sorted[0], matchedGender: false, hasIdVoice: true, totalVoices: voices.length };
     }
   }
 
