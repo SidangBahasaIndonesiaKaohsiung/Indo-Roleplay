@@ -6,9 +6,21 @@
   <title>印尼語 見證角色扮演練習</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #1f2937; display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 540px; height: 100vh; height: 100dvh; background: #fff; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-    header { background: #1e3a8a; color: #fff; padding: 14px 16px; text-align: center; flex-shrink: 0; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #f3f4f6; color: #1f2937;
+    }
+    body { display: flex; justify-content: center; }
+    .app {
+      width: 100%; max-width: 540px; height: 100%; height: 100dvh;
+      background: #fff; display: flex; flex-direction: column;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden;
+    }
+    header {
+      background: #1e3a8a; color: #fff;
+      padding: max(14px, env(safe-area-inset-top)) 16px 14px;
+      text-align: center; flex-shrink: 0;
+    }
     header h1 { margin: 0; font-size: 1.15rem; }
 
     /* 上方控制列：程度（左）・你的年齡（中）・下一家（右） */
@@ -37,7 +49,7 @@
 
     /* 門口／船隻畫面 */
     .door-screen {
-      flex: 1; display: flex; flex-direction: column; align-items: center;
+      flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
       justify-content: space-between; padding: 16px 18px max(14px, env(safe-area-inset-bottom)); text-align: center; overflow-y: auto;
     }
     .door-center-group {
@@ -269,6 +281,23 @@
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
   const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
 
+  // ページ読み込み時は必ず最上部から表示する
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+
+  function scrollToTopNow() {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    const door = document.getElementById("doorScreen");
+    if (door) door.scrollTop = 0;
+  }
+
+  window.addEventListener("DOMContentLoaded", scrollToTopNow);
+  window.addEventListener("load", scrollToTopNow);
+  window.addEventListener("pageshow", scrollToTopNow);
+
   const AGE_BANDS = [
     "20多歲（前半）", "20多歲（後半）",
     "30多歲（前半）", "30多歲（後半）",
@@ -461,6 +490,10 @@
     } catch (e) {}
   });
 
+  document.getElementById("userInput").addEventListener("blur", function () {
+    setTimeout(scrollToTopNow, 80);
+  });
+
   function switchToKeyboardMode() {
     if (wantMicOn) {
       wantMicOn = false;
@@ -477,12 +510,14 @@
     document.getElementById("textDock").style.display = "none";
     document.getElementById("voiceDock").style.display = "flex";
     updateMicUI();
+    setTimeout(scrollToTopNow, 80);
     if (startMic && !wantMicOn && !isWaiting) {
       toggleVoiceInput();
     }
   }
 
   function warnSelectAge() {
+    scrollToTopNow();
     const ageSelect = document.getElementById("ageSelect");
     if (!ageSelect) return;
     ageSelect.classList.remove("needs-age");
@@ -717,6 +752,7 @@
     chatHistory.push({ role: "user", text: text });
 
     callGeminiViaGas(chatHistory, mySession);
+    setTimeout(scrollToTopNow, 80);
   }
 
   function createSpeechRecognition() {
@@ -995,6 +1031,7 @@
 
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
+      scrollToTopNow();
       appendMessage("🚪 門開了！按下方綠色大按鈕開始說話。", "hint");
     }, 1725);
   }
@@ -1012,6 +1049,7 @@
     document.getElementById("doorScreen").style.display = "flex";
     updateActionButton(currentScene);
     renderCharacterPeek(currentScene, Math.floor(Math.random() * 100));
+    setTimeout(scrollToTopNow, 50);
   }
 
   function appendMessage(text, type, retryCallback = null) {
@@ -1166,6 +1204,7 @@
 
   updateActionButton(currentScene);
   renderCharacterPeek(currentScene, Math.floor(Math.random() * 100));
+  scrollToTopNow();
 </script>
 </body>
 </html>
