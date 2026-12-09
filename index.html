@@ -202,44 +202,146 @@
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
 
-  const CAREGIVER_PERSONAS = [
-    "【居家看護・女性・22歲・穆斯林】未婚，來自中爪哇農村。第一次出國來台灣照顧阿嬤才8個月，印尼語標準但帶點年輕人語氣。很想念父母，對人客氣帶點害羞。",
-    "【居家看護・女性・24歲・基督徒】未婚，來自印尼東部（努沙登加拉）。來台1年多，照顧行動不便的長輩。對聖經與神明話題感到親切，會面帶微笑傾聽。",
-    "【居家看護與家務・女性・31歲・穆斯林】已婚，在印尼老家有一個5歲的女兒交給媽媽照顧。來台第3年，一邊顧阿公一邊忙家事，聊到孩子與家庭時特別有共鳴。",
-    "【居家看護・女性・34歲・穆斯林】已婚，印尼家裡有兩個國小年紀的孩子。戴著頭巾（Hijab），每天按時禮拜，個性溫和有禮，但對宗教有自己的堅持。",
-    "【居家看護・女性・37歲・基督徒】已婚，丈夫在印尼打零工，自己來台灣賺錢養兩個小孩。個性務實堅強，剛推阿嬤散步回來在門口休息，願意聊生活與信仰盼望。",
-    "【居家看護・女性・42歲・穆斯林】已婚，孩子已經讀國中了。在台灣工作超過6年，國台語也能通幾句。一開始會禮貌性保持距離，確認對方真誠後才願意多聊。",
-    "【居家看護・女性・46歲・虔誠穆斯林】已婚，有三個孩子，大兒子剛出社會。性格穩重、重視道德與家庭責任，對神明與人生意義的話題會認真思考。",
-    "【居家看護・女性・51歲・穆斯林】50多歲的資深看護，在印尼已經當阿嬤了，孩子都已成家。為了幫家裡多存點退休金來台灣照顧長輩，講話像親切的阿姨，人生閱歷豐富。",
-    "【居家看護・女性・54歲・虔誠基督徒】50多歲的基督徒阿姨，子女在印尼都已長大獨立。在台照顧臥床長輩多年，很有愛心與耐心，對聖經教導與神的大愛非常熟悉。",
-    "【居家看護・女性・28歲・穆斯林】已婚但還沒有小孩，來台灣第2年。個性開朗健談，信仰態度自然不拘謹，喜歡聊台灣生活點滴與人生幸福的話題。"
+  const AGE_BANDS = [
+    "20代前半", "20代後半",
+    "30代前半", "30代後半",
+    "40代前半", "40代後半",
+    "50代前半", "50代後半"
   ];
 
-  const FACTORY_PERSONAS = [
-    "【工廠宿舍・男性・23歲・穆斯林】未婚，來自東爪哇。剛來台灣在金屬加工廠工作半年，在宿舍門口滑手機休息。個性單純直率，對外來訪客好奇又客氣。",
-    "【工廠宿舍・男性・26歲・穆斯林】未婚，在電子零件工廠上班第2年，存錢準備回印尼結婚。個性隨和好相處，喜歡聊台灣工作生活與未來規劃。",
-    "【工廠宿舍・男性・29歲・基督徒】已婚，印尼老家有剛滿1歲的寶寶。在塑膠射出工廠輪班，剛下班在宿舍外透氣，想念妻兒，對安慰人心與信仰話題接受度高。",
-    "【工廠宿舍・男性・32歲・穆斯林】已婚，印尼家裡有兩個年幼的孩子。在機械工廠工作第4年，作息規律、重視禮拜與誠信，聊到家庭責任與做人道理時很認真。",
-    "【工廠宿舍・男性・35歲・穆斯林】已婚，有兩個讀國小的孩子。在工廠擔任小組長，講話有條理，剛開始稍微謹慎，但對方態度尊重就會禮貌交流。",
-    "【工廠宿舍・男性・39歲・虔誠穆斯林】已婚，有三個孩子。在工廠任職多年，非常重視齋戒與禮拜，對敬畏神、行善與家庭教育的話題很有共鳴。",
-    "【工廠宿舍・男性・43歲・穆斯林】已婚，大孩子在印尼讀高中。工作辛苦但性格樂觀，下班後喜歡在宿舍門口喝咖啡聊天，對人生平安與幸福感興趣。",
-    "【工廠宿舍・男性・48歲・基督徒】已婚，兩個孩子都快成年了。在傳統產業工廠做技術工，為人沉穩重情義，在家鄉有去教會的習慣，樂意聊信仰。",
-    "【工廠宿舍・男性・52歲・穆斯林】50多歲的大哥，在印尼已有孫子，為了幫子女分擔家計仍來台灣工廠打拚。講話穩重客氣，看重真誠的關懷與人情味。",
-    "【工廠宿舍・男性・55歲・虔誠穆斯林】50多歲的資深作業員，子女皆已成家立業。平時按時禮拜、生活簡單規律，對神明與道德修養的話題抱持敬意傾聽。"
+  const STAY_DURATIONS = [
+    "來台灣剛滿幾個月，還在適應生活與環境",
+    "來台灣已經好幾年了，日常起居算熟悉",
+    "來台灣非常久了，對台灣生活與人情很熟"
   ];
 
-  const PORT_PERSONAS = [
-    "【漁港船員・男性・22歲・基督徒】未婚，來自北蘇拉威西（萬鴉老一帶）。第一次上遠洋漁船工作，剛靠岸在碼頭邊休息。個性活潑直接，在老家常去教會。",
-    "【漁港作業員・男性・25歲・基督徒】未婚，在漁港幫忙整理漁獲與補網。性格熱情友善，剛洗完澡在港邊吹風，聽懂簡單的印尼語就會很開心回應。",
-    "【漁港船員・男性・29歲・基督徒】已婚，印尼老家有妻子和2歲的兒子。平時出海捕魚辛苦，靠岸時在船邊休息，聊到家人平安與神的看顧時很有感觸。",
-    "【漁港船員・男性・33歲・基督徒】已婚，印尼家裡有兩個小孩。個性豪爽直率，在海上經歷過風浪，對聖經故事與祈禱很有親切感。",
-    "【漁港船員・男性・36歲・穆斯林】已婚，有兩個讀國小的孩子。在漁港負責搬運與船務整理，體力活多、講話簡潔有力，對真誠關懷與家庭話題願意停下來聽。",
-    "【漁港船員・男性・41歲・虔誠基督徒】已婚，有三個孩子。資深船員，在船上常帶年輕船員一起禱告，講話沉穩溫暖，對聖經與信仰交流非常歡迎。",
-    "【漁港船員・男性・45歲・基督徒】已婚，兩個孩子在印尼讀國中。出海多年、性格豁達，喜歡在碼頭邊和人聊天放鬆，對人生盼望的話題很有興趣。",
-    "【漁港船員・男性・48歲・穆斯林】已婚，大女兒已經大學畢業。性格務實穩重，對不同宗教保持尊重，聊到家庭幸福與平安時態度友善。",
-    "【漁港老船員・男性・52歲・基督徒】50多歲的資深船員，在印尼已經當阿公了。跑船半輩子，個性像親切的叔叔，深信海上平安都靠神的保佑。",
-    "【漁港老船員・男性・56歲・虔誠基督徒】50多歲的基督徒老船員，子女都已成家。見過世面、講話有智慧又慈祥，看到有人用印尼語來關心船員會非常高興。"
+  const HOBBIES = [
+    "喜歡聽印尼流行歌或唱卡拉OK",
+    "喜歡研究家鄉料理與做點心",
+    "空閒時喜歡滑手機看短影片、追劇",
+    "喜歡跟家人視訊聊天、分享近況",
+    "喜歡在附近散步吹風、看看街景",
+    "喜歡看足球或運動節目",
+    "喜歡種點小植物或整理東西",
+    "喜歡喝咖啡、聊聊天放鬆心情"
   ];
+
+  function pickWeighted(items) {
+    const total = items.reduce((sum, item) => sum + item.weight, 0);
+    let r = Math.random() * total;
+    for (const item of items) {
+      r -= item.weight;
+      if (r <= 0) return item.value;
+    }
+    return items[items.length - 1].value;
+  }
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function buildMaritalAndKids(ageBand) {
+    const isYoung = ageBand.startsWith("20代");
+    const isMid = ageBand.startsWith("30代");
+
+    if (isYoung) {
+      const status = pickWeighted([
+        { value: "未婚", weight: 65 },
+        { value: "已婚", weight: 28 },
+        { value: "離婚", weight: 7 }
+      ]);
+      if (status === "未婚") {
+        return { marital: "未婚", kids: "沒有小孩" };
+      }
+      const kidStage = pickWeighted([
+        { value: "沒有小孩", weight: 45 },
+        { value: "有年紀還小的孩子", weight: 55 }
+      ]);
+      return { marital: status, kids: kidStage };
+    }
+
+    if (isMid) {
+      const status = pickWeighted([
+        { value: "已婚", weight: 65 },
+        { value: "未婚", weight: 20 },
+        { value: "離婚", weight: 15 }
+      ]);
+      if (status === "未婚") {
+        return { marital: "未婚", kids: pickWeighted([
+          { value: "沒有小孩", weight: 90 },
+          { value: "有年紀還小的孩子", weight: 10 }
+        ])};
+      }
+      const kidStage = pickWeighted([
+        { value: "有年紀還小的孩子", weight: 55 },
+        { value: "有讀國中或高中的孩子", weight: 35 },
+        { value: "沒有小孩", weight: 10 }
+      ]);
+      return { marital: status, kids: kidStage };
+    }
+
+    const status = pickWeighted([
+      { value: "已婚", weight: 62 },
+      { value: "離婚", weight: 23 },
+      { value: "未婚", weight: 15 }
+    ]);
+    if (status === "未婚") {
+      return { marital: "未婚", kids: "沒有小孩" };
+    }
+    const kidStage = pickWeighted([
+      { value: "有讀國中或高中的孩子", weight: 40 },
+      { value: "孩子都已經成年了", weight: 50 },
+      { value: "有年紀還小的孩子", weight: 10 }
+    ]);
+    return { marital: status, kids: kidStage };
+  }
+
+  function buildReligion(scene) {
+    if (scene === "factory") {
+      return pickWeighted([
+        { value: "穆斯林", weight: 72 },
+        { value: "基督徒", weight: 22 },
+        { value: "佛教徒", weight: 6 }
+      ]);
+    }
+    if (scene === "port") {
+      return pickWeighted([
+        { value: "基督徒", weight: 65 },
+        { value: "穆斯林", weight: 28 },
+        { value: "佛教徒", weight: 7 }
+      ]);
+    }
+    return pickWeighted([
+      { value: "穆斯林", weight: 55 },
+      { value: "基督徒", weight: 37 },
+      { value: "佛教徒", weight: 8 }
+    ]);
+  }
+
+  function buildEducation() {
+    return pickWeighted([
+      { value: "中小學／基礎教育程度", weight: 55 },
+      { value: "高中職程度", weight: 37 },
+      { value: "受過高等教育（大學程度）", weight: 8 }
+    ]);
+  }
+
+  function generateRealisticPersona(scene) {
+    const ageBand = pickRandom(AGE_BANDS);
+    const { marital, kids } = buildMaritalAndKids(ageBand);
+    const religion = buildReligion(scene);
+    const education = buildEducation();
+    const stay = pickRandom(STAY_DURATIONS);
+    const hobby = pickRandom(HOBBIES);
+
+    if (scene === "factory") {
+      return `【工廠宿舍・男性・${ageBand}・${religion}】婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在宿舍附近活動或休息時遇到你。`;
+    }
+    if (scene === "port") {
+      return `【漁港・漁船・男性・${ageBand}・${religion}】婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在碼頭邊或船邊休息時遇到你。`;
+    }
+    return `【居家看護・女性・${ageBand}・${religion}】婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛忙完家務或照顧長輩空檔在門口遇到你。`;
+  }
 
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
 
@@ -350,16 +452,6 @@
 
     updateActionButton(scene);
     renderCharacterPeek(scene, Math.floor(Math.random() * 100));
-  }
-
-  function pickBasePersonaByScene(scene) {
-    if (scene === "factory") {
-      return FACTORY_PERSONAS[Math.floor(Math.random() * FACTORY_PERSONAS.length)];
-    }
-    if (scene === "port") {
-      return PORT_PERSONAS[Math.floor(Math.random() * PORT_PERSONAS.length)];
-    }
-    return CAREGIVER_PERSONAS[Math.floor(Math.random() * CAREGIVER_PERSONAS.length)];
   }
 
   function updateMicUI() {
@@ -596,13 +688,13 @@
     renderCharacterPeek(currentScene, randomSeed);
     document.getElementById("stageBox").classList.add("is-open");
 
-    const basePersona = pickBasePersonaByScene(currentScene);
+    const nextPersona = generateRealisticPersona(currentScene);
 
-    // ドアが開いて人が出てくる様子を約1.15秒しっかり見せてから会話画面へ遷移
+    // ドアが開いて人が出てくる様子を約1.72秒（1150ms × 1.5）表示してから会話画面へ遷移
     setTimeout(() => {
       if (mySession !== currentSessionId) return;
 
-      currentPersona = basePersona;
+      currentPersona = nextPersona;
       document.getElementById("personaDetail").textContent = currentPersona;
 
       chatHistory = [];
@@ -616,7 +708,7 @@
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
       appendMessage("🚪 門開了！按 🎤 開始說話，或直接輸入印尼語。", "hint");
-    }, 1150);
+    }, 1725);
   }
 
   function resetToDoor() {
