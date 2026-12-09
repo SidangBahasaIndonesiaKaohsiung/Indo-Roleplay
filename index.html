@@ -399,6 +399,8 @@
     .btn-action:disabled { opacity: 0.72; cursor: not-allowed; }
     .btn-action.call-mode { background: #0284c7; }
     .btn-action.call-mode:hover:not(:disabled) { background: #0369a1; }
+    .btn-action.factory-mode { background: #15803d; }
+    .btn-action.factory-mode:hover:not(:disabled) { background: #166534; }
 
     /* 3個場景按鈕：畫面最下方 */
     .scene-picker {
@@ -1767,6 +1769,7 @@
 
     if (scene === "port") {
       btn.textContent = "📣 呼叫";
+      btn.classList.remove("factory-mode");
       btn.classList.add("call-mode");
       stageBox.classList.add("port-bg");
       if (doorInterior) doorInterior.style.display = "none";
@@ -1782,6 +1785,7 @@
     } else if (scene === "factory") {
       btn.textContent = "✊ 敲門";
       btn.classList.remove("call-mode");
+      btn.classList.add("factory-mode");
       stageBox.classList.remove("port-bg");
       if (doorInterior) {
         doorInterior.className = "door-interior dorm-interior";
@@ -1798,7 +1802,7 @@
       boatPanel.style.display = "none";
     } else {
       btn.textContent = "✊ 敲門";
-      btn.classList.remove("call-mode");
+      btn.classList.remove("call-mode", "factory-mode");
       stageBox.classList.remove("port-bg");
       if (doorInterior) {
         doorInterior.className = "door-interior";
