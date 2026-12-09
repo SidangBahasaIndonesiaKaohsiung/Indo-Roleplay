@@ -107,9 +107,10 @@
       background: #b45309; color: #fff; border: none; font-weight: bold;
       font-size: 1.12rem; width: 100%; padding: 13px 16px; margin-top: 12px; border-radius: 10px;
     }
-    .btn-action:hover { background: #92400e; }
+    .btn-action:hover:not(:disabled) { background: #92400e; }
+    .btn-action:disabled { opacity: 0.7; cursor: not-allowed; }
     .btn-action.call-mode { background: #0284c7; }
-    .btn-action.call-mode:hover { background: #0369a1; }
+    .btn-action.call-mode:hover:not(:disabled) { background: #0369a1; }
 
     /* 3個場景按鈕：畫面最下方 */
     .scene-picker { width: 100%; margin-top: 14px; flex-shrink: 0; }
@@ -837,7 +838,7 @@
             <line x1="52" y1="95" x2="52" y2="118" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
             <line x1="68" y1="95" x2="68" y2="118" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
           </svg>`;
-        } else {
+      } else {
         // 5. 旁分髮型＋圓框眼鏡＋反光安全背心
         svg = `
           <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
@@ -942,7 +943,8 @@
           </svg>`;
       }
     }
-const showBeard =
+
+    const showBeard =
       religion === "穆斯林" &&
       ((scene === "factory" && variant !== 1) || (scene === "port" && variant >= 2));
     if (showBeard) {
@@ -1100,7 +1102,8 @@ const showBeard =
       if (finalText.trim()) {
         if (isIOS) wantMicOn = false;
         sendSpokenTextDirectly(finalText.trim());
-      } else if (interimText.trim()) {
+      }
+      if (interimText.trim() && wantMicOn && !isWaiting && !isSpeaking) {
         latestVoiceText = interimText.trim();
         updateMicUI();
       }
@@ -1306,11 +1309,16 @@ const showBeard =
   }
 
   async function triggerSceneAction() {
+    const actionBtn = document.getElementById("actionBtn");
+    if (actionBtn && actionBtn.disabled) return;
+
     const ageSelect = document.getElementById("ageSelect");
     if (!ageSelect || !ageSelect.value) {
       warnSelectAge();
       return;
     }
+
+    if (actionBtn) actionBtn.disabled = true;
 
     unlockSpeechOnTap();
     currentSessionId++;
@@ -1337,6 +1345,7 @@ const showBeard =
 
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
+      if (actionBtn) actionBtn.disabled = false;
       scrollToTopNow();
       appendMessage("🚪 門開了！按下方綠色大按鈕開始說話。", "hint");
     }, 1725);
@@ -1349,6 +1358,9 @@ const showBeard =
     pauseRecognition();
     stopSpeaking(true);
     switchToVoiceMode();
+
+    const actionBtn = document.getElementById("actionBtn");
+    if (actionBtn) actionBtn.disabled = false;
 
     document.getElementById("stageBox").classList.remove("is-open");
     document.getElementById("chatScreen").style.display = "none";
