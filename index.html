@@ -19,7 +19,19 @@
     select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; color: #1f2937; }
     .controls select, .controls button { height: 36px; padding: 0 10px; }
     #ageSelect:invalid { color: #6b7280; }
-    #ageSelect.needs-age { border: 2px solid #ef4444; background: #fef2f2; color: #b91c1c; }
+
+    @keyframes ageShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    #ageSelect.needs-age {
+      border: 2px solid #db2777;
+      background: #fce7f3;
+      color: #9d174d;
+      animation: ageShake 0.25s ease 2;
+    }
+
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
 
@@ -370,7 +382,8 @@
   }
 
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent);
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
   let currentScene = "caregiver";
   let currentPersona = "";
@@ -386,6 +399,7 @@
   let currentSessionId = 0;
   let speechWatchTimer = null;
   let micRetryTimer = null;
+  let micStartWatchTimer = null;
   let cachedVoices = [];
   let audioCtx = null;
 
@@ -396,6 +410,15 @@
   document.getElementById("userInput").addEventListener("input", function () {
     inputFromVoice = false;
   });
+
+  function warnSelectAge() {
+    const ageSelect = document.getElementById("ageSelect");
+    if (!ageSelect) return;
+    ageSelect.classList.remove("needs-age");
+    void ageSelect.offsetWidth;
+    ageSelect.classList.add("needs-age");
+    ageSelect.focus();
+  }
 
   function unlockAudioContext() {
     try {
@@ -623,6 +646,7 @@
 
     rec.onstart = () => {
       if (recognition !== rec) return;
+      clearTimeout(micStartWatchTimer);
       isListening = true;
       processedResultIndex = 0;
       latestVoiceText = "";
@@ -652,6 +676,7 @@
       }
 
       if (finalText.trim()) {
+        if (isIOS) wantMicOn = false;
         sendSpokenTextDirectly(finalText.trim());
       } else if (interimText.trim()) {
         latestVoiceText = interimText.trim();
@@ -665,6 +690,7 @@
 
     rec.onerror = (event) => {
       if (recognition !== rec) return;
+      clearTimeout(micStartWatchTimer);
       if (event.error === "aborted" || event.error === "no-speech") return;
       if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
         wantMicOn = false;
@@ -674,20 +700,29 @@
       }
       let reason = event.error;
       if (event.error === "not-allowed") reason = "未允許使用麥克風，請確認瀏覽器權限。";
+      if (event.error === "service-not-allowed") reason = isIOS
+        ? "iPhone 請改用 Safari 開啟，或使用鍵盤麥克風輸入。"
+        : "此瀏覽器無法使用語音辨識服務。";
       if (event.error === "audio-capture") reason = "找不到麥克風或無法使用。";
       appendMessage("⚠️ 語音辨識錯誤：" + reason, "error");
     };
 
     rec.onend = () => {
       if (recognition !== rec) return;
+      clearTimeout(micStartWatchTimer);
       isListening = false;
       recognition = null;
       if (latestVoiceText.trim() && wantMicOn && !isWaiting && !isSpeaking) {
+        if (isIOS) wantMicOn = false;
         sendSpokenTextDirectly(latestVoiceText.trim());
       }
       latestVoiceText = "";
+      // iPhone Safari では音声再生後の自動再開で固まるバグを防ぐため、1回ごとに待機に戻す
+      if (isIOS) {
+        wantMicOn = false;
+      }
       updateMicUI();
-      if (wantMicOn && !isWaiting && !isSpeaking) {
+      if (!isIOS && wantMicOn && !isWaiting && !isSpeaking) {
         clearTimeout(micRetryTimer);
         micRetryTimer = setTimeout(() => {
           startRecognitionIfWanted();
@@ -706,22 +741,33 @@
       return;
     }
 
-    // 毎回新しいインスタンスを作って開始（再オン時の固まり防止）
     pauseRecognition();
     const rec = createSpeechRecognition();
     recognition = rec;
 
+    // 1.5秒経っても開始しない場合は固まり防止でリセット
+    clearTimeout(micStartWatchTimer);
+    micStartWatchTimer = setTimeout(() => {
+      if (recognition === rec && !isListening) {
+        wantMicOn = false;
+        pauseRecognition();
+        updateMicUI();
+      }
+    }, 1500);
+
     try {
       rec.start();
     } catch (e) {
+      clearTimeout(micStartWatchTimer);
       if (recognition === rec) recognition = null;
       isListening = false;
-      if (wantMicOn && !isWaiting && !isSpeaking && retryCount < 3) {
+      if (!isIOS && wantMicOn && !isWaiting && !isSpeaking && retryCount < 3) {
         clearTimeout(micRetryTimer);
         micRetryTimer = setTimeout(() => {
           startRecognitionIfWanted(retryCount + 1);
         }, 300);
       } else {
+        wantMicOn = false;
         updateMicUI();
       }
     }
@@ -729,6 +775,7 @@
 
   function pauseRecognition() {
     clearTimeout(micRetryTimer);
+    clearTimeout(micStartWatchTimer);
     latestVoiceText = "";
     const oldRec = recognition;
     recognition = null;
@@ -745,9 +792,11 @@
   }
 
   function toggleVoiceInput() {
-    unlockAudioContext();
     if (!SpeechRecognitionAPI) {
-      appendMessage("⚠️ 此瀏覽器不支援麥克風語音輸入，請使用文字輸入或改用 Chrome。", "error");
+      const msg = isIOS
+        ? "⚠️ iPhone 請改用「Safari」開啟此頁面才能使用 🎤，或直接使用鍵盤的麥克風輸入。"
+        : "⚠️ 此瀏覽器不支援麥克風語音輸入，請使用文字輸入或改用 Chrome。";
+      appendMessage(msg, "error");
       return;
     }
     if (wantMicOn) {
@@ -782,7 +831,7 @@
 
   function speakIndonesian(text) {
     if (!("speechSynthesis" in window)) {
-      startRecognitionIfWanted();
+      if (!isIOS) startRecognitionIfWanted();
       return;
     }
 
@@ -818,7 +867,9 @@
           speechWatchTimer = null;
         }
         updateMicUI();
-        startRecognitionIfWanted();
+        if (!isIOS) {
+          startRecognitionIfWanted();
+        }
       };
 
       uttr.onend = finishSpeech;
@@ -846,11 +897,7 @@
   async function triggerSceneAction() {
     const ageSelect = document.getElementById("ageSelect");
     if (!ageSelect || !ageSelect.value) {
-      if (ageSelect) {
-        ageSelect.classList.add("needs-age");
-        ageSelect.focus();
-      }
-      alert("請先在上方選擇「你的年齡」！");
+      warnSelectAge();
       return;
     }
 
@@ -996,11 +1043,7 @@
     const ageSelect = document.getElementById("ageSelect");
     const visitorAge = ageSelect ? ageSelect.value : "";
     if (!visitorAge) {
-      if (ageSelect) {
-        ageSelect.classList.add("needs-age");
-        ageSelect.focus();
-      }
-      alert("請先在上方選擇「你的年齡」！");
+      warnSelectAge();
       return;
     }
 
@@ -1047,7 +1090,9 @@
         isWaiting = false;
         if (!isSpeaking) {
           updateMicUI();
-          startRecognitionIfWanted();
+          if (!isIOS) {
+            startRecognitionIfWanted();
+          }
         }
       }
     }
