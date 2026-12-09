@@ -449,15 +449,24 @@
     const hobby = pickRandom(HOBBIES);
     const callHint = getSuggestedCallForAI(scene, ageBand);
 
+    // 穆斯林男性偶爾會戴傳統無簷黑帽（Songkok / Peci），約 25% 機率出現
+    const hasSongkok =
+      (scene === "factory" || scene === "port") &&
+      religion === "穆斯林" &&
+      Math.random() < 0.25;
+    const songkokNote = hasSongkok
+      ? "頭上戴著印尼穆斯林傳統黑色無簷帽（Songkok / Peci）。"
+      : "";
+
     let text = "";
     if (scene === "factory") {
-      text = `【工廠宿舍・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在宿舍附近活動或休息時遇到你。`;
+      text = `【工廠宿舍・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在宿舍附近活動或休息時遇到你。${songkokNote}`;
     } else if (scene === "port") {
-      text = `【漁港・漁船・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在碼頭邊或船邊休息時遇到你。`;
+      text = `【漁港・漁船・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在碼頭邊或船邊休息時遇到你。${songkokNote}`;
     } else {
       text = `【居家看護・女性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛忙完家務或照顧長輩空檔在門口遇到你。`;
     }
-    return { text, religion };
+    return { text, religion, hasSongkok };
   }
 
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -604,7 +613,7 @@
     }
   }
 
-  function renderCharacterPeek(scene, seed = 0, religion = "穆斯林") {
+  function renderCharacterPeek(scene, seed = 0, religion = "穆斯林", hasSongkok = false) {
     const container = document.getElementById("characterPeek");
     if (!container) return;
 
@@ -770,6 +779,59 @@
             </svg>`;
         }
       }
+    } else if (hasSongkok && religion === "穆斯林") {
+      // 穆斯林男性戴傳統黑色無簷帽（Songkok / Peci）
+      const songkokHat = `
+        <path d="M35 45 L38 24 Q60 20 82 24 L85 45 Q60 49 35 45 Z" fill="#18181b" stroke="#09090b" stroke-width="1.2"/>
+        <path d="M40 25.5 Q60 22.5 80 25.5" stroke="#52525b" stroke-width="1.2" fill="none" opacity="0.75"/>
+        <path d="M36 42 Q60 46 84 42" stroke="#27272a" stroke-width="1.6" fill="none"/>
+      `;
+      const glassesSvg = (variant === 1 || variant === 4) ? `
+        <circle cx="50" cy="58" r="6.2" fill="none" stroke="#1f2937" stroke-width="1.8"/>
+        <circle cx="70" cy="58" r="6.2" fill="none" stroke="#1f2937" stroke-width="1.8"/>
+        <line x1="56.2" y1="58" x2="63.8" y2="58" stroke="#1f2937" stroke-width="1.8"/>
+      ` : "";
+      const mouthSvg = variant === 3
+        ? `<path d="M51 68 Q60 76 69 68 Z" fill="#991b1b"/>`
+        : `<path d="M52 69 Q60 74 68 69" stroke="#451a03" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+
+      let outfitSvg = "";
+      if (scene === "factory") {
+        if (variant === 0 || variant === 2) {
+          const poloColor = variant === 0 ? "#f8fafc" : "#4ade80";
+          const collarColor = variant === 0 ? "#0f766e" : "#166534";
+          outfitSvg = `
+            <path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${poloColor}"/>
+            <rect x="57" y="88" width="6" height="22" fill="${collarColor}" rx="2"/>
+            <circle cx="60" cy="95" r="1.4" fill="#fff"/>
+            <circle cx="60" cy="103" r="1.4" fill="#fff"/>
+          `;
+        } else {
+          const shirtColors = ["#38bdf8", "#2563eb", "#64748b", "#0d9488", "#e2e8f0"];
+          outfitSvg = `<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${shirtColors[variant]}"/>`;
+        }
+      } else {
+        // port
+        const portShirts = ["#0ea5e9", "#f8fafc", "#22c55e", "#f97316", "#1e293b"];
+        outfitSvg = `<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${portShirts[variant]}"/>`;
+        if (variant === 2) {
+          outfitSvg += `<path d="M37 88 Q60 104 83 88 L86 98 Q60 114 34 98 Z" fill="#f8fafc"/>`;
+        }
+      }
+
+      svg = `
+        <svg viewBox="12 16 96 124" width="210" height="238" preserveAspectRatio="xMidYMax meet">
+          <path d="M35 58 C35 32, 85 32, 85 58 Z" fill="#1c1917"/>
+          <circle cx="60" cy="59" r="23" fill="${skin}"/>
+          <path d="M46 52 Q51 50 55 52" stroke="#1c1917" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M65 52 Q69 50 74 52" stroke="#1c1917" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="50" cy="58" r="2.9" fill="#111827"/>
+          <circle cx="70" cy="58" r="2.9" fill="#111827"/>
+          ${glassesSvg}
+          ${mouthSvg}
+          ${songkokHat}
+          ${outfitSvg}
+        </svg>`;
     } else if (scene === "factory") {
       // 工廠男性：5種不同造型
       if (variant === 0) {
@@ -1326,7 +1388,7 @@
 
     const personaData = generateRealisticPersona(currentScene);
     const patternSeed = nextPatternSeed();
-    renderCharacterPeek(currentScene, patternSeed, personaData.religion);
+    renderCharacterPeek(currentScene, patternSeed, personaData.religion, personaData.hasSongkok);
     document.getElementById("stageBox").classList.add("is-open");
 
     setTimeout(() => {
