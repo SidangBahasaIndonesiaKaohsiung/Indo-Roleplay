@@ -942,7 +942,13 @@
           </svg>`;
       }
     }
-
+const showBeard =
+      religion === "穆斯林" &&
+      ((scene === "factory" && variant !== 1) || (scene === "port" && variant >= 2));
+    if (showBeard) {
+      const beardSvg = `<path d="M52 78 Q60 81 68 78 Q66 85 60 86 Q54 85 52 78 Z" fill="#1c1917"/>`;
+      svg = svg.replace("</svg>", beardSvg + "</svg>");
+    }
     container.innerHTML = svg;
   }
 
