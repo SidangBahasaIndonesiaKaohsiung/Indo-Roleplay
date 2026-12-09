@@ -2341,6 +2341,26 @@
     return div;
   }
 
+  async function fetchGrammarHintAsync(userText, mySession, userMsgEl) {
+    const cleanText = String(userText || "").trim();
+    if (!cleanText || !isGrammarCheckOn) return;
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "grammar",
+          text: cleanText
+        })
+      });
+      const data = await res.json();
+      if (mySession !== currentSessionId) return;
+      if (data && data.correction) {
+        appendCorrectionHint(userMsgEl, data.correction, data.correctionReason || "");
+      }
+    } catch (e) {}
+  }
+
   async function callGeminiViaGas(historyToSend, mySession, userMsgEl = null) {
     const ageSelect = document.getElementById("ageSelect");
     const visitorAge = ageSelect ? ageSelect.value : "";
@@ -2354,7 +2374,13 @@
     updateMicUI();
 
     const level = document.getElementById("levelSelect").value;
+    const lastUserMsg = [...historyToSend].reverse().find(m => m.role === "user");
+    const lastUserText = lastUserMsg ? String(lastUserMsg.text || "").trim() : "";
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
+
+    if (isGrammarCheckOn && lastUserText) {
+      fetchGrammarHintAsync(lastUserText, mySession, userMsgEl);
+    }
 
     try {
       lastGasTouchTime = Date.now();
@@ -2364,8 +2390,7 @@
           messages: historyToSend,
           persona: currentPersona,
           level: level,
-          visitorAge: visitorAge,
-          grammarCheck: isGrammarCheckOn
+          visitorAge: visitorAge
         })
       });
 
@@ -2382,13 +2407,9 @@
       }
 
       loadingEl.remove();
-      if (data.correction) {
-        appendCorrectionHint(userMsgEl, data.correction, data.correctionReason || "");
-      }
       chatHistory.push({ role: "model", text: data.reply });
-      const lastUserMsg = [...historyToSend].reverse().find(m => m.role === "user");
       appendMessage(data.reply, "ai", null, {
-        prevUserText: lastUserMsg ? lastUserMsg.text : "",
+        prevUserText: lastUserText,
         persona: currentPersona
       });
       speakIndonesian(data.reply);
