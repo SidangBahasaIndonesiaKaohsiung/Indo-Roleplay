@@ -406,19 +406,8 @@
           <div class="door-knob"></div>
         </div>
 
-        <!-- 漁港用船隻插圖 -->
-        <div class="boat-panel" id="boatPanel" style="display:none;">
-          <svg viewBox="0 0 220 170" width="204" height="158">
-            <path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
-            <rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/>
-            <rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
-            <rect x="55" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
-            <rect x="83" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
-            <rect x="132" y="36" width="15" height="60" rx="2" fill="#dc2626"/>
-            <line x1="140" y1="14" x2="140" y2="36" stroke="#334155" stroke-width="3"/>
-            <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
-          </svg>
-        </div>
+        <!-- 漁港用船隻插圖（隨機5種） -->
+        <div class="boat-panel" id="boatPanel" style="display:none;"></div>
       </div>
 
       <button type="button" class="btn-action" id="actionBtn" onclick="triggerSceneAction()">✊ 敲門</button>
@@ -684,6 +673,7 @@
   let audioCtx = null;
   let lastPatternIndex = -1;
   let lastHomeDoorStyle = -1;
+  let lastBoatStyle = -1;
   let micPermissionState = "unknown";
   let hasWarnedNoIdVoice = false;
   let isGrammarCheckOn = true;
@@ -741,6 +731,96 @@
     } while (idx === lastHomeDoorStyle);
     lastHomeDoorStyle = idx;
     return idx;
+  }
+
+  function pickBoatStyle() {
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * 5);
+    } while (idx === lastBoatStyle);
+    lastBoatStyle = idx;
+    return idx;
+  }
+
+  function renderBoat(styleIdx) {
+    const boatPanel = document.getElementById("boatPanel");
+    if (!boatPanel) return;
+
+    const boats = [
+      // 0: 經典深藍遠洋漁船（橘色線條＋紅煙囪）
+      `<svg viewBox="0 0 220 170" width="204" height="158">
+        <path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+        <rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/>
+        <rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+        <rect x="55" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
+        <rect x="83" y="66" width="17" height="14" rx="2" fill="#38bdf8"/>
+        <rect x="132" y="36" width="15" height="60" rx="2" fill="#dc2626"/>
+        <line x1="140" y1="14" x2="140" y2="36" stroke="#334155" stroke-width="3"/>
+        <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+
+      // 1: 藍白雙層漁船（黃色帶＋紅救生圈＋雙層船艙）
+      `<svg viewBox="0 0 220 170" width="204" height="158">
+        <path d="M16 108 L204 108 L184 144 L36 144 Z" fill="#0369a1" stroke="#0f172a" stroke-width="3"/>
+        <rect x="24" y="100" width="172" height="9" rx="3" fill="#facc15"/>
+        <rect x="46" y="64" width="88" height="36" rx="5" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+        <rect x="64" y="40" width="52" height="24" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+        <rect x="73" y="47" width="14" height="10" rx="2" fill="#38bdf8"/>
+        <rect x="93" y="47" width="14" height="10" rx="2" fill="#38bdf8"/>
+        <rect x="57" y="73" width="18" height="13" rx="2" fill="#38bdf8"/>
+        <rect x="83" y="73" width="18" height="13" rx="2" fill="#38bdf8"/>
+        <circle cx="118" cy="82" r="8" fill="none" stroke="#ef4444" stroke-width="4"/>
+        <line x1="154" y1="24" x2="154" y2="100" stroke="#334155" stroke-width="3.5"/>
+        <line x1="138" y1="42" x2="170" y2="42" stroke="#334155" stroke-width="3"/>
+        <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+
+      // 2: 綠色魷釣漁船（船頂一排黃色集魚燈）
+      `<svg viewBox="0 0 220 170" width="204" height="158">
+        <path d="M18 106 L202 106 L180 144 L40 144 Z" fill="#047857" stroke="#0f172a" stroke-width="3"/>
+        <rect x="26" y="98" width="168" height="9" rx="3" fill="#f8fafc"/>
+        <rect x="112" y="58" width="64" height="40" rx="5" fill="#fef3c7" stroke="#334155" stroke-width="3"/>
+        <rect x="122" y="68" width="16" height="14" rx="2" fill="#38bdf8"/>
+        <rect x="146" y="68" width="16" height="14" rx="2" fill="#38bdf8"/>
+        <line x1="42" y1="34" x2="176" y2="34" stroke="#475569" stroke-width="3"/>
+        <line x1="56" y1="34" x2="56" y2="98" stroke="#475569" stroke-width="3"/>
+        <line x1="144" y1="34" x2="144" y2="58" stroke="#475569" stroke-width="3"/>
+        <circle cx="52" cy="40" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+        <circle cx="76" cy="40" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+        <circle cx="100" cy="40" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+        <circle cx="124" cy="40" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+        <circle cx="148" cy="40" r="4.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+        <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+
+      // 3: 鮮紅船身漁船（圓形舷窗＋紅旗桅杆）
+      `<svg viewBox="0 0 220 170" width="204" height="158">
+        <path d="M16 106 L204 106 L184 144 L36 144 Z" fill="#b91c1c" stroke="#0f172a" stroke-width="3"/>
+        <rect x="24" y="98" width="172" height="9" rx="3" fill="#1e293b"/>
+        <rect x="52" y="56" width="76" height="42" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+        <circle cx="73" cy="74" r="8" fill="#38bdf8" stroke="#334155" stroke-width="2.5"/>
+        <circle cx="105" cy="74" r="8" fill="#38bdf8" stroke="#334155" stroke-width="2.5"/>
+        <rect x="144" y="42" width="14" height="56" rx="2" fill="#f59e0b" stroke="#334155" stroke-width="2.5"/>
+        <line x1="90" y1="18" x2="90" y2="56" stroke="#334155" stroke-width="3"/>
+        <polygon points="90,18 114,25 90,32" fill="#ef4444"/>
+        <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`,
+
+      // 4: 木造風格近海漁船（水藍遮陽棚＋黃旗）
+      `<svg viewBox="0 0 220 170" width="204" height="158">
+        <path d="M14 108 L206 106 L186 144 L38 144 Z" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+        <path d="M22 100 L198 98 L198 106 L22 108 Z" fill="#06b6d4"/>
+        <rect x="54" y="64" width="84" height="35" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>
+        <rect x="65" y="72" width="24" height="15" rx="2" fill="#38bdf8"/>
+        <rect x="101" y="72" width="24" height="15" rx="2" fill="#38bdf8"/>
+        <path d="M44 64 L148 64 L138 52 L54 52 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.5"/>
+        <line x1="162" y1="26" x2="162" y2="99" stroke="#78350f" stroke-width="3"/>
+        <polygon points="162,26 184,32 162,38" fill="#facc15"/>
+        <path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>`
+    ];
+
+    boatPanel.innerHTML = boats[Math.abs(styleIdx) % boats.length];
   }
 
   // 讀取已記憶的「你的年齡」
@@ -1286,6 +1366,7 @@
       doorPanel.className = "door-panel";
       if (homeDetails) homeDetails.style.display = "none";
       if (dormDetails) dormDetails.style.display = "none";
+      renderBoat(pickBoatStyle());
       boatPanel.style.display = "block";
     } else if (scene === "factory") {
       btn.textContent = "✊ 敲門";
