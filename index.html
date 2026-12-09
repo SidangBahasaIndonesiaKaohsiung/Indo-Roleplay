@@ -635,20 +635,9 @@
   ];
 
   const STAY_DURATIONS = [
-    "來台灣剛滿幾個月，還在適應生活與環境",
-    "來台灣已經好幾年了，日常起居算熟悉",
-    "來台灣非常久了，對台灣生活與人情很熟"
-  ];
-
-  const HOBBIES = [
-    "喜歡聽印尼流行歌或唱卡拉OK",
-    "喜歡研究家鄉料理與做點心",
-    "空閒時喜歡滑手機看短影片、追劇",
-    "喜歡跟家人視訊聊天、分享近況",
-    "喜歡在附近散步吹風、看看街景",
-    "喜歡看足球或運動節目",
-    "喜歡種點小植物或整理東西",
-    "喜歡喝咖啡、聊聊天放鬆心情"
+    "來台灣剛滿幾個月",
+    "來台灣已經好幾年了",
+    "來台灣非常久了"
   ];
 
   function pickWeighted(items) {
@@ -742,14 +731,6 @@
     ]);
   }
 
-  function buildEducation() {
-    return pickWeighted([
-      { value: "中小學／基礎教育程度", weight: 55 },
-      { value: "高中職程度", weight: 37 },
-      { value: "受過高等教育（大學程度）", weight: 8 }
-    ]);
-  }
-
   function getSuggestedCallForAI(scene, ageBand) {
     const isFemale = scene === "caregiver";
     if (ageBand.startsWith("20多歲")) return isFemale ? "Mbak" : "Mas";
@@ -763,28 +744,22 @@
     const ageBand = pickRandom(AGE_BANDS);
     const { marital, kids } = buildMaritalAndKids(ageBand);
     const religion = buildReligion(scene);
-    const education = buildEducation();
     const stay = pickRandom(STAY_DURATIONS);
-    const hobby = pickRandom(HOBBIES);
     const callHint = getSuggestedCallForAI(scene, ageBand);
 
     const hasSongkok =
       (scene === "factory" || scene === "port") &&
       religion === "穆斯林" &&
       Math.random() < 0.25;
-    const songkokNote = hasSongkok
-      ? "頭上戴著印尼穆斯林傳統黑色無簷帽（Songkok / Peci）。"
-      : "";
 
-    let text = "";
-    if (scene === "factory") {
-      text = `【工廠宿舍・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在宿舍附近活動或休息時遇到你。${songkokNote}`;
-    } else if (scene === "port") {
-      text = `【漁港・漁船・男性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛在碼頭邊或船邊休息時遇到你。${songkokNote}`;
-    } else {
-      text = `【居家看護・女性・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻狀況為${marital}，${kids}。學歷為${education}，${stay}。平時${hobby}，剛忙完家務或照顧長輩空檔在門口遇到你。`;
-    }
-    return { text, religion, hasSongkok };
+    let sceneLabel = "居家看護・女性";
+    if (scene === "factory") sceneLabel = "工廠宿舍・男性";
+    else if (scene === "port") sceneLabel = "漁港・漁船・男性";
+
+    const displayText = `【${sceneLabel}・${ageBand}・${religion}】建議稱呼：${callHint}`;
+    const aiText = `【${sceneLabel}・${ageBand}・${religion}】（建議稱呼對方：${callHint}）婚姻：${marital}，${kids}。${stay}。`;
+
+    return { displayText, aiText, religion, hasSongkok };
   }
 
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2256,8 +2231,8 @@
     setTimeout(() => {
       if (mySession !== currentSessionId) return;
 
-      currentPersona = personaData.text;
-      document.getElementById("personaDetail").textContent = currentPersona;
+      currentPersona = personaData.aiText;
+      document.getElementById("personaDetail").textContent = personaData.displayText;
 
       chatHistory = [];
       document.getElementById("messages").innerHTML = "";
