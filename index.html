@@ -23,13 +23,13 @@
     }
     header h1 { margin: 0; font-size: 1.15rem; }
 
-    /* 上方控制列：程度（左）・你的年齡（中）・下一家（右） */
+    /* 上方控制列：程度・你的年齡・宗教・下一家（4個並排） */
     .controls {
-      padding: 8px 12px; background: #e5e7eb; display: flex; gap: 8px;
+      padding: 8px 8px; background: #e5e7eb; display: flex; gap: 5px;
       align-items: center; justify-content: space-between; flex-shrink: 0;
     }
     select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; color: #1f2937; }
-    .controls select, .controls button { height: 36px; padding: 0 10px; }
+    .controls select, .controls button { height: 36px; padding: 0 6px; font-size: 0.84rem; min-width: 0; white-space: nowrap; }
     #ageSelect:invalid { color: #6b7280; }
 
     @keyframes ageShake {
@@ -198,6 +198,12 @@
       <option value="senior">50歲以上</option>
     </select>
 
+    <select id="religionSelect" aria-label="對方宗教">
+      <option value="random" selected>隨機</option>
+      <option value="muslim">穆斯林</option>
+      <option value="christian">基督徒</option>
+    </select>
+
     <button type="button" onclick="resetToDoor()">下一家 ➔</button>
   </div>
 
@@ -281,7 +287,7 @@
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
   const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
 
-  // ページ読み込み時は必ず最上部から表示する
+  // 頁面載入時一律從最頂端開始顯示
   if ("scrollRestoration" in history) {
     history.scrollRestoration = "manual";
   }
@@ -393,24 +399,27 @@
   }
 
   function buildReligion(scene) {
+    const religionSelect = document.getElementById("religionSelect");
+    const selected = religionSelect ? religionSelect.value : "random";
+
+    if (selected === "muslim") return "穆斯林";
+    if (selected === "christian") return "基督徒";
+
     if (scene === "factory") {
       return pickWeighted([
-        { value: "穆斯林", weight: 72 },
-        { value: "基督徒", weight: 22 },
-        { value: "佛教徒", weight: 6 }
+        { value: "穆斯林", weight: 77 },
+        { value: "基督徒", weight: 23 }
       ]);
     }
     if (scene === "port") {
       return pickWeighted([
-        { value: "基督徒", weight: 65 },
-        { value: "穆斯林", weight: 28 },
-        { value: "佛教徒", weight: 7 }
+        { value: "基督徒", weight: 70 },
+        { value: "穆斯林", weight: 30 }
       ]);
     }
     return pickWeighted([
-      { value: "穆斯林", weight: 55 },
-      { value: "基督徒", weight: 37 },
-      { value: "佛教徒", weight: 8 }
+      { value: "穆斯林", weight: 60 },
+      { value: "基督徒", weight: 40 }
     ]);
   }
 
@@ -472,7 +481,7 @@
   let cachedVoices = [];
   let audioCtx = null;
 
-  // 記憶していた「你的年齡」を読み込む
+  // 讀取已記憶的「你的年齡」
   const ageSelectEl = document.getElementById("ageSelect");
   try {
     const savedAge = localStorage.getItem(AGE_STORAGE_KEY);
@@ -538,7 +547,7 @@
     } catch (e) {}
   }
 
-  // iPhone (iOS) 向けにタップ操作のタイミングで音声出力を事前アンロック
+  // 針對 iPhone (iOS) 於點擊當下預先解鎖語音播放
   function unlockSpeechOnTap() {
     unlockAudioContext();
     if (isIOS && "speechSynthesis" in window) {
@@ -951,7 +960,7 @@
       uttr.lang = "id-ID";
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
 
-      // 宿舎・漁港は男性の声、居家看護は女性の声に設定
+      // 宿舍・漁港使用男聲，居家看護使用女聲
       const isMaleScene = currentScene === "factory" || currentScene === "port";
       const { voice, matchedGender } = pickIndonesianVoice(isMaleScene);
       if (voice) {
