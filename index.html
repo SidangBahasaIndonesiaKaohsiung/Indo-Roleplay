@@ -1250,14 +1250,17 @@
     } catch (e) {}
   }
 
-  function unlockSpeechOnTap() {
+  function unlockSpeechOnTap(force = false) {
     setAudioSessionType("playback");
     unlockAudioContext();
-    if (isIOS && "speechSynthesis" in window && !isSpeechUnlocked) {
+    if (isIOS && "speechSynthesis" in window && (force || !isSpeechUnlocked)) {
       try {
         if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
           const silent = new SpeechSynthesisUtterance(" ");
-          silent.lang = "id-ID";
+          const isMaleScene = currentScene === "factory" || currentScene === "port";
+          const { voice } = pickIndonesianVoice(isMaleScene);
+          silent.lang = (voice && voice.lang) ? voice.lang : "id-ID";
+          if (voice) silent.voice = voice;
           silent.volume = 0;
           silent.rate = 10;
           silent.onstart = () => { isSpeechUnlocked = true; };
@@ -2187,7 +2190,7 @@
     if (actionBtn) actionBtn.disabled = true;
 
     warmupGas(true);
-    unlockSpeechOnTap();
+    unlockSpeechOnTap(true);
     currentSessionId++;
     const mySession = currentSessionId;
 
