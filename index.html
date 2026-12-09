@@ -1250,19 +1250,16 @@
     } catch (e) {}
   }
 
-  function unlockSpeechOnTap(force = false) {
+  function unlockSpeechOnTap() {
     setAudioSessionType("playback");
     unlockAudioContext();
-    if (isIOS && "speechSynthesis" in window && (force || !isSpeechUnlocked)) {
+    if (isIOS && "speechSynthesis" in window && !isSpeechUnlocked) {
       try {
         if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
           const silent = new SpeechSynthesisUtterance(" ");
-          const isMaleScene = currentScene === "factory" || currentScene === "port";
-          const { voice } = pickIndonesianVoice(isMaleScene);
-          silent.lang = (voice && voice.lang) ? voice.lang : "id-ID";
-          if (voice) silent.voice = voice;
+          silent.lang = "id-ID";
           silent.volume = 0;
-          silent.rate = 10;
+          silent.rate = 1;
           silent.onstart = () => { isSpeechUnlocked = true; };
           silent.onend = () => { isSpeechUnlocked = true; };
           window.speechSynthesis.speak(silent);
@@ -1285,6 +1282,13 @@
   function getVoiceQualityScore(v) {
     const info = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
     let score = 0;
+    if (isIOS) {
+      if (info.includes("enhanced") || info.includes("premium") || info.includes("siri") || info.includes("拡張") || info.includes("高品質")) {
+        score -= 30;
+      }
+      if (info.includes("compact")) score += 10;
+      return score;
+    }
     if (info.includes("premium") || info.includes("neural") || info.includes("natural")) score += 40;
     if (info.includes("enhanced") || info.includes("拡張") || info.includes("高品質")) score += 30;
     if (info.includes("siri")) score += 25;
@@ -2190,7 +2194,8 @@
     if (actionBtn) actionBtn.disabled = true;
 
     warmupGas(true);
-    unlockSpeechOnTap(true);
+    unlockSpeechOnTap();
+    
     currentSessionId++;
     const mySession = currentSessionId;
 
