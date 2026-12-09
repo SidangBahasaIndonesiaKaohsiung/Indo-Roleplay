@@ -13,11 +13,13 @@
 
     /* 上方控制列：程度（左）・你的年齡（中）・下一家（右） */
     .controls {
-      padding: 8px 10px; background: #e5e7eb; display: flex; gap: 6px;
-      align-items: center; justify-content: space-between; flex-shrink: 0; flex-wrap: wrap;
+      padding: 8px 12px; background: #e5e7eb; display: flex; gap: 8px;
+      align-items: center; justify-content: space-between; flex-shrink: 0;
     }
-    .control-item { display: flex; align-items: center; gap: 3px; font-size: 0.84rem; white-space: nowrap; }
-    select, button { padding: 6px 7px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.84rem; cursor: pointer; background: #fff; }
+    select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; color: #1f2937; }
+    .controls select, .controls button { height: 36px; padding: 0 10px; }
+    #ageSelect:invalid { color: #6b7280; }
+    #ageSelect.needs-age { border: 2px solid #ef4444; background: #fef2f2; color: #b91c1c; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
 
@@ -131,22 +133,17 @@
   </header>
 
   <div class="controls">
-    <div class="control-item">
-      <label for="levelSelect">程度：</label>
-      <select id="levelSelect">
-        <option value="beginner">初級</option>
-        <option value="intermediate">中級</option>
-      </select>
-    </div>
+    <select id="levelSelect" aria-label="程度">
+      <option value="beginner" selected>初級</option>
+      <option value="intermediate">中級</option>
+    </select>
 
-    <div class="control-item">
-      <label for="ageSelect">你的年齡：</label>
-      <select id="ageSelect">
-        <option value="young">20多歲以下</option>
-        <option value="middle" selected>30～40多歲</option>
-        <option value="senior">50歲以上</option>
-      </select>
-    </div>
+    <select id="ageSelect" aria-label="你的年齡" required>
+      <option value="" selected disabled>你的年齡</option>
+      <option value="young">20多歲以下</option>
+      <option value="middle">30～40多歲</option>
+      <option value="senior">50歲以上</option>
+    </select>
 
     <button type="button" onclick="resetToDoor()">下一家 ➔</button>
   </div>
@@ -387,6 +384,10 @@
   let currentSessionId = 0;
   let speechWatchTimer = null;
   let cachedVoices = [];
+
+  document.getElementById("ageSelect").addEventListener("change", function () {
+    this.classList.remove("needs-age");
+  });
 
   function loadVoices() {
     if ("speechSynthesis" in window) {
@@ -761,6 +762,16 @@
   }
 
   async function triggerSceneAction() {
+    const ageSelect = document.getElementById("ageSelect");
+    if (!ageSelect || !ageSelect.value) {
+      if (ageSelect) {
+        ageSelect.classList.add("needs-age");
+        ageSelect.focus();
+      }
+      alert("請先在上方選擇「你的年齡」！");
+      return;
+    }
+
     currentSessionId++;
     const mySession = currentSessionId;
 
@@ -894,12 +905,22 @@
   }
 
   async function callGeminiViaGas(historyToSend, mySession) {
+    const ageSelect = document.getElementById("ageSelect");
+    const visitorAge = ageSelect ? ageSelect.value : "";
+    if (!visitorAge) {
+      if (ageSelect) {
+        ageSelect.classList.add("needs-age");
+        ageSelect.focus();
+      }
+      alert("請先在上方選擇「你的年齡」！");
+      return;
+    }
+
     isWaiting = true;
     pauseRecognition();
     updateMicUI();
 
     const level = document.getElementById("levelSelect").value;
-    const visitorAge = document.getElementById("ageSelect").value;
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
     try {
