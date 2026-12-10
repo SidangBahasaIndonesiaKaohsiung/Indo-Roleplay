@@ -1176,7 +1176,6 @@
     let accumulated = appendMode ? String(feedbackEl.dataset.spoken || "").trim() : "";
     let currentSeg = "";
     let isDone = false;
-    let autoRestartCount = 0;
 
     const finalizeCheck = () => {
       if (isDone) return;
@@ -1212,7 +1211,7 @@
       const rec = new SpeechRecognitionAPI();
       rec.lang = "id-ID"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
       activePracticeRec = rec;
-      resetSilenceWatch(accumulated ? 3500 : 8000);
+      resetSilenceWatch(6000);
 
       rec.onresult = (event) => {
         if (activePracticeRec !== rec || isDone) return;
@@ -1221,11 +1220,11 @@
         currentSeg = seg.trim();
         const liveText = [accumulated, currentSeg].filter(Boolean).join(" ").trim();
         if (liveText) feedbackEl.innerHTML = `<div class="pron-heard">🎤 聽到：${escapeHtml(liveText)}</div>`;
-        resetSilenceWatch(3500);
+        resetSilenceWatch(6000);
       };
       rec.onerror = (event) => {
         if (activePracticeRec !== rec || isDone) return;
-        if ((accumulated || currentSeg) && (event.error === "no-speech" || autoRestartCount > 0)) {
+        if (accumulated || currentSeg) {
           stopPracticeSpeechCheck(true);
           return;
         }
@@ -1246,8 +1245,7 @@
           currentSeg = "";
         }
         activePracticeRec = null;
-        if (accumulated && autoRestartCount < 3 && activePracticeSpeechBtn === btnEl) {
-          autoRestartCount++;
+        if (activePracticeSpeechBtn === btnEl) {
           practiceRestartTimer = setTimeout(launchRecognizer, 180);
         } else {
           stopPracticeSpeechCheck(true);
