@@ -376,22 +376,69 @@
     }
 
     /* 加大型「敲門 / 呼叫」按鈕（直接立在前景地面或海面上） */
+    /* 加大型「敲門 / 呼叫」按鈕：3つとも同じ立体感＆沈み込み */
     .btn-action {
       position: absolute; left: 50%; transform: translateX(-50%); bottom: 35px;
       width: calc(100% - 36px); max-width: 360px; z-index: 10;
-      background: #b45309; color: #fff;
-      border: 2px solid rgba(255, 255, 255, 0.55);
-      font-weight: bold; font-size: 1.26rem; padding: 15px 20px; border-radius: 14px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-      transition: background 0.15s, transform 0.1s;
+      background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      font-weight: bold; font-size: 1.26rem; padding: 15px 20px; border-radius: 16px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        0 4px 0 #78350f,
+        0 10px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
     }
-    .btn-action:hover:not(:disabled) { background: #92400e; }
-    .btn-action:active:not(:disabled) { transform: translateX(-50%) scale(0.98); }
+    .btn-action:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn-action:active:not(:disabled) {
+      transform: translateX(-50%) translateY(4px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 0 0 #78350f,
+        0 3px 8px rgba(0, 0, 0, 0.24);
+    }
     .btn-action:disabled { opacity: 0.72; cursor: not-allowed; }
-    .btn-action.call-mode { background: #0284c7; }
-    .btn-action.call-mode:hover:not(:disabled) { background: #0369a1; }
-    .btn-action.factory-mode { background: #15803d; }
-    .btn-action.factory-mode:hover:not(:disabled) { background: #166534; }
+
+    /* 漁港：呼叫（水色） */
+    .btn-action.call-mode {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 4px 0 #0369a1,
+        0 10px 20px rgba(2, 132, 199, 0.32);
+    }
+    .btn-action.call-mode:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn-action.call-mode:active:not(:disabled) {
+      transform: translateX(-50%) translateY(4px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 0 0 #0369a1,
+        0 3px 8px rgba(2, 132, 199, 0.25);
+    }
+
+    /* 工廠宿舍：敲門（緑色） */
+    .btn-action.factory-mode {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        0 4px 0 #14532d,
+        0 10px 20px rgba(21, 128, 61, 0.32);
+    }
+    .btn-action.factory-mode:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn-action.factory-mode:active:not(:disabled) {
+      transform: translateX(-50%) translateY(4px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 0 0 #14532d,
+        0 3px 8px rgba(21, 128, 61, 0.25);
+    }
 
     /* 3個場景按鈕：畫面最下方 */
     .scene-picker {
