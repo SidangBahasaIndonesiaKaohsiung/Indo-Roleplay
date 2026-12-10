@@ -631,22 +631,16 @@
     <div class="voice-preview" id="voicePreview" style="display:none;"></div>
 
     <!-- 最下方：預設為大麥克風按鈕，點 ⌨️ 切換文字輸入；右側為「下一家」 -->
-    <div class="bottom-dock">
+   <div class="bottom-dock">
       <div class="voice-dock" id="voiceDock">
         <button type="button" class="big-mic-btn" id="micBtn" onclick="toggleVoiceInput()">
           🎤 按一下開始說話
         </button>
         <button type="button" class="switch-kb-btn" onclick="switchToKeyboardMode()" title="改用鍵盤輸入" aria-label="改用鍵盤輸入">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
-            <line x1="6" y1="9" x2="6.01" y2="9"></line>
-            <line x1="10" y1="9" x2="10.01" y2="9"></line>
-            <line x1="14" y1="9" x2="14.01" y2="9"></line>
-            <line x1="18" y1="9" x2="18.01" y2="9"></line>
-            <line x1="7" y1="12.5" x2="7.01" y2="12.5"></line>
-            <line x1="12" y1="12.5" x2="12.01" y2="12.5"></line>
-            <line x1="17" y1="12.5" x2="17.01" y2="12.5"></line>
-            <line x1="8" y1="16" x2="16" y2="16"></line>
+          <svg width="30" height="26" viewBox="0 0 32 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="1.5" y="2" width="29" height="22" rx="4.5" stroke="currentColor" stroke-width="2.1"/>
+            <text x="16" y="16.5" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" letter-spacing="0.4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">ABC</text>
+            <line x1="8.5" y1="20.5" x2="23.5" y2="20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
           </svg>
         </button>
         <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家" aria-label="下一家">
@@ -661,16 +655,10 @@
         <input type="text" id="userInput" placeholder="輸入印尼語..." autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
         <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
         <button type="button" class="switch-kb-btn" onclick="switchToVoiceMode()" title="切回語音按鈕" aria-label="切回語音按鈕">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="5" width="20" height="14" rx="3"></rect>
-            <line x1="6" y1="9" x2="6.01" y2="9"></line>
-            <line x1="10" y1="9" x2="10.01" y2="9"></line>
-            <line x1="14" y1="9" x2="14.01" y2="9"></line>
-            <line x1="18" y1="9" x2="18.01" y2="9"></line>
-            <line x1="7" y1="12.5" x2="7.01" y2="12.5"></line>
-            <line x1="12" y1="12.5" x2="12.01" y2="12.5"></line>
-            <line x1="17" y1="12.5" x2="17.01" y2="12.5"></line>
-            <line x1="8" y1="16" x2="16" y2="16"></line>
+          <svg width="28" height="24" viewBox="0 0 32 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="1.5" y="2" width="29" height="22" rx="4.5" stroke="currentColor" stroke-width="2.1"/>
+            <text x="16" y="16.5" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="800" letter-spacing="0.4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">ABC</text>
+            <line x1="8.5" y1="20.5" x2="23.5" y2="20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
           </svg>
         </button>
         <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家" aria-label="下一家">
