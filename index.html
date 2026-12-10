@@ -492,8 +492,9 @@
     .retry-btn { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; background: #fff; border: 1px solid #fca5a5; color: #991b1b; border-radius: 6px; cursor: pointer; display: inline-block; }
 
     .ai-tools { margin-top: 6px; display: flex; gap: 6px; align-items: center; }
-    .tool-btn { background: #f8fafc; border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 8px; font-size: 0.82rem; color: #374151; cursor: pointer; }
+    .tool-btn { background: #f8fafc; border: 1px solid #d1d5db; border-radius: 6px; padding: 3px 9px; font-size: 0.84rem; color: #374151; cursor: pointer; }
     .tool-btn:hover { background: #e2e8f0; }
+    .tool-btn.is-playing { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; font-weight: bold; }
     .tool-btn.is-paused { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: bold; }
     .trans-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 0.9rem; color: #4b5563; }
 
@@ -919,6 +920,9 @@
   let activeSpeakText = "";
   let currentSpeakOffset = 0;
   let lastBoundaryCharIndex = 0;
+  let currentSpeakToken = 0;
+  let speakStartedAt = 0;
+  let speakRate = 1.0;
   let wantMicOn = false;
   let recognition = null;
   let isListening = false;
@@ -943,31 +947,45 @@
   let isGrammarCheckOn = false;
   let lastGasTouchTime = 0;
 
-  async function fetchGasWithTimeout(payloadObj, timeoutMs = 20000) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+  async function fetchGasWithTimeout(payloadObj, timeoutMs = 24000, retryOnQuickNetErr = true) {
+    const attempt = async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        lastGasTouchTime = Date.now();
+        const res = await fetch(GAS_URL, {
+          method: "POST",
+          body: JSON.stringify(payloadObj),
+          signal: controller.signal
+        });
+        return await res.json();
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("連線逾時，請檢查網路後再試");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const start = Date.now();
     try {
-      lastGasTouchTime = Date.now();
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify(payloadObj),
-        signal: controller.signal
-      });
-      return await res.json();
+      return await attempt();
     } catch (err) {
-      if (err && err.name === "AbortError") {
-        throw new Error("連線逾時，請檢查網路後再試");
+      const isTimeout = err && String(err.message || "").includes("逾時");
+      if (retryOnQuickNetErr && !isTimeout && (Date.now() - start) < 6000) {
+        await new Promise(r => setTimeout(r, 450));
+        return await attempt();
       }
       throw err;
-    } finally {
-      clearTimeout(timer);
     }
   }
 
   function warmupGas(force = false) {
     const now = Date.now();
     if (!force && now - lastGasTouchTime < 120000) return;
-    fetchGasWithTimeout({ action: "ping" }, 8000).catch(() => {});
+    fetchGasWithTimeout({ action: "ping" }, 8000, false).catch(() => {});
   }
 
   try {
@@ -2310,15 +2328,17 @@
   function resetActiveSpeakBtn() {
     if (activeSpeakBtn) {
       activeSpeakBtn.textContent = "🔊 朗讀";
-      activeSpeakBtn.classList.remove("is-paused");
+      activeSpeakBtn.classList.remove("is-playing", "is-paused");
     }
     activeSpeakBtn = null;
     activeSpeakText = "";
     currentSpeakOffset = 0;
     lastBoundaryCharIndex = 0;
+    speakStartedAt = 0;
   }
 
   function stopSpeaking(shouldCancel = true) {
+    currentSpeakToken++;
     isSpeaking = false;
     isPausedSpeech = false;
     resetActiveSpeakBtn();
@@ -2335,11 +2355,25 @@
     }
   }
 
+  function snapToWordBoundary(text, pos) {
+    if (pos <= 0) return 0;
+    if (pos >= text.length) return text.length;
+    if (/\s/.test(text.charAt(pos))) {
+      while (pos < text.length && /\s/.test(text.charAt(pos))) pos++;
+      return pos;
+    }
+    let back = pos;
+    while (back > 0 && !/\s/.test(text.charAt(back - 1))) back--;
+    return back;
+  }
+
   function handleSpeakButtonClick(text, btnEl) {
     const cleanText = String(text || "").trim();
     if (!cleanText) return;
 
-    // 同一顆朗讀按鈕：播放中 -> 暫停；暫停中 -> 繼續播放
+    unlockSpeechOnTap();
+
+    // 同一顆朗讀按鈕：播放中 -> 一時停止；一時停止中 -> 繼續播放
     if (activeSpeakBtn === btnEl && activeSpeakText === cleanText) {
       if (isSpeaking && !isPausedSpeech) {
         pauseCurrentSpeech();
@@ -2357,26 +2391,43 @@
 
   function pauseCurrentSpeech() {
     if (!isSpeaking || isPausedSpeech) return;
+
+    // 先記住目前唸到的位置（優先用 onboundary，若瀏覽器沒觸發則以経過時間推算）
+    let pausedAt = lastBoundaryCharIndex;
+    if (pausedAt <= currentSpeakOffset + 1 && speakStartedAt > 0) {
+      const elapsedSec = Math.max(0, (Date.now() - speakStartedAt) / 1000);
+      const estChars = Math.floor(elapsedSec * (12.5 * speakRate));
+      pausedAt = snapToWordBoundary(activeSpeakText, Math.min(currentSpeakOffset + estChars, activeSpeakText.length));
+    }
+
+    // 若幾乎已唸完最後一個字，直接視為結束
+    if (pausedAt >= activeSpeakText.length - 2) {
+      stopSpeaking(true);
+      updateMicUI();
+      return;
+    }
+
+    currentSpeakToken++;
     isSpeaking = false;
     isPausedSpeech = true;
+    lastBoundaryCharIndex = pausedAt;
+
     if (speechWatchTimer) {
       clearInterval(speechWatchTimer);
       speechWatchTimer = null;
     }
+
     if (activeSpeakBtn) {
-      activeSpeakBtn.textContent = "⏸ 暫停";
+      activeSpeakBtn.textContent = "▶ 繼續";
+      activeSpeakBtn.classList.remove("is-playing");
       activeSpeakBtn.classList.add("is-paused");
     }
     updateMicUI();
 
+    // iOS Safari / PC Chrome ともに pause() が効かない環境が多いため cancel() で確実に即時停止
     if ("speechSynthesis" in window) {
       try {
-        if (isIOS) {
-          // iOS Safari 的 pause() 常不穩定，改為 cancel 並記住目前唸到的字數位置
-          window.speechSynthesis.cancel();
-        } else {
-          window.speechSynthesis.pause();
-        }
+        window.speechSynthesis.cancel();
       } catch (e) {}
     }
   }
@@ -2385,66 +2436,49 @@
     if (!isPausedSpeech || !activeSpeakText) return;
     const targetBtn = activeSpeakBtn;
     const fullText = activeSpeakText;
+    const resumeIndex = Math.max(0, Math.min(lastBoundaryCharIndex, fullText.length));
 
-    if (!isIOS && "speechSynthesis" in window && window.speechSynthesis.paused) {
-      isPausedSpeech = false;
-      isSpeaking = true;
-      if (targetBtn) {
-        targetBtn.textContent = "🔊 朗讀";
-        targetBtn.classList.remove("is-paused");
-      }
-      updateMicUI();
-      try {
-        window.speechSynthesis.resume();
-        startSpeechWatchdog(() => {
-          if (!isSpeaking) return;
-          isSpeaking = false;
-          isPausedSpeech = false;
-          resetActiveSpeakBtn();
-          if (speechWatchTimer) {
-            clearInterval(speechWatchTimer);
-            speechWatchTimer = null;
-          }
-          updateMicUI();
-          if (!isIOS && wantMicOn && !isWaiting) {
-            startRecognitionIfWanted();
-          }
-        }, true);
-        return;
-      } catch (e) {}
-    }
-
-    // 從暫停的位置繼續往後念（iOS 或無法直接 resume 時）
-    const resumeIndex = Math.min(lastBoundaryCharIndex, fullText.length);
     if (resumeIndex >= fullText.length - 1) {
-      resetActiveSpeakBtn();
+      stopSpeaking(true);
+      updateMicUI();
       return;
     }
+
     speakIndonesian(fullText, true, targetBtn, resumeIndex);
   }
 
-  function startSpeechWatchdog(finishCallback, alreadyStarted = false) {
+  function startSpeechWatchdog(token, finishCallback) {
     if (speechWatchTimer) {
       clearInterval(speechWatchTimer);
       speechWatchTimer = null;
     }
     let elapsed = 0;
-    let startedOnce = alreadyStarted;
+    let startedOnce = false;
+    let inactiveStreak = 0;
     speechWatchTimer = setInterval(() => {
-      if (!isSpeaking || isPausedSpeech) return;
-      elapsed += 300;
+      if (token !== currentSpeakToken || !isSpeaking || isPausedSpeech) {
+        clearInterval(speechWatchTimer);
+        speechWatchTimer = null;
+        return;
+      }
+      elapsed += 350;
       const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
 
       if (activeNow) {
         startedOnce = true;
+        inactiveStreak = 0;
+      } else {
+        inactiveStreak++;
       }
 
-      if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
+      if (startedOnce && inactiveStreak >= 3) {
         finishCallback();
-      } else if (elapsed > 25000) {
+      } else if (!startedOnce && elapsed >= 2200 && !activeNow) {
+        finishCallback();
+      } else if (elapsed > 28000) {
         finishCallback();
       }
-    }, 300);
+    }, 350);
   }
 
   function speakIndonesian(text, fromUserTap = false, btnEl = null, startIndex = 0) {
@@ -2477,14 +2511,18 @@
       stopSpeaking(false);
     }
 
+    const myToken = ++currentSpeakToken;
     activeSpeakBtn = btnEl;
     activeSpeakText = fullSpeakText;
     currentSpeakOffset = safeStart;
     lastBoundaryCharIndex = safeStart;
+    speakRate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
+    speakStartedAt = Date.now();
 
     if (activeSpeakBtn) {
-      activeSpeakBtn.textContent = "🔊 朗讀";
+      activeSpeakBtn.textContent = "⏸ 暫停";
       activeSpeakBtn.classList.remove("is-paused");
+      activeSpeakBtn.classList.add("is-playing");
     }
 
     isSpeaking = true;
@@ -2493,7 +2531,7 @@
     updateMicUI();
 
     const runSpeak = () => {
-      if (!isSpeaking || isPausedSpeech) return;
+      if (myToken !== currentSpeakToken || !isSpeaking || isPausedSpeech) return;
 
       try {
         if (window.speechSynthesis.paused) {
@@ -2504,7 +2542,7 @@
       const uttr = new SpeechSynthesisUtterance(sliceToSpeak);
       uttr.lang = "id-ID";
       uttr.volume = 1;
-      uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
+      uttr.rate = speakRate;
 
       const isMaleScene = currentScene === "factory" || currentScene === "port";
       const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
@@ -2521,6 +2559,7 @@
       uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
 
       const finishSpeech = () => {
+        if (myToken !== currentSpeakToken) return;
         if (isPausedSpeech) return;
         if (!isSpeaking) return;
         isSpeaking = false;
@@ -2537,16 +2576,19 @@
       };
 
       uttr.onstart = () => {
+        if (myToken !== currentSpeakToken) return;
         isSpeechUnlocked = true;
+        speakStartedAt = Date.now();
       };
       uttr.onboundary = (event) => {
+        if (myToken !== currentSpeakToken) return;
         if (typeof event.charIndex === "number") {
           lastBoundaryCharIndex = currentSpeakOffset + event.charIndex;
         }
       };
       uttr.onend = finishSpeech;
       uttr.onerror = () => {
-        if (isPausedSpeech) return;
+        if (myToken !== currentSpeakToken || isPausedSpeech) return;
         finishSpeech();
       };
 
@@ -2557,7 +2599,7 @@
         return;
       }
 
-      startSpeechWatchdog(finishSpeech, false);
+      startSpeechWatchdog(myToken, finishSpeech);
     };
 
     if (fromUserTap && !wasSpeaking) {
@@ -2712,7 +2754,7 @@
       const transBtn = document.createElement("button");
       transBtn.type = "button";
       transBtn.className = "tool-btn";
-      transBtn.textContent = "🈳 翻譯";
+      transBtn.textContent = "🌐 翻譯";
       let transBox = null;
       let isTranslating = false;
 
@@ -2738,12 +2780,12 @@
             transBox.className = "trans-box";
             transBox.textContent = data.translation;
             div.appendChild(transBox);
-            transBtn.textContent = "🈳 翻譯";
+            transBtn.textContent = "🌐 翻譯";
           } else {
-            transBtn.textContent = "🈳 重試翻譯";
+            transBtn.textContent = "🌐 重試翻譯";
           }
         } catch (e) {
-          transBtn.textContent = "🈳 重試翻譯";
+          transBtn.textContent = "🌐 重試翻譯";
         } finally {
           isTranslating = false;
         }
@@ -2818,7 +2860,7 @@
         persona: currentPersona,
         level: level,
         visitorAge: visitorAge
-      }, 22000);
+      }, 24000);
 
       if (mySession !== currentSessionId) {
         loadingEl.remove();
