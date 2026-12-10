@@ -38,7 +38,7 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     }
 
-    /* 上方控制列：程度・你的年齡・宗教・語順提示（4個等寬並排） */
+    /* 上方控制列：程度・你的年齡・宗教・語順修正（4個等寬並排） */
     .controls {
       padding: 8px 8px; background: #e5e7eb;
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
@@ -494,6 +494,7 @@
     .ai-tools { margin-top: 6px; display: flex; gap: 6px; align-items: center; }
     .tool-btn { background: #f8fafc; border: 1px solid #d1d5db; border-radius: 6px; padding: 2px 8px; font-size: 0.82rem; color: #374151; cursor: pointer; }
     .tool-btn:hover { background: #e2e8f0; }
+    .tool-btn.is-paused { background: #fef3c7; border-color: #f59e0b; color: #92400e; font-weight: bold; }
     .trans-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #d1d5db; font-size: 0.9rem; color: #4b5563; }
 
     /* 語音即時預覽列＋底部大麥克風按鈕區 */
@@ -637,7 +638,7 @@
       <option value="christian">基督徒</option>
     </select>
 
-    <button type="button" class="grammar-toggle is-on" id="grammarToggleBtn" onclick="toggleGrammarCheck()">語順：開</button>
+    <button type="button" class="grammar-toggle is-off" id="grammarToggleBtn" onclick="toggleGrammarCheck()">語順修正：關</button>
   </div>
 
   <!-- 門口／船隻畫面 -->
@@ -913,6 +914,11 @@
   let chatHistory = [];
   let isWaiting = false;
   let isSpeaking = false;
+  let isPausedSpeech = false;
+  let activeSpeakBtn = null;
+  let activeSpeakText = "";
+  let currentSpeakOffset = 0;
+  let lastBoundaryCharIndex = 0;
   let wantMicOn = false;
   let recognition = null;
   let isListening = false;
@@ -934,7 +940,7 @@
   let lastPortBgStyle = -1;
   let micPermissionState = "unknown";
   let hasWarnedNoIdVoice = false;
-  let isGrammarCheckOn = true;
+  let isGrammarCheckOn = false;
   let lastGasTouchTime = 0;
 
   function warmupGas(force = false) {
@@ -949,7 +955,7 @@
 
   try {
     const savedGrammar = localStorage.getItem(GRAMMAR_STORAGE_KEY);
-    if (savedGrammar === "0") isGrammarCheckOn = false;
+    if (savedGrammar === "1") isGrammarCheckOn = true;
   } catch (e) {}
 
   function updateGrammarToggleUI() {
@@ -957,10 +963,10 @@
     if (!btn) return;
     if (isGrammarCheckOn) {
       btn.className = "grammar-toggle is-on";
-      btn.textContent = "語順：開";
+      btn.textContent = "語順修正：開";
     } else {
       btn.className = "grammar-toggle is-off";
-      btn.textContent = "語順：關";
+      btn.textContent = "語順修正：關";
     }
   }
 
@@ -2268,7 +2274,7 @@
     } else {
       if (isWaiting) return;
       unlockSpeechOnTap();
-      const wasSpeakingNow = isSpeaking || ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
+      const wasSpeakingNow = isSpeaking || isPausedSpeech || ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
       wantMicOn = true;
       stopSpeaking(true);
       updateMicUI();
@@ -2284,24 +2290,156 @@
     }
   }
 
+  function resetActiveSpeakBtn() {
+    if (activeSpeakBtn) {
+      activeSpeakBtn.textContent = "🔊 朗讀";
+      activeSpeakBtn.classList.remove("is-paused");
+    }
+    activeSpeakBtn = null;
+    activeSpeakText = "";
+    currentSpeakOffset = 0;
+    lastBoundaryCharIndex = 0;
+  }
+
   function stopSpeaking(shouldCancel = true) {
     isSpeaking = false;
+    isPausedSpeech = false;
+    resetActiveSpeakBtn();
     if (speechWatchTimer) {
       clearInterval(speechWatchTimer);
       speechWatchTimer = null;
     }
     if (shouldCancel && "speechSynthesis" in window) {
       try {
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused) {
           window.speechSynthesis.cancel();
         }
       } catch (e) {}
     }
   }
 
-  function speakIndonesian(text, fromUserTap = false) {
-    const cleanSpeakText = String(text || "").trim();
-    if (!cleanSpeakText) return;
+  function handleSpeakButtonClick(text, btnEl) {
+    const cleanText = String(text || "").trim();
+    if (!cleanText) return;
+
+    // 同一顆朗讀按鈕：播放中 -> 暫停；暫停中 -> 繼續播放
+    if (activeSpeakBtn === btnEl && activeSpeakText === cleanText) {
+      if (isSpeaking && !isPausedSpeech) {
+        pauseCurrentSpeech();
+        return;
+      }
+      if (isPausedSpeech) {
+        resumeCurrentSpeech();
+        return;
+      }
+    }
+
+    // 新的播放或已結束從頭播放
+    speakIndonesian(cleanText, true, btnEl, 0);
+  }
+
+  function pauseCurrentSpeech() {
+    if (!isSpeaking || isPausedSpeech) return;
+    isSpeaking = false;
+    isPausedSpeech = true;
+    if (speechWatchTimer) {
+      clearInterval(speechWatchTimer);
+      speechWatchTimer = null;
+    }
+    if (activeSpeakBtn) {
+      activeSpeakBtn.textContent = "⏸ 暫停";
+      activeSpeakBtn.classList.add("is-paused");
+    }
+    updateMicUI();
+
+    if ("speechSynthesis" in window) {
+      try {
+        if (isIOS) {
+          // iOS Safari 的 pause() 常不穩定，改為 cancel 並記住目前唸到的字數位置
+          window.speechSynthesis.cancel();
+        } else {
+          window.speechSynthesis.pause();
+        }
+      } catch (e) {}
+    }
+  }
+
+  function resumeCurrentSpeech() {
+    if (!isPausedSpeech || !activeSpeakText) return;
+    const targetBtn = activeSpeakBtn;
+    const fullText = activeSpeakText;
+
+    if (!isIOS && "speechSynthesis" in window && window.speechSynthesis.paused) {
+      isPausedSpeech = false;
+      isSpeaking = true;
+      if (targetBtn) {
+        targetBtn.textContent = "🔊 朗讀";
+        targetBtn.classList.remove("is-paused");
+      }
+      updateMicUI();
+      try {
+        window.speechSynthesis.resume();
+        startSpeechWatchdog(() => {
+          if (!isSpeaking) return;
+          isSpeaking = false;
+          isPausedSpeech = false;
+          resetActiveSpeakBtn();
+          if (speechWatchTimer) {
+            clearInterval(speechWatchTimer);
+            speechWatchTimer = null;
+          }
+          updateMicUI();
+          if (!isIOS && wantMicOn && !isWaiting) {
+            startRecognitionIfWanted();
+          }
+        }, true);
+        return;
+      } catch (e) {}
+    }
+
+    // 從暫停的位置繼續往後念（iOS 或無法直接 resume 時）
+    const resumeIndex = Math.min(lastBoundaryCharIndex, fullText.length);
+    if (resumeIndex >= fullText.length - 1) {
+      resetActiveSpeakBtn();
+      return;
+    }
+    speakIndonesian(fullText, true, targetBtn, resumeIndex);
+  }
+
+  function startSpeechWatchdog(finishCallback, alreadyStarted = false) {
+    if (speechWatchTimer) {
+      clearInterval(speechWatchTimer);
+      speechWatchTimer = null;
+    }
+    let elapsed = 0;
+    let startedOnce = alreadyStarted;
+    speechWatchTimer = setInterval(() => {
+      if (!isSpeaking || isPausedSpeech) return;
+      elapsed += 300;
+      const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+
+      if (activeNow) {
+        startedOnce = true;
+      }
+
+      if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
+        finishCallback();
+      } else if (elapsed > 25000) {
+        finishCallback();
+      }
+    }, 300);
+  }
+
+  function speakIndonesian(text, fromUserTap = false, btnEl = null, startIndex = 0) {
+    const fullSpeakText = String(text || "").trim();
+    if (!fullSpeakText) return;
+
+    const safeStart = Math.max(0, Math.min(startIndex, fullSpeakText.length));
+    const sliceToSpeak = fullSpeakText.slice(safeStart).trim();
+    if (!sliceToSpeak) {
+      stopSpeaking(true);
+      return;
+    }
 
     if (!("speechSynthesis" in window)) {
       if (!isIOS) startRecognitionIfWanted();
@@ -2315,19 +2453,30 @@
     setAudioSessionType("playback");
     unlockAudioContext();
 
-    const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    const wasSpeaking = isSpeaking || isPausedSpeech || window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused;
     if (wasSpeaking) {
       stopSpeaking(true);
     } else {
       stopSpeaking(false);
     }
 
+    activeSpeakBtn = btnEl;
+    activeSpeakText = fullSpeakText;
+    currentSpeakOffset = safeStart;
+    lastBoundaryCharIndex = safeStart;
+
+    if (activeSpeakBtn) {
+      activeSpeakBtn.textContent = "🔊 朗讀";
+      activeSpeakBtn.classList.remove("is-paused");
+    }
+
     isSpeaking = true;
+    isPausedSpeech = false;
     pauseRecognition();
     updateMicUI();
 
     const runSpeak = () => {
-      if (!isSpeaking) return;
+      if (!isSpeaking || isPausedSpeech) return;
 
       try {
         if (window.speechSynthesis.paused) {
@@ -2335,7 +2484,7 @@
         }
       } catch (e) {}
 
-      const uttr = new SpeechSynthesisUtterance(cleanSpeakText);
+      const uttr = new SpeechSynthesisUtterance(sliceToSpeak);
       uttr.lang = "id-ID";
       uttr.volume = 1;
       uttr.rate = document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0;
@@ -2354,11 +2503,12 @@
       }
       uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
 
-      let startedOnce = false;
-
       const finishSpeech = () => {
+        if (isPausedSpeech) return;
         if (!isSpeaking) return;
         isSpeaking = false;
+        isPausedSpeech = false;
+        resetActiveSpeakBtn();
         if (speechWatchTimer) {
           clearInterval(speechWatchTimer);
           speechWatchTimer = null;
@@ -2370,11 +2520,18 @@
       };
 
       uttr.onstart = () => {
-        startedOnce = true;
         isSpeechUnlocked = true;
       };
+      uttr.onboundary = (event) => {
+        if (typeof event.charIndex === "number") {
+          lastBoundaryCharIndex = currentSpeakOffset + event.charIndex;
+        }
+      };
       uttr.onend = finishSpeech;
-      uttr.onerror = finishSpeech;
+      uttr.onerror = () => {
+        if (isPausedSpeech) return;
+        finishSpeech();
+      };
 
       try {
         window.speechSynthesis.speak(uttr);
@@ -2383,21 +2540,7 @@
         return;
       }
 
-      let elapsed = 0;
-      speechWatchTimer = setInterval(() => {
-        elapsed += 300;
-        const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-
-        if (activeNow) {
-          startedOnce = true;
-        }
-
-        if ((startedOnce && !activeNow && elapsed >= 900) || (!startedOnce && elapsed >= 4500 && !activeNow)) {
-          finishSpeech();
-        } else if (elapsed > 25000) {
-          finishSpeech();
-        }
-      }, 300);
+      startSpeechWatchdog(finishSpeech, false);
     };
 
     if (fromUserTap && !wasSpeaking) {
@@ -2507,7 +2650,7 @@
     speakBtn.className = "tool-btn";
     speakBtn.textContent = "🔊 朗讀";
     speakBtn.onclick = () => {
-      speakIndonesian(fixedText, true);
+      handleSpeakButtonClick(fixedText, speakBtn);
     };
     tools.appendChild(speakBtn);
     box.appendChild(tools);
@@ -2529,6 +2672,8 @@
       type === "hint" ? "msg-hint" : "msg-ai"
     );
 
+    let createdSpeakBtn = null;
+
     if (type === "ai") {
       const textSpan = document.createElement("div");
       textSpan.textContent = text;
@@ -2542,8 +2687,9 @@
       speakBtn.className = "tool-btn";
       speakBtn.textContent = "🔊 朗讀";
       speakBtn.onclick = () => {
-        speakIndonesian(text, true);
+        handleSpeakButtonClick(text, speakBtn);
       };
+      createdSpeakBtn = speakBtn;
       tools.appendChild(speakBtn);
 
       const transBtn = document.createElement("button");
@@ -2613,6 +2759,7 @@
     const container = document.getElementById("messages");
     container.appendChild(div);
     container.scrollTop = container.scrollHeight;
+    if (createdSpeakBtn) div.speakBtn = createdSpeakBtn;
     return div;
   }
 
@@ -2681,11 +2828,11 @@
 
       loadingEl.remove();
       chatHistory.push({ role: "model", text: data.reply });
-      appendMessage(data.reply, "ai", null, {
+      const aiMsgEl = appendMessage(data.reply, "ai", null, {
         prevUserText: lastUserText,
         persona: currentPersona
       });
-      speakIndonesian(data.reply);
+      speakIndonesian(data.reply, false, aiMsgEl.speakBtn || null, 0);
 
       if (isGrammarCheckOn && lastUserText) {
         fetchGrammarHintAsync(lastUserText, mySession, userMsgEl);
