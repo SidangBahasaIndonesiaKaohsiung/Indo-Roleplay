@@ -1212,7 +1212,7 @@
       const rec = new SpeechRecognitionAPI();
       rec.lang = "id-ID"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
       activePracticeRec = rec;
-      resetSilenceWatch(8000);
+      resetSilenceWatch(accumulated ? 3500 : 8000);
 
       rec.onresult = (event) => {
         if (activePracticeRec !== rec || isDone) return;
@@ -1225,8 +1225,7 @@
       };
       rec.onerror = (event) => {
         if (activePracticeRec !== rec || isDone) return;
-        if (event.error === "aborted") return;
-        if (event.error === "no-speech" && (accumulated || currentSeg)) {
+        if ((accumulated || currentSeg) && (event.error === "no-speech" || autoRestartCount > 0)) {
           stopPracticeSpeechCheck(true);
           return;
         }
