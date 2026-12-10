@@ -1287,7 +1287,7 @@
     const hasPartner = practiceItems.some(it => it.role === "partner");
     if (!isRehearsing) {
       resetBtn.style.display = "none"; mainBtn.classList.remove("is-next");
-      mainBtn.textContent = rehearseCompleted ? "🎉 完成！再練一次" : (hasPartner ? "🎭 開始對練" : "▶ 逐句練習");
+      mainBtn.textContent = rehearseCompleted ? "🎉 完成！再練一次" : (hasPartner ? "開始對練" : "▶ 逐句練習");
       return;
     }
     resetBtn.style.display = "block"; mainBtn.classList.add("is-next");
