@@ -943,14 +943,31 @@
   let isGrammarCheckOn = false;
   let lastGasTouchTime = 0;
 
+  async function fetchGasWithTimeout(payloadObj, timeoutMs = 20000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      lastGasTouchTime = Date.now();
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify(payloadObj),
+        signal: controller.signal
+      });
+      return await res.json();
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("連線逾時，請檢查網路後再試");
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function warmupGas(force = false) {
     const now = Date.now();
     if (!force && now - lastGasTouchTime < 120000) return;
-    lastGasTouchTime = now;
-    fetch(GAS_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "ping" })
-    }).catch(() => {});
+    fetchGasWithTimeout({ action: "ping" }, 8000).catch(() => {});
   }
 
   try {
@@ -2709,18 +2726,14 @@
         transBtn.textContent = "翻譯中...";
 
         try {
-          lastGasTouchTime = Date.now();
-          const res = await fetch(GAS_URL, {
-            method: "POST",
-            body: JSON.stringify({
-              action: "translate",
-              text: text,
-              prevUserText: contextInfo?.prevUserText || "",
-              persona: contextInfo?.persona || currentPersona
-            })
-          });
-          const data = await res.json();
-          if (data.translation) {
+          const data = await fetchGasWithTimeout({
+            action: "translate",
+            text: text,
+            prevUserText: contextInfo?.prevUserText || "",
+            persona: contextInfo?.persona || currentPersona
+          }, 15000);
+
+          if (data && data.translation) {
             transBox = document.createElement("div");
             transBox.className = "trans-box";
             transBox.textContent = data.translation;
@@ -2770,14 +2783,11 @@
     if (userMsgEl) userMsgEl.dataset.grammarChecked = "1";
 
     try {
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "grammar",
-          text: cleanText
-        })
-      });
-      const data = await res.json();
+      const data = await fetchGasWithTimeout({
+        action: "grammar",
+        text: cleanText,
+        persona: currentPersona
+      }, 12000);
       if (mySession !== currentSessionId) return;
       if (data && data.correction) {
         appendCorrectionHint(userMsgEl, data.correction, data.correctionReason || "");
@@ -2803,36 +2813,33 @@
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
     try {
-      lastGasTouchTime = Date.now();
-      const res = await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          messages: historyToSend.slice(-16),
-          persona: currentPersona,
-          level: level,
-          visitorAge: visitorAge
-        })
-      });
+      const data = await fetchGasWithTimeout({
+        messages: historyToSend.slice(-10),
+        persona: currentPersona,
+        level: level,
+        visitorAge: visitorAge
+      }, 22000);
 
-      const data = await res.json();
       if (mySession !== currentSessionId) {
         loadingEl.remove();
         return;
       }
 
-      if (data.error) {
+      if (!data || data.error || !data.reply || !String(data.reply).trim()) {
         loadingEl.remove();
-        appendMessage("⚠️ " + data.error, "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
+        const errMsg = (data && data.error) ? data.error : "AI 沒有回傳內容，請再試一次。";
+        appendMessage("⚠️ " + errMsg, "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
         return;
       }
 
+      const cleanReply = String(data.reply).trim();
       loadingEl.remove();
-      chatHistory.push({ role: "model", text: data.reply });
-      const aiMsgEl = appendMessage(data.reply, "ai", null, {
+      chatHistory.push({ role: "model", text: cleanReply });
+      const aiMsgEl = appendMessage(cleanReply, "ai", null, {
         prevUserText: lastUserText,
         persona: currentPersona
       });
-      speakIndonesian(data.reply, false, aiMsgEl.speakBtn || null, 0);
+      speakIndonesian(cleanReply, false, aiMsgEl.speakBtn || null, 0);
 
       if (isGrammarCheckOn && lastUserText) {
         fetchGrammarHintAsync(lastUserText, mySession, userMsgEl);
