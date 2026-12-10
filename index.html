@@ -913,7 +913,7 @@
     const myToken = ++currentSpeakToken;
     activeSpeakBtn = btnEl; activeSpeakText = fullSpeakText; activeSpeakOptions = opts || null;
     currentSpeakOffset = safeStart; lastBoundaryCharIndex = safeStart;
-    speakRate = (opts && typeof opts.rate === "number") ? opts.rate : (document.getElementById("levelSelect").value === "beginner" ? 0.85 : 1.0);
+    speakRate = (opts && typeof opts.rate === "number") ? opts.rate : (document.getElementById("levelSelect").value === "beginner" ? 0.8 : 1.0);
     speakStartedAt = Date.now();
     if (activeSpeakBtn) { activeSpeakBtn.textContent = "⏸ 暫停"; activeSpeakBtn.classList.remove("is-paused"); activeSpeakBtn.classList.add("is-playing"); }
     isSpeaking = true; isPausedSpeech = false; pauseRecognition(); updateMicUI();
@@ -1336,7 +1336,7 @@
   }
 
   function getPracticeSpeakOptions(role, onFinish = null) {
-    return { rate: practiceSlowMode ? 0.80 : 1.0, isMale: role === "partner" ? practicePartnerIsMale : false, suppressNoVoiceHint: true, onFinish };
+    return { rate: practiceSlowMode ? 0.8 : 1.0, isMale: role === "partner" ? practicePartnerIsMale : false, suppressNoVoiceHint: true, onFinish };
   }
 
   function renderPracticeList() {
