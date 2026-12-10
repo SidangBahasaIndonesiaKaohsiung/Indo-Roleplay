@@ -16,7 +16,7 @@
     }
     body { display: flex; justify-content: center; }
     .app {
-      width: 100%; max-width: 540px; height: 100%; height: 100dvh;
+      width: 100%; max-width: none; height: 100%; height: 100dvh;
       background: #f1f5f9; display: flex; flex-direction: column;
       box-shadow: 0 4px 20px rgba(0,0,0,0.12); overflow: hidden;
     }
@@ -376,7 +376,6 @@
     }
 
     /* 加大型「敲門 / 呼叫」按鈕（直接立在前景地面或海面上） */
-    /* 加大型「敲門 / 呼叫」按鈕：3つとも同じ立体感＆沈み込み */
     .btn-action {
       position: absolute; left: 50%; transform: translateX(-50%); bottom: 35px;
       width: calc(100% - 36px); max-width: 360px; z-index: 10;
@@ -507,7 +506,7 @@
       border-top: 1px solid #e2e8f0; background: #fff; flex-shrink: 0;
     }
     .voice-dock { display: flex; gap: 6px; align-items: stretch; }
-   .big-mic-btn {
+    .big-mic-btn {
       flex: 1; min-width: 0; height: 58px; padding: 0 10px;
       background: linear-gradient(180deg, #22c55e 0%, #10b981 100%);
       color: #fff;
@@ -705,8 +704,8 @@
 
     <div class="voice-preview" id="voicePreview" style="display:none;"></div>
 
-<!-- 最下方：預設為大麥克風按鈕，點 ⌨️ 切換文字輸入；右側為「下一家」 -->
-   <div class="bottom-dock">
+    <!-- 最下方：預設為大麥克風按鈕，點 ⌨️ 切換文字輸入；右側為「下一家」 -->
+    <div class="bottom-dock">
       <div class="voice-dock" id="voiceDock">
         <button type="button" class="big-mic-btn" id="micBtn" onclick="toggleVoiceInput()">
           🎤 按一下開始說話
@@ -1540,7 +1539,6 @@
       return { voice: null, matchedGender: false, hasIdVoice: false, totalVoices: voices.length };
     }
 
-    // 拡張・高音質版（Enhanced / Premium / Siri / Google）を優先し、Compact を後回しにする
     const sorted = [...idVoices].sort((a, b) => getVoiceQualityScore(b) - getVoiceQualityScore(a));
 
     const maleKeywords = ["ardi", "andika", "male", "pria", "laki", "budi", "rizky", "putra", "anto"];
@@ -2302,21 +2300,20 @@
   }
 
   function speakIndonesian(text, fromUserTap = false) {
-  const cleanSpeakText = String(text || "").trim();
-  if (!cleanSpeakText) return;
+    const cleanSpeakText = String(text || "").trim();
+    if (!cleanSpeakText) return;
 
-  if (!("speechSynthesis" in window)) {
-    if (!isIOS) startRecognitionIfWanted();
-    return;
-  }
+    if (!("speechSynthesis" in window)) {
+      if (!isIOS) startRecognitionIfWanted();
+      return;
+    }
 
-  // iPhone Safari：ユーザー操作中に音声再生を解放する
-  if (isIOS && fromUserTap) {
-    unlockSpeechOnTap();
-  }
+    if (isIOS && fromUserTap) {
+      unlockSpeechOnTap();
+    }
 
-  setAudioSessionType("playback");
-  unlockAudioContext();
+    setAudioSessionType("playback");
+    unlockAudioContext();
 
     const wasSpeaking = isSpeaking || window.speechSynthesis.speaking || window.speechSynthesis.pending;
     if (wasSpeaking) {
@@ -2428,7 +2425,7 @@
 
     warmupGas(true);
     unlockSpeechOnTap();
-    
+
     currentSessionId++;
     const mySession = currentSessionId;
 
