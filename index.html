@@ -287,7 +287,7 @@
       </div>
       <div class="practice-list" id="practiceList"></div>
       <div class="practice-dock">
-        <button type="button" class="btn-rehearse-main" id="rehearseMainBtn" onclick="handleRehearseMainClick()">🎭 開始對練</button>
+        <button type="button" class="btn-rehearse-main" id="rehearseMainBtn" onclick="handleRehearseMainClick()">開始對練</button>
         <button type="button" class="btn-rehearse-reset" id="rehearseResetBtn" onclick="resetRehearsal()" style="display:none;">↺ 重來</button>
       </div>
     </div>
@@ -1092,7 +1092,7 @@
     const gBtn = document.getElementById("partnerGenderBtn"), sBtn = document.getElementById("practiceSpeedBtn"), hBtn = document.getElementById("hideMeBtn");
     if (gBtn) { gBtn.textContent = practicePartnerIsMale ? "👨 對方男聲" : "👩 對方女聲"; gBtn.className = practicePartnerIsMale ? "is-male" : "is-female"; }
     if (sBtn) { sBtn.textContent = practiceSlowMode ? "🐢 慢速" : "🐇 正常"; sBtn.className = practiceSlowMode ? "is-active" : ""; }
-    if (hBtn) { hBtn.textContent = practiceHideMe ? "👁 顯示「我」" : "🙈 隱藏「我」"; hBtn.className = practiceHideMe ? "is-active" : ""; }
+    if (hBtn) { hBtn.textContent = practiceHideMe ? "👀 顯示「我」" : "🙈 隱藏「我」"; hBtn.className = practiceHideMe ? "is-active" : ""; }
   }
 
   function togglePartnerGender() { practicePartnerIsMale = !practicePartnerIsMale; try { localStorage.setItem(PRACTICE_GENDER_KEY, practicePartnerIsMale ? "male" : "female"); } catch (e) {} updatePracticeToolbarUI(); }
@@ -1284,7 +1284,7 @@
     const hasPartner = practiceItems.some(it => it.role === "partner");
     if (!isRehearsing) {
       resetBtn.style.display = "none"; mainBtn.classList.remove("is-next");
-      mainBtn.textContent = rehearseCompleted ? "🎉 完成！再練一次" : (hasPartner ? "🎭 開始對練" : "▶ 逐句練習");
+      mainBtn.textContent = rehearseCompleted ? "🎉 完成！再練一次" : (hasPartner ? "開始對練" : "▶ 逐句練習");
       return;
     }
     resetBtn.style.display = "block"; mainBtn.classList.add("is-next");
