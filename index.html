@@ -153,13 +153,13 @@
     .practice-guide { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 9px 12px; border-radius: 10px; font-size: 0.88rem; line-height: 1.45; flex-shrink: 0; }
     .practice-textarea { flex: 1; min-height: 0; width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; line-height: 1.55; resize: none; background: #fff; color: #1f2937; }
     .practice-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
-    .practice-edit-actions { display: flex; gap: 8px; flex-shrink: 0; padding-bottom: max(2px, env(safe-area-inset-bottom)); }
-    .practice-edit-actions .btn-sub { padding: 12px 12px; border-radius: 12px; background: #fff; border: 1px solid #cbd5e1; font-weight: 600; color: #374151; font-size: 0.9rem; white-space: nowrap; }
+    .practice-edit-actions { display: flex; gap: 6px; flex-shrink: 0; padding-bottom: max(2px, env(safe-area-inset-bottom)); }
+    .practice-edit-actions .btn-sub { padding: 12px 8px; border-radius: 12px; background: #fff; border: 1px solid #cbd5e1; font-weight: 600; color: #374151; font-size: 0.85rem; white-space: nowrap; }
     .practice-edit-actions .btn-start-practice { flex: 1; padding: 13px 16px; border-radius: 12px; background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border: none; font-size: 1.05rem; font-weight: bold; box-shadow: 0 3px 0 #1e3a8a; }
     .practice-edit-actions .btn-start-practice:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e3a8a; }
     .practice-play-box { display: none; flex: 1; flex-direction: column; min-height: 0; }
-    .practice-toolbar { padding: 8px 8px; background: #e5e7eb; border-bottom: 1px solid #d1d5db; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex-shrink: 0; }
-    .practice-toolbar button { height: 38px; padding: 0 4px; border-radius: 8px; font-size: clamp(0.7rem, 2.8vw, 0.82rem); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff; border: 1px solid #cbd5e1; color: #334155; }
+    .practice-toolbar { padding: 8px 6px; background: #e5e7eb; border-bottom: 1px solid #d1d5db; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; }
+    .practice-toolbar button { height: 38px; padding: 0 2px; border-radius: 8px; font-size: clamp(0.62rem, 2.5vw, 0.8rem); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff; border: 1px solid #cbd5e1; color: #334155; }
     .practice-toolbar button.is-active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
     .practice-toolbar button.is-female { background: #fdf2f8; border-color: #f472b6; color: #9d174d; }
     .practice-toolbar button.is-male { background: #eff6ff; border-color: #60a5fa; color: #1e40af; }
@@ -190,7 +190,6 @@
 <body>
 <div class="app">
   <header>
-    <button type="button" class="header-back-btn" id="practiceBackBtn" onclick="backFromPractice()" style="display:none;">← 返回</button>
     <div class="brand-wrap"><h1>印尼語 見證練習</h1></div>
   </header>
 
@@ -273,6 +272,7 @@
       <div class="practice-guide">📖 貼上你的講稿（會自動儲存）。兩人對練請用 <strong>我:</strong> 與 <strong>對方:</strong> 分行書寫。</div>
       <textarea class="practice-textarea" id="practiceTextarea" placeholder="例如：&#10;我: Permisi Pak, selamat pagi.&#10;對方: Pagi. Ada apa ya?&#10;我: Saya mau berbagi satu ayat dari Alkitab.&#10;對方: Oh, boleh. Silakan."></textarea>
       <div class="practice-edit-actions">
+        <button type="button" class="btn-sub" onclick="backFromPractice()">⬅️ 返回</button>
         <button type="button" class="btn-sub" onclick="fillPracticeSample()">📋 範例</button>
         <button type="button" class="btn-sub" onclick="clearPracticeScript()">🗑 清空</button>
         <button type="button" class="btn-start-practice" onclick="startPracticeView()">▶ 開始練習</button>
@@ -280,6 +280,7 @@
     </div>
     <div class="practice-play-box" id="practicePlayBox">
       <div class="practice-toolbar">
+        <button type="button" onclick="backFromPractice()">⬅️ 返回</button>
         <button type="button" onclick="openPracticeEditor()">✏️ 編輯</button>
         <button type="button" id="partnerGenderBtn" onclick="togglePartnerGender()">👩 對方女聲</button>
         <button type="button" id="practiceSpeedBtn" onclick="togglePracticeSpeed()">🐢 慢速</button>
@@ -1022,7 +1023,6 @@
   function enterPracticeMode() {
     currentSessionId++; isWaiting = false; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio();
     document.getElementById("mainControls").style.display = "none";
-    document.getElementById("practiceBackBtn").style.display = "block";
     document.getElementById("doorScreen").style.display = "none";
     document.getElementById("chatScreen").style.display = "none";
     document.getElementById("practiceScreen").style.display = "flex";
@@ -1034,7 +1034,6 @@
   function exitPracticeMode() {
     isRehearsing = false; rehearseIndex = -1; rehearseCompleted = false;
     stopSpeaking(true); stopPracticeMicAndAudio(); clearPracticeBlobUrls();
-    document.getElementById("practiceBackBtn").style.display = "none";
     document.getElementById("mainControls").style.display = "grid";
     document.getElementById("practiceScreen").style.display = "none";
     document.getElementById("chatScreen").style.display = "none";
