@@ -965,7 +965,18 @@
     try { localStorage.setItem(PRACTICE_SCRIPT_KEY, this.value); } catch (e) {}
   });
 
-  function stopPracticeSpeechCheck() {
+  let practiceSilenceTimer = null;
+  let practiceRestartTimer = null;
+  let activePracticeFinishFn = null;
+
+  function stopPracticeSpeechCheck(runFinish = false) {
+    clearTimeout(practiceSilenceTimer);
+    clearTimeout(practiceRestartTimer);
+    practiceSilenceTimer = null;
+    practiceRestartTimer = null;
+    const finishFn = activePracticeFinishFn;
+    activePracticeFinishFn = null;
+
     if (activePracticeRec) {
       const old = activePracticeRec; activePracticeRec = null;
       old.onresult = null; old.onerror = null; old.onend = null;
@@ -976,6 +987,7 @@
       activePracticeSpeechBtn.classList.remove("is-listening");
       activePracticeSpeechBtn = null;
     }
+    if (runFinish && typeof finishFn === "function") finishFn();
   }
 
   function stopPracticeRecorder() {
@@ -1118,7 +1130,7 @@
 
   function normalizeIndoWords(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/gi, " ").trim().split(/\s+/).filter(Boolean); }
 
-  function renderPronunciationResult(feedbackEl, targetText, spokenText) {
+  function renderPronunciationResult(feedbackEl, targetText, spokenText, appendCallback = null) {
     const cleanSpoken = String(spokenText || "").trim();
     if (!cleanSpoken) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 沒有聽到清楚的印尼語，請再試一次。</div>`; return; }
     const targetDisplayWords = String(targetText || "").trim().split(/\s+/).filter(Boolean);
@@ -1140,48 +1152,112 @@
       return `<span class="pron-miss">${escapeHtml(w)}</span>`;
     }).join(" ");
     const pct = Math.round((matchCount / (targetNorm.filter(Boolean).length || 1)) * 100);
-    const tip = pct === 100 ? "✨ 全部吻合！發音非常清楚。" : pct >= 75 ? `👍 很不錯（${pct}%）！紅字部分可點「🔊 朗讀」多聽幾次。` : `💡 辨識一致度 ${pct}%，建議先聽「🔊 朗讀」跟著念一次。`;
+    const tip = pct === 100 ? "✨ 全部吻合！發音非常清楚。" : pct >= 75 ? `👍 很不錯（${pct}%）！紅字部分可點「🔊 朗讀」多聽幾次。` : `💡 辨識一致度 ${pct}%，可點下方「➕ 接著唸後半句」補唸，或先聽「🔊 朗讀」。`;
     feedbackEl.style.display = "block";
     feedbackEl.innerHTML = `<div class="pron-heard">🎤 聽到：${escapeHtml(cleanSpoken)}</div><div class="pron-diff">比對：${wordSpans}</div><div class="pron-tip">${tip}</div>`;
+    if (pct < 100 && typeof appendCallback === "function") {
+      const addBtn = document.createElement("button");
+      addBtn.type = "button"; addBtn.className = "tool-btn"; addBtn.style.marginTop = "6px";
+      addBtn.textContent = "➕ 接著唸後半句";
+      addBtn.onclick = appendCallback;
+      feedbackEl.appendChild(addBtn);
+    }
   }
 
-  function startPracticePronunciationCheck(targetText, btnEl, feedbackEl) {
+  function startPracticePronunciationCheck(targetText, btnEl, feedbackEl, appendMode = false) {
     if (!SpeechRecognitionAPI) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 此瀏覽器不支援語音辨識（iPhone 請用 Safari 開啟）。</div>`; return; }
-    const isSame = (activePracticeSpeechBtn === btnEl && activePracticeRec);
+    if (!appendMode && activePracticeSpeechBtn === btnEl && activePracticeRec) {
+      stopPracticeSpeechCheck(true);
+      if (isIOS) setAudioSessionType("playback");
+      return;
+    }
     stopSpeaking(true); stopPracticeMicAndAudio();
-    if (isSame) return;
 
-    setAudioSessionType("play-and-record");
-    const rec = new SpeechRecognitionAPI();
-    rec.lang = "id-ID"; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
-    activePracticeRec = rec; activePracticeSpeechBtn = btnEl;
-    btnEl.textContent = "⏹ 聆聽中..."; btnEl.classList.add("is-listening");
-    feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">🎤 請唸出這句印尼語...</div>`;
+    let accumulated = appendMode ? String(feedbackEl.dataset.spoken || "").trim() : "";
+    let currentSeg = "";
+    let isDone = false;
+    let autoRestartCount = 0;
 
-    let captured = "", finalized = false;
-    rec.onresult = (event) => {
-      if (activePracticeRec !== rec) return;
-      let combined = ""; for (let k = 0; k < event.results.length; k++) combined += event.results[k][0].transcript + " ";
-      captured = combined.trim();
-      if (captured) feedbackEl.innerHTML = `<div class="pron-heard">🎤 聽到：${escapeHtml(captured)}</div>`;
-      const last = event.results[event.results.length - 1];
-      if (last && last.isFinal && !finalized) { finalized = true; renderPronunciationResult(feedbackEl, targetText, captured); }
+    const finalizeCheck = () => {
+      if (isDone) return;
+      isDone = true;
+      const combined = [accumulated, currentSeg].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+      feedbackEl.dataset.spoken = combined;
+      renderPronunciationResult(feedbackEl, targetText, combined, () => startPracticePronunciationCheck(targetText, btnEl, feedbackEl, true));
+      if (isIOS) setAudioSessionType("playback");
     };
-    rec.onerror = (event) => {
-      if (activePracticeRec !== rec) return;
-      let msg = "語音辨識失敗，請再試一次。";
-      if (event.error === "no-speech") msg = "沒有聽到聲音，請靠近麥克風再試一次。";
-      else if (event.error === "not-allowed") msg = "未允許麥克風權限，請確認瀏覽器設定。";
-      else if (event.error === "service-not-allowed") msg = "iPhone 請改用 Safari 開啟。";
-      if (event.error !== "aborted") { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ ${escapeHtml(msg)}</div>`; }
-      stopPracticeSpeechCheck(); if (isIOS) setAudioSessionType("playback");
+
+    activePracticeFinishFn = finalizeCheck;
+    activePracticeSpeechBtn = btnEl;
+    btnEl.textContent = "⏹ 唸完了";
+    btnEl.classList.add("is-listening");
+    feedbackEl.style.display = "block";
+    feedbackEl.innerHTML = accumulated
+      ? `<div class="pron-heard">🎤 已錄：${escapeHtml(accumulated)}<br>👉 請接著唸後半句（唸完請按「⏹ 唸完了」）...</div>`
+      : `<div class="pron-heard">🎤 請唸整句（句間可稍微停頓，唸完按「⏹ 唸完了」）...</div>`;
+
+    const resetSilenceWatch = (ms) => {
+      clearTimeout(practiceSilenceTimer);
+      practiceSilenceTimer = setTimeout(() => {
+        if (!isDone && activePracticeSpeechBtn === btnEl) {
+          stopPracticeSpeechCheck(true);
+          if (isIOS) setAudioSessionType("playback");
+        }
+      }, ms);
     };
-    rec.onend = () => {
-      if (activePracticeRec !== rec) return;
-      if (!finalized && captured) renderPronunciationResult(feedbackEl, targetText, captured);
-      stopPracticeSpeechCheck(); if (isIOS) setAudioSessionType("playback");
+
+    const launchRecognizer = () => {
+      if (isDone || activePracticeSpeechBtn !== btnEl) return;
+      setAudioSessionType("play-and-record");
+      const rec = new SpeechRecognitionAPI();
+      rec.lang = "id-ID"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+      activePracticeRec = rec;
+      resetSilenceWatch(8000);
+
+      rec.onresult = (event) => {
+        if (activePracticeRec !== rec || isDone) return;
+        let seg = "";
+        for (let k = 0; k < event.results.length; k++) seg += event.results[k][0].transcript + " ";
+        currentSeg = seg.trim();
+        const liveText = [accumulated, currentSeg].filter(Boolean).join(" ").trim();
+        if (liveText) feedbackEl.innerHTML = `<div class="pron-heard">🎤 聽到：${escapeHtml(liveText)}</div>`;
+        resetSilenceWatch(3500);
+      };
+      rec.onerror = (event) => {
+        if (activePracticeRec !== rec || isDone) return;
+        if (event.error === "aborted") return;
+        if (event.error === "no-speech" && (accumulated || currentSeg)) {
+          stopPracticeSpeechCheck(true);
+          return;
+        }
+        let msg = "語音辨識失敗，請再試一次。";
+        if (event.error === "no-speech") msg = "沒有聽到聲音，請靠近麥克風再試一次。";
+        else if (event.error === "not-allowed") msg = "未允許麥克風權限，請確認瀏覽器設定。";
+        else if (event.error === "service-not-allowed") msg = "iPhone 請改用 Safari 開啟。";
+        isDone = true;
+        feedbackEl.style.display = "block";
+        feedbackEl.innerHTML = `<div class="pron-heard">⚠️ ${escapeHtml(msg)}</div>`;
+        stopPracticeSpeechCheck(false);
+        if (isIOS) setAudioSessionType("playback");
+      };
+      rec.onend = () => {
+        if (activePracticeRec !== rec || isDone) return;
+        if (currentSeg) {
+          accumulated = [accumulated, currentSeg].filter(Boolean).join(" ").trim();
+          currentSeg = "";
+        }
+        activePracticeRec = null;
+        if (accumulated && autoRestartCount < 3 && activePracticeSpeechBtn === btnEl) {
+          autoRestartCount++;
+          practiceRestartTimer = setTimeout(launchRecognizer, 180);
+        } else {
+          stopPracticeSpeechCheck(true);
+        }
+      };
+      try { rec.start(); } catch (e) { stopPracticeSpeechCheck(true); }
     };
-    try { rec.start(); } catch (e) { stopPracticeSpeechCheck(); }
+
+    launchRecognizer();
   }
 
   async function togglePracticeVoiceRecording(recBtn, playBtn, cardObj, feedbackEl) {
