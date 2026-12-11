@@ -403,8 +403,7 @@
   }
 
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
+  
   let currentScene = "caregiver", currentPersona = "", chatHistory = [];
   let isWaiting = false, isSpeaking = false, isPausedSpeech = false;
   let activeSpeakBtn = null, activeSpeakText = "", activeSpeakOptions = null;
