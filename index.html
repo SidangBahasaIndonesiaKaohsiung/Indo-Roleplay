@@ -438,8 +438,8 @@
     try { localStorage.setItem(GRAMMAR_STORAGE_KEY, isGrammarCheckOn ? "1" : "0"); } catch (e) {}
     updateGrammarToggleUI();
     document.querySelectorAll("#messages .msg-user").forEach(msgEl => {
-      if (msgEl.chatPronBtn) {
-        msgEl.chatPronBtn.style.display = isGrammarCheckOn ? "inline-block" : "none";
+      if (msgEl.chatTools) {
+        msgEl.chatTools.style.display = isGrammarCheckOn ? "flex" : "none";
       }
     });
   }
@@ -1555,7 +1555,7 @@
         finally { isTranslating = false; }
       };
       tools.appendChild(transBtn); div.appendChild(tools);
-    } else if (type === "user") {
+   } else if (type === "user") {
       const textDiv = document.createElement("div");
       textDiv.textContent = text;
       div.appendChild(textDiv);
@@ -1567,12 +1567,12 @@
 
       const tools = document.createElement("div");
       tools.className = "ai-tools";
+      tools.style.display = isGrammarCheckOn ? "flex" : "none";
 
       const pronBtn = document.createElement("button");
       pronBtn.type = "button";
       pronBtn.className = "tool-btn";
       pronBtn.textContent = "🎤 測發音";
-      pronBtn.style.display = isGrammarCheckOn ? "inline-block" : "none";
       pronBtn.onclick = () => startPracticePronunciationCheck(text, pronBtn, feedbackEl);
 
       const recObj = { audioUrl: "" };
@@ -1590,14 +1590,13 @@
       recBtn.onclick = () => togglePracticeVoiceRecording(recBtn, playBtn, recObj, feedbackEl);
       playBtn.onclick = () => togglePracticeRecordingPlayback(playBtn, recObj);
 
-      div.chatPronBtn = pronBtn;
+      div.chatTools = tools;
       tools.appendChild(pronBtn);
       tools.appendChild(recBtn);
       tools.appendChild(playBtn);
       div.appendChild(tools);
       div.appendChild(feedbackEl);
     } else div.textContent = text;
-
     if (type === "error" && retryCallback) {
       const br = document.createElement("br");
       const retryBtn = document.createElement("button"); retryBtn.type = "button"; retryBtn.className = "retry-btn"; retryBtn.textContent = "🔄 再試一次";
