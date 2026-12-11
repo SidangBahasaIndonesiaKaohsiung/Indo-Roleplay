@@ -437,10 +437,19 @@
     isGrammarCheckOn = !isGrammarCheckOn;
     try { localStorage.setItem(GRAMMAR_STORAGE_KEY, isGrammarCheckOn ? "1" : "0"); } catch (e) {}
     updateGrammarToggleUI();
+    if (!isGrammarCheckOn) stopPracticeMicAndAudio();
     document.querySelectorAll("#messages .msg-user").forEach(msgEl => {
       if (msgEl.chatTools) {
         msgEl.chatTools.style.display = isGrammarCheckOn ? "flex" : "none";
       }
+      if (!isGrammarCheckOn) {
+        msgEl.querySelectorAll(".pron-feedback").forEach(fb => {
+          fb.style.display = "none";
+        });
+      }
+    });
+    document.querySelectorAll("#messages .msg-correction").forEach(corrEl => {
+      corrEl.style.display = isGrammarCheckOn ? "block" : "none";
     });
   }
 
