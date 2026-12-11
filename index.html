@@ -1337,14 +1337,17 @@
   function renderPracticeList() {
     const list = document.getElementById("practiceList");
     list.innerHTML = ""; practiceCardEls = []; practiceSpeakBtns = [];
+    const hasPartner = practiceItems.some(it => it.role === "partner");
     practiceItems.forEach((item, idx) => {
       const card = document.createElement("div");
       card.className = "practice-card " + (item.role === "me" ? "role-me" : "role-partner");
       if (isRehearsing && idx === rehearseIndex) card.classList.add("is-current");
-      if (item.role === "partner") {
+      if (item.role === "partner" || hasPartner) {
         const badge = document.createElement("div");
-        badge.className = "practice-role-badge"; badge.textContent = "對方"; badge.title = "點一下切換為 我";
-        badge.onclick = () => { item.role = "me"; renderPracticeList(); updateRehearsalDockUI(); };
+        badge.className = "practice-role-badge";
+        badge.textContent = item.role === "me" ? "我" : "對方";
+        badge.title = "點一下切換 我 / 對方";
+        badge.onclick = () => { item.role = item.role === "me" ? "partner" : "me"; renderPracticeList(); updateRehearsalDockUI(); };
         card.appendChild(badge);
       }
       const lineWrap = document.createElement("div"); card.lineWrap = lineWrap;
