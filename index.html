@@ -437,6 +437,11 @@
     isGrammarCheckOn = !isGrammarCheckOn;
     try { localStorage.setItem(GRAMMAR_STORAGE_KEY, isGrammarCheckOn ? "1" : "0"); } catch (e) {}
     updateGrammarToggleUI();
+    document.querySelectorAll("#messages .msg-user").forEach(msgEl => {
+      if (msgEl.chatPronBtn) {
+        msgEl.chatPronBtn.style.display = isGrammarCheckOn ? "inline-block" : "none";
+      }
+    });
   }
 
   if (navigator.permissions && navigator.permissions.query) {
