@@ -213,14 +213,16 @@
     <select id="ageSelect" aria-label="你的性別與年齡" required>
       <option value="" selected disabled>性別・年齡</option>
       <optgroup label="👩 女性">
-        <option value="female|young">👩 20歲以下</option>
-        <option value="female|middle">👩 30~40歲</option>
-        <option value="female|senior">👩 50歲以上</option>
+        <option value="female|u24">👩 24歲以下</option>
+        <option value="female|25_39">👩 25~39歲</option>
+        <option value="female|40_49">👩 40~49歲</option>
+        <option value="female|50p">👩 50歲以上</option>
       </optgroup>
       <optgroup label="👨 男性">
-        <option value="male|young">👨 20歲以下</option>
-        <option value="male|middle">👨 30~40歲</option>
-        <option value="male|senior">👨 50歲以上</option>
+        <option value="male|u24">👨 24歲以下</option>
+        <option value="male|25_39">👨 25~39歲</option>
+        <option value="male|40_49">👨 40~49歲</option>
+        <option value="male|50p">👨 50歲以上</option>
       </optgroup>
     </select>
     <select id="religionSelect" aria-label="對方宗教">
@@ -319,7 +321,10 @@
   const PRON_PAUSE_MS = 6000; // ★ 練習測發音：無聲幾毫秒後自動結束（6000 = 6秒）
 
   const VISITOR_STORAGE_KEY = "indo_roleplay_visitor_profile";
-  const VALID_VISITOR_VALUES = ["female|young", "female|middle", "female|senior", "male|young", "male|middle", "male|senior"];
+  const VALID_VISITOR_VALUES = [
+    "female|u24", "female|25_39", "female|40_49", "female|50p",
+    "male|u24", "male|25_39", "male|40_49", "male|50p"
+  ];
   const MIC_GRANTED_KEY = "indo_roleplay_mic_granted";
   const GRAMMAR_STORAGE_KEY = "indo_roleplay_grammar_on";
   const PRACTICE_SCRIPT_KEY = "indo_roleplay_practice_script";
