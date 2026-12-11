@@ -1485,10 +1485,44 @@
     const strong = document.createElement("strong"); strong.textContent = fixedText;
     line.appendChild(label); line.appendChild(strong); box.appendChild(line);
     if (reasonText) { const reason = document.createElement("div"); reason.className = "correction-reason"; reason.textContent = reasonText; box.appendChild(reason); }
+
+    const feedbackEl = document.createElement("div");
+    feedbackEl.className = "pron-feedback";
+    feedbackEl.style.display = "none";
+    feedbackEl.style.color = "#1e293b";
+
     const tools = document.createElement("div"); tools.className = "ai-tools";
     const speakBtn = document.createElement("button"); speakBtn.type = "button"; speakBtn.className = "tool-btn"; speakBtn.textContent = "🔊 朗讀";
     speakBtn.onclick = () => handleSpeakButtonClick(fixedText, speakBtn);
-    tools.appendChild(speakBtn); box.appendChild(tools);
+
+    const pronBtn = document.createElement("button");
+    pronBtn.type = "button";
+    pronBtn.className = "tool-btn";
+    pronBtn.textContent = "🎤 測發音";
+    pronBtn.onclick = () => startPracticePronunciationCheck(fixedText, pronBtn, feedbackEl);
+
+    const recObj = { audioUrl: "" };
+    const recBtn = document.createElement("button");
+    recBtn.type = "button";
+    recBtn.className = "tool-btn";
+    recBtn.textContent = "🎙️ 錄音";
+
+    const playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.className = "tool-btn";
+    playBtn.textContent = "▶ 聽自己";
+    playBtn.style.display = "none";
+
+    recBtn.onclick = () => togglePracticeVoiceRecording(recBtn, playBtn, recObj, feedbackEl);
+    playBtn.onclick = () => togglePracticeRecordingPlayback(playBtn, recObj);
+
+    tools.appendChild(speakBtn);
+    tools.appendChild(pronBtn);
+    tools.appendChild(recBtn);
+    tools.appendChild(playBtn);
+    box.appendChild(tools);
+    box.appendChild(feedbackEl);
+
     if (userMsgEl && userMsgEl.parentNode === container) userMsgEl.insertAdjacentElement("afterend", box);
     else container.appendChild(box);
     container.scrollTop = container.scrollHeight;
