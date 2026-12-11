@@ -142,7 +142,7 @@
     .msg-loading { background: #fff; border: 1px solid #e2e8f0; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
     .msg-hint { align-self: center; color: #475569; font-size: 0.9rem; background: rgba(255,255,255,0.88); padding: 8px 14px; border-radius: 14px; border: 1px solid #cbd5e1; text-align: center; line-height: 1.45; }
     .retry-btn { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; background: #fff; border: 1px solid #fca5a5; color: #991b1b; border-radius: 6px; cursor: pointer; display: inline-block; }
-    .ai-tools { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ai-tools { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
     .tool-btn { background: #f8fafc; border: 1px solid #d1d5db; border-radius: 6px; padding: 3px 9px; font-size: 0.84rem; color: #374151; cursor: pointer; }
     .tool-btn:hover { background: #e2e8f0; }
     .tool-btn.is-playing { background: #dbeafe; border-color: #3b82f6; color: #1d4ed8; font-weight: bold; }
@@ -187,7 +187,9 @@
     .role-partner .practice-role-badge { background: #e2e8f0; color: #334155; }
     .practice-line-text { font-size: 1.05rem; line-height: 1.5; color: #1e293b; overflow-wrap: break-word; word-break: break-word; }
     .practice-line-hidden { font-size: 0.94rem; line-height: 1.45; color: #64748b; background: rgba(255,255,255,0.75); border: 1.5px dashed #93c5fd; border-radius: 8px; padding: 7px 10px; cursor: pointer; user-select: none; -webkit-user-select: none; }
-    .pron-feedback { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #fff; border: 1px solid #bfdbfe; font-size: 0.88rem; line-height: 1.5; color: #334155; overflow-wrap: break-word; word-break: break-word; }
+    .pron-feedback { position: relative; margin-top: 8px; padding: 8px 34px 8px 10px; border-radius: 9px; background: #fff; border: 1px solid #bfdbfe; font-size: 0.88rem; line-height: 1.5; color: #334155; overflow-wrap: break-word; word-break: break-word; }
+    .pron-close-btn { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; padding: 0; border: 1px solid #cbd5e1; border-radius: 50%; background: #f8fafc; color: #64748b; font-size: 0.78rem; font-weight: bold; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .pron-close-btn:hover { background: #e2e8f0; color: #1e293b; }
     .pron-heard { color: #475569; margin-bottom: 2px; }
     .pron-diff { font-size: 0.95rem; font-weight: 600; margin-bottom: 3px; }
     .pron-ok { color: #15803d; }
@@ -293,7 +295,6 @@
       <textarea class="practice-textarea" id="practiceTextarea" placeholder="例如（純講稿或對話皆可）：&#10;我: Permisi Pak, selamat pagi.&#10;對方: Pagi. Ada apa ya?"></textarea>
       <div class="practice-edit-actions">
         <button type="button" class="btn-sub" onclick="backFromPractice()">⬅️ 返回</button>
-        <button type="button" class="btn-sub" onclick="fillPracticeSample()">📋 範例</button>
         <button type="button" class="btn-sub" onclick="clearPracticeScript()">🗑 清空</button>
         <button type="button" class="btn-start-practice" id="startPracticeBtn" onclick="startPracticeView()">▶ 開始練習</button>
       </div>
@@ -1176,9 +1177,25 @@
 
   const normalizeIndoWords = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/gi, " ").trim().split(/\s+/).filter(Boolean);
 
+  function appendPronCloseBtn(feedbackEl) {
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "pron-close-btn";
+    closeBtn.textContent = "✕";
+    closeBtn.title = "關閉";
+    closeBtn.setAttribute("aria-label", "關閉發音結果");
+    closeBtn.onclick = () => {
+      if (activePracticeSpeechBtn) stopPracticeSpeechCheck(false);
+      feedbackEl.style.display = "none";
+      feedbackEl.innerHTML = "";
+      feedbackEl.dataset.spoken = "";
+    };
+    feedbackEl.appendChild(closeBtn);
+  }
+
   function renderPronunciationResult(feedbackEl, targetText, spokenText, appendCallback = null) {
     const cleanSpoken = String(spokenText || "").trim();
-    if (!cleanSpoken) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 沒有聽到清楚的印尼語，請再試一次。</div>`; return; }
+    if (!cleanSpoken) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 沒有聽到清楚的印尼語，請再試一次。</div>`; appendPronCloseBtn(feedbackEl); return; }
     const targetDisplayWords = String(targetText || "").trim().split(/\s+/).filter(Boolean);
     const targetNorm = targetDisplayWords.map(w => w.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F]/gi, ""));
     const spokenNorm = normalizeIndoWords(cleanSpoken), m = targetNorm.length, n = spokenNorm.length;
@@ -1195,6 +1212,7 @@
     if (pct < 100 && typeof appendCallback === "function") {
       const addBtn = document.createElement("button"); addBtn.type = "button"; addBtn.className = "tool-btn"; addBtn.style.marginTop = "6px"; addBtn.textContent = "➕ 接著唸後半句"; addBtn.onclick = appendCallback; feedbackEl.appendChild(addBtn);
     }
+  appendPronCloseBtn(feedbackEl);
   }
 
   function startPracticePronunciationCheck(targetText, btnEl, feedbackEl, appendMode = false) {
@@ -1308,10 +1326,12 @@
       const card = document.createElement("div");
       card.className = "practice-card " + (item.role === "me" ? "role-me" : "role-partner");
       if (isRehearsing && idx === rehearseIndex) card.classList.add("is-current");
-      const badge = document.createElement("div");
-      badge.className = "practice-role-badge"; badge.textContent = item.role === "me" ? "我" : "對方"; badge.title = "點一下切換 我 / 對方";
-      badge.onclick = () => { item.role = item.role === "me" ? "partner" : "me"; renderPracticeList(); updateRehearsalDockUI(); };
-      card.appendChild(badge);
+      if (item.role === "partner") {
+        const badge = document.createElement("div");
+        badge.className = "practice-role-badge"; badge.textContent = "對方"; badge.title = "點一下切換為 我";
+        badge.onclick = () => { item.role = "me"; renderPracticeList(); updateRehearsalDockUI(); };
+        card.appendChild(badge);
+      }
       const lineWrap = document.createElement("div"); card.lineWrap = lineWrap;
       if (item.role === "me") renderMeLineContent(lineWrap, item.text);
       else { const t = document.createElement("div"); t.className = "practice-line-text"; t.textContent = item.text; lineWrap.appendChild(t); }
@@ -1320,20 +1340,21 @@
       const tools = document.createElement("div"); tools.className = "ai-tools";
       const speakBtn = document.createElement("button"); speakBtn.type = "button"; speakBtn.className = "tool-btn"; speakBtn.textContent = "🔊 朗讀";
       speakBtn.onclick = () => handleSpeakButtonClick(item.text, speakBtn, getPracticeSpeakOptions(item.role, null));
-      tools.appendChild(speakBtn);
 
       if (item.role === "me") {
         const feedbackEl = document.createElement("div"); feedbackEl.className = "pron-feedback"; feedbackEl.style.display = "none";
-        const pronBtn = document.createElement("button"); pronBtn.type = "button"; pronBtn.className = "tool-btn"; pronBtn.textContent = "🎤 測發音";
-        pronBtn.onclick = () => startPracticePronunciationCheck(item.text, pronBtn, feedbackEl);
-        tools.appendChild(pronBtn);
-        const recBtn = document.createElement("button"); recBtn.type = "button"; recBtn.className = "tool-btn"; recBtn.textContent = "🎙️ 錄音";
         const playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.className = "tool-btn"; playBtn.textContent = "▶ 聽自己"; playBtn.style.display = "none";
-        recBtn.onclick = () => togglePracticeVoiceRecording(recBtn, playBtn, item, feedbackEl);
+        const recBtn = document.createElement("button"); recBtn.type = "button"; recBtn.className = "tool-btn"; recBtn.textContent = "🎙️ 錄音";
+        const pronBtn = document.createElement("button"); pronBtn.type = "button"; pronBtn.className = "tool-btn"; pronBtn.textContent = "🎤 測發音";
         playBtn.onclick = () => togglePracticeRecordingPlayback(playBtn, item);
-        tools.appendChild(recBtn); tools.appendChild(playBtn);
+        recBtn.onclick = () => togglePracticeVoiceRecording(recBtn, playBtn, item, feedbackEl);
+        pronBtn.onclick = () => startPracticePronunciationCheck(item.text, pronBtn, feedbackEl);
+        tools.appendChild(playBtn); tools.appendChild(recBtn); tools.appendChild(pronBtn); tools.appendChild(speakBtn);
         card.appendChild(tools); card.appendChild(feedbackEl);
-      } else { card.appendChild(tools); }
+      } else {
+        tools.appendChild(speakBtn);
+        card.appendChild(tools);
+      }
       list.appendChild(card); practiceCardEls.push(card); practiceSpeakBtns.push(speakBtn);
     });
   }
@@ -1445,7 +1466,7 @@
     recBtn.onclick = () => togglePracticeVoiceRecording(recBtn, playBtn, recObj, feedbackEl);
     playBtn.onclick = () => togglePracticeRecordingPlayback(playBtn, recObj);
 
-    tools.appendChild(speakBtn); tools.appendChild(pronBtn); tools.appendChild(recBtn); tools.appendChild(playBtn);
+    tools.appendChild(playBtn); tools.appendChild(recBtn); tools.appendChild(pronBtn); tools.appendChild(speakBtn);
     box.appendChild(tools); box.appendChild(feedbackEl);
     if (userMsgEl && userMsgEl.parentNode === container) userMsgEl.insertAdjacentElement("afterend", box);
     else container.appendChild(box);
