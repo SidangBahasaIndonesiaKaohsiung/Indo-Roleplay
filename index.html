@@ -173,7 +173,11 @@
     .practice-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
     .practice-edit-actions { display: flex; gap: 6px; flex-shrink: 0; padding-bottom: max(2px, env(safe-area-inset-bottom)); }
     .practice-edit-actions .btn-sub { padding: 12px 8px; border-radius: 12px; background: #fff; border: 1px solid #cbd5e1; font-weight: 600; color: #374151; font-size: 0.85rem; white-space: nowrap; }
-    .practice-edit-actions .btn-start-practice { flex: 1; padding: 13px 16px; border-radius: 12px; background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff; border: none; font-size: 1.05rem; font-weight: bold; box-shadow: 0 3px 0 #1e3a8a; }
+    .practice-edit-actions .btn-start-practice { flex: 1; padding: 13px 14px; border-radius: 12px; background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff; border: none; font-size: 1.02rem; font-weight: bold; box-shadow: 0 3px 0 #1e3a8a; white-space: nowrap; }
+    .practice-proofread-box { position: relative; max-height: 36%; overflow-y: auto; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 10px 34px 10px 12px; font-size: 0.88rem; line-height: 1.5; color: #78350f; flex-shrink: 0; white-space: pre-line; }
+    .practice-grammar-box { position: relative; margin-top: 8px; padding: 8px 34px 8px 10px; border-radius: 9px; background: #fffbeb; border: 1px solid #fcd34d; font-size: 0.88rem; line-height: 1.5; color: #78350f; overflow-wrap: break-word; word-break: break-word; }
+    .btn-apply-fix { margin-top: 6px; background: #f59e0b; color: #fff; border: none; border-radius: 7px; padding: 5px 11px; font-size: 0.84rem; font-weight: bold; cursor: pointer; }
+    .btn-apply-fix:hover { background: #d97706; }
     .practice-play-box { display: none; flex: 1; flex-direction: column; min-height: 0; }
     .practice-toolbar { padding: 8px 6px; background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%); border-bottom: 1px solid #dbeafe; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.06); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; flex-shrink: 0; }
     .practice-toolbar button { height: 38px; padding: 0 2px; border: none; border-radius: 10px; font-size: clamp(0.62rem, 2.5vw, 0.8rem); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #ffffff; color: #334155; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04); transition: all 0.15s; }
@@ -301,9 +305,11 @@
     <div class="practice-edit-box" id="practiceEditBox">
       <div class="practice-guide">📖 貼上你的講稿（會自動儲存）。可直接貼上純講稿（會自動判別單人或雙人），也可用 <strong>我:</strong> / <strong>對方:</strong> 指定角色。</div>
       <textarea class="practice-textarea" id="practiceTextarea" placeholder="例如（純講稿或對話皆可）：&#10;我: Permisi Pak, selamat pagi.&#10;對方: Pagi. Ada apa ya?"></textarea>
+      <div class="practice-proofread-box" id="practiceProofreadBox" style="display:none;"></div>
       <div class="practice-edit-actions">
         <button type="button" class="btn-sub" onclick="backFromPractice()">⬅️ 返回</button>
         <button type="button" class="btn-sub" onclick="clearPracticeScript()">🗑 清空</button>
+        <button type="button" class="btn-sub" id="proofreadScriptBtn" onclick="proofreadPracticeScript()">✨ 檢查</button>
         <button type="button" class="btn-start-practice" id="startPracticeBtn" onclick="startPracticeView()">▶ 開始練習</button>
       </div>
     </div>
@@ -329,7 +335,8 @@
   const CHAT_PAUSE_MS = 4000; // ★ 會話語音：停頓幾毫秒後自動送出（4000 = 4秒）
   const PRON_PAUSE_MS = 6000; // ★ 練習測發音：無聲幾毫秒後自動結束（6000 = 6秒）
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const SLOW_RATE = isIOS ? 0.55 : 0.8; // ★ iPhoneは0.8だと差が出ないため0.55に設定
+  const SLOW_RATE = isIOS ? 0.55 : 0.8; // ★ iPhone在0.8時差異不明顯，改為0.55
+
   const VISITOR_STORAGE_KEY = "indo_roleplay_visitor_profile";
   const VALID_VISITOR_VALUES = [
     "female|u24", "female|25_39", "female|40_49", "female|50p",
@@ -403,7 +410,7 @@
   }
 
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-  
+
   let currentScene = "caregiver", currentPersona = "", chatHistory = [];
   let isWaiting = false, isSpeaking = false, isPausedSpeech = false;
   let activeSpeakBtn = null, activeSpeakText = "", activeSpeakOptions = null;
@@ -1028,7 +1035,7 @@
     else setTimeout(runSpeak, 80);
   }
 
-  /* ===== 原稿練習・錄音・發音比對 ===== */
+  /* ===== 原稿練習・錄音・發音比對・文法檢查 ===== */
   try {
     if (localStorage.getItem(PRACTICE_GENDER_KEY) === "male") practicePartnerIsMale = true;
     if (localStorage.getItem(PRACTICE_SPEED_KEY) === "normal") practiceSlowMode = false;
@@ -1089,15 +1096,59 @@
     setTimeout(scrollToTopNow, 50);
   }
 
-  function fillPracticeSample() {
-    const sample = ["我: Permisi Pak, selamat pagi.", "對方: Pagi. Ada apa ya?", "我: Saya mau berbagi satu ayat dari Alkitab.", "對方: Oh, boleh. Tentang apa itu?", "我: Tentang harapan hidup damai di masa depan."].join("\n");
-    document.getElementById("practiceTextarea").value = sample;
-    try { localStorage.setItem(PRACTICE_SCRIPT_KEY, sample); } catch (e) {}
+  function hidePracticeProofreadBox() {
+    const box = document.getElementById("practiceProofreadBox");
+    if (box) { box.style.display = "none"; box.innerHTML = ""; }
+  }
+
+  async function proofreadPracticeScript() {
+    const ta = document.getElementById("practiceTextarea");
+    const raw = String(ta?.value || "").trim();
+    if (!raw) { alert("請先貼上原稿內容！"); ta?.focus(); return; }
+    const btn = document.getElementById("proofreadScriptBtn");
+    const box = document.getElementById("practiceProofreadBox");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 檢查中"; }
+    box.style.display = "block";
+    box.textContent = "✨ AI 正在檢查文法與用詞...";
+
+    try {
+      const { visitorGender } = getVisitorProfile();
+      const data = await fetchGasWithTimeout({ action: "proofread_script", text: raw, visitorGender: visitorGender || "female" }, 24000);
+      if (!data || data.error) {
+        box.textContent = "⚠️ " + ((data && data.error) ? data.error : "檢查失敗，請稍後再試。");
+        appendPronCloseBtn(box);
+        return;
+      }
+      box.innerHTML = "";
+      const summaryEl = document.createElement("div");
+      summaryEl.textContent = data.summary || (data.hasChanges ? "已為您潤飾更自然的說法：" : "✨ 整篇講稿的文法與用詞都很自然正確，無需修改！");
+      box.appendChild(summaryEl);
+
+      if (data.hasChanges && data.correctedText) {
+        const applyBtn = document.createElement("button");
+        applyBtn.type = "button";
+        applyBtn.className = "btn-apply-fix";
+        applyBtn.textContent = "✅ 套用修正內容";
+        applyBtn.onclick = () => {
+          ta.value = data.correctedText;
+          try { localStorage.setItem(PRACTICE_SCRIPT_KEY, data.correctedText); } catch (e) {}
+          hidePracticeProofreadBox();
+        };
+        box.appendChild(applyBtn);
+      }
+      appendPronCloseBtn(box);
+    } catch (err) {
+      box.textContent = "⚠️ 連線發生錯誤：" + err.message;
+      appendPronCloseBtn(box);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "✨ 檢查"; }
+    }
   }
 
   function clearPracticeScript() {
     const ta = document.getElementById("practiceTextarea"); ta.value = "";
     try { localStorage.removeItem(PRACTICE_SCRIPT_KEY); } catch (e) {}
+    hidePracticeProofreadBox();
     ta.focus();
   }
 
@@ -1125,7 +1176,7 @@
 
   function openPracticeEditor() {
     isRehearsing = false; rehearseIndex = -1; rehearseCompleted = false;
-    stopSpeaking(true); stopPracticeMicAndAudio();
+    stopSpeaking(true); stopPracticeMicAndAudio(); hidePracticeProofreadBox();
     document.getElementById("practicePlayBox").style.display = "none";
     document.getElementById("practiceEditBox").style.display = "flex";
   }
@@ -1198,9 +1249,9 @@
     closeBtn.className = "pron-close-btn";
     closeBtn.textContent = "✕";
     closeBtn.title = "關閉";
-    closeBtn.setAttribute("aria-label", "關閉發音結果");
+    closeBtn.setAttribute("aria-label", "關閉");
     closeBtn.onclick = () => {
-      if (activePracticeSpeechBtn) stopPracticeSpeechCheck(false);
+      if (feedbackEl.classList.contains("pron-feedback") && activePracticeSpeechBtn) stopPracticeSpeechCheck(false);
       feedbackEl.style.display = "none";
       feedbackEl.innerHTML = "";
       feedbackEl.dataset.spoken = "";
@@ -1227,11 +1278,11 @@
     if (pct < 100 && typeof appendCallback === "function") {
       const addBtn = document.createElement("button"); addBtn.type = "button"; addBtn.className = "tool-btn"; addBtn.style.marginTop = "6px"; addBtn.textContent = "➕ 接著唸後半句"; addBtn.onclick = appendCallback; feedbackEl.appendChild(addBtn);
     }
-  appendPronCloseBtn(feedbackEl);
+    appendPronCloseBtn(feedbackEl);
   }
 
   function startPracticePronunciationCheck(targetText, btnEl, feedbackEl, appendMode = false) {
-    if (!SpeechRecognitionAPI) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 此瀏覽器不支援語音辨識（iPhone 請用 Safari 開啟）。</div>`; return; }
+    if (!SpeechRecognitionAPI) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 此瀏覽器不支援語音辨識（iPhone 請用 Safari 開啟）。</div>`; appendPronCloseBtn(feedbackEl); return; }
     if (!appendMode && activePracticeSpeechBtn === btnEl) { stopPracticeSpeechCheck(true); if (isIOS) setAudioSessionType("playback"); return; }
     stopSpeaking(true); stopPracticeMicAndAudio();
 
@@ -1276,6 +1327,7 @@
         else if (event.error === "not-allowed") msg = "未允許麥克風權限，請確認瀏覽器設定。";
         else if (event.error === "service-not-allowed") msg = "iPhone 請改用 Safari 開啟。";
         isDone = true; feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ ${escapeHtml(msg)}</div>`;
+        appendPronCloseBtn(feedbackEl);
         stopPracticeSpeechCheck(false); if (isIOS) setAudioSessionType("playback");
       };
       rec.onend = () => {
@@ -1293,7 +1345,7 @@
   async function togglePracticeVoiceRecording(recBtn, playBtn, cardObj, feedbackEl) {
     if (activePracticeRecorder && activePracticeRecBtn === recBtn) { stopPracticeRecorder(); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-      feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 此瀏覽器不支援錄音功能。</div>`; return;
+      feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 此瀏覽器不支援錄音功能。</div>`; appendPronCloseBtn(feedbackEl); return;
     }
     stopSpeaking(true); stopPracticeMicAndAudio();
     try {
@@ -1316,7 +1368,7 @@
       };
       recorder.start();
     } catch (err) {
-      stopPracticeRecorder(); feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 無法開啟麥克風錄音，請確認權限。</div>`;
+      stopPracticeRecorder(); feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 無法開啟麥克風錄音，請確認權限。</div>`; appendPronCloseBtn(feedbackEl);
     }
   }
 
@@ -1333,6 +1385,58 @@
   }
 
   const getPracticeSpeakOptions = (role, onFinish = null) => ({ rate: practiceSlowMode ? SLOW_RATE : 1.0, isMale: role === "partner" ? practicePartnerIsMale : false, suppressNoVoiceHint: true, onFinish });
+
+  async function checkPracticeLineGrammar(item, btnEl, grammarBoxEl, lineWrapEl) {
+    if (grammarBoxEl.style.display === "block" && grammarBoxEl.dataset.checkedText === item.text) {
+      grammarBoxEl.style.display = "none";
+      return;
+    }
+    btnEl.disabled = true;
+    const origLabel = btnEl.textContent;
+    btnEl.textContent = "⏳ 檢查中";
+    grammarBoxEl.style.display = "block";
+    grammarBoxEl.innerHTML = "✨ 檢查中...";
+
+    try {
+      const { visitorGender } = getVisitorProfile();
+      const data = await fetchGasWithTimeout({ action: "grammar", text: item.text, isPractice: true, visitorGender: visitorGender || "female" }, 15000);
+      grammarBoxEl.innerHTML = "";
+      grammarBoxEl.dataset.checkedText = item.text;
+
+      if (data && data.correction) {
+        const line = document.createElement("div");
+        line.innerHTML = `建議說法：<strong>${escapeHtml(data.correction)}</strong>`;
+        grammarBoxEl.appendChild(line);
+        if (data.correctionReason) {
+          const reason = document.createElement("div");
+          reason.className = "correction-reason";
+          reason.textContent = data.correctionReason;
+          grammarBoxEl.appendChild(reason);
+        }
+        const applyBtn = document.createElement("button");
+        applyBtn.type = "button";
+        applyBtn.className = "btn-apply-fix";
+        applyBtn.textContent = "✅ 套用這句";
+        applyBtn.onclick = () => {
+          item.text = data.correction;
+          renderMeLineContent(lineWrapEl, item.text);
+          grammarBoxEl.style.display = "none";
+          grammarBoxEl.innerHTML = "";
+          grammarBoxEl.dataset.checkedText = "";
+        };
+        grammarBoxEl.appendChild(applyBtn);
+      } else {
+        grammarBoxEl.textContent = "✨ 這句已經很自然正確囉！";
+      }
+      appendPronCloseBtn(grammarBoxEl);
+    } catch (err) {
+      grammarBoxEl.textContent = "⚠️ 檢查失敗：" + err.message;
+      appendPronCloseBtn(grammarBoxEl);
+    } finally {
+      btnEl.disabled = false;
+      btnEl.textContent = origLabel;
+    }
+  }
 
   function renderPracticeList() {
     const list = document.getElementById("practiceList");
@@ -1360,15 +1464,18 @@
       speakBtn.onclick = () => handleSpeakButtonClick(item.text, speakBtn, getPracticeSpeakOptions(item.role, null));
 
       if (item.role === "me") {
+        const grammarBoxEl = document.createElement("div"); grammarBoxEl.className = "practice-grammar-box"; grammarBoxEl.style.display = "none";
         const feedbackEl = document.createElement("div"); feedbackEl.className = "pron-feedback"; feedbackEl.style.display = "none";
+        const grammarBtn = document.createElement("button"); grammarBtn.type = "button"; grammarBtn.className = "tool-btn"; grammarBtn.textContent = "✨ 檢查";
         const playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.className = "tool-btn"; playBtn.textContent = "▶ 聽自己"; playBtn.style.display = "none";
         const recBtn = document.createElement("button"); recBtn.type = "button"; recBtn.className = "tool-btn"; recBtn.textContent = "🎙️ 錄音";
         const pronBtn = document.createElement("button"); pronBtn.type = "button"; pronBtn.className = "tool-btn"; pronBtn.textContent = "🎤 測發音";
+        grammarBtn.onclick = () => checkPracticeLineGrammar(item, grammarBtn, grammarBoxEl, lineWrap);
         playBtn.onclick = () => togglePracticeRecordingPlayback(playBtn, item);
         recBtn.onclick = () => togglePracticeVoiceRecording(recBtn, playBtn, item, feedbackEl);
         pronBtn.onclick = () => startPracticePronunciationCheck(item.text, pronBtn, feedbackEl);
-        tools.appendChild(playBtn); tools.appendChild(recBtn); tools.appendChild(pronBtn); tools.appendChild(speakBtn);
-        card.appendChild(tools); card.appendChild(feedbackEl);
+        tools.appendChild(grammarBtn); tools.appendChild(playBtn); tools.appendChild(recBtn); tools.appendChild(pronBtn); tools.appendChild(speakBtn);
+        card.appendChild(tools); card.appendChild(grammarBoxEl); card.appendChild(feedbackEl);
       } else {
         tools.appendChild(speakBtn);
         card.appendChild(tools);
