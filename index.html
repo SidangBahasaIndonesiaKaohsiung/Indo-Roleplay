@@ -5,18 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>印尼語 見證練習</title>
   <meta name="description" content="模擬拜訪印尼朋友的對話練習工具，支援語音對話與繁體中文翻譯。" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="印尼語 見證練習" />
-  <meta property="og:description" content="模擬拜訪印尼朋友的對話練習工具，支援語音對話與繁體中文翻譯。" />
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #cbd5e1; color: #1f2937; }
     body { display: flex; justify-content: center; }
-    .app { width: 100%; max-width: none; height: 100%; height: 100dvh; background: #f1f5f9; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.12); overflow: hidden; }
-    header { position: relative; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 58%, #0284c7 100%); color: #fff; padding: max(10px, env(safe-area-inset-top)) 14px 10px 14px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0; box-shadow: 0 2px 10px rgba(30, 58, 138, 0.25); z-index: 6; }
+    .app { width: 100%; height: 100%; height: 100dvh; background: #f1f5f9; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.12); overflow: hidden; }
+    header { position: relative; background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 58%, #0284c7 100%); color: #fff; padding: max(10px, env(safe-area-inset-top)) 14px 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 10px rgba(30, 58, 138, 0.25); z-index: 6; }
     .brand-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
-    header h1 { margin: 0; font-size: 1.12rem; font-weight: 800; letter-spacing: 0.8px; line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
-    .controls { padding: 8px 8px; background: #e5e7eb; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; flex-shrink: 0; }
+    header h1 { margin: 0; font-size: 1.12rem; font-weight: 800; letter-spacing: 0.8px; line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+    .controls { padding: 8px; background: #e5e7eb; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; flex-shrink: 0; }
     select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.9rem; cursor: pointer; background: #fff; color: #1f2937; }
     .controls select, .controls button { width: 100%; height: 38px; padding: 0 4px; font-size: clamp(0.7rem, 3vw, 0.84rem); min-width: 0; white-space: nowrap; text-align: center; text-align-last: center; overflow: hidden; text-overflow: ellipsis; }
     .controls select { appearance: none; -webkit-appearance: none; padding: 0 17px 0 4px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 5px center; background-size: 11px 11px; }
@@ -28,7 +25,7 @@
     #ageSelect.needs-age { border: 2px solid #db2777; background-color: #fce7f3; color: #9d174d; animation: ageShake 0.25s ease 2; }
     .btn-primary { background: #2563eb; color: #fff; border: none; font-weight: bold; }
     .btn-primary:hover { background: #1d4ed8; }
-    .door-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; text-align: center; overflow: hidden; position: relative; }
+    .door-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; text-align: center; overflow: hidden; position: relative; }
     .stage-box { flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden; background: #fef3c7; }
     .backdrop-upper { position: absolute; top: 0; left: 0; right: 0; bottom: 136px; z-index: 0; pointer-events: none; overflow: hidden; }
     .backdrop-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 136px; z-index: 0; pointer-events: none; overflow: hidden; }
@@ -41,105 +38,93 @@
     .door-knob { width: 18px; height: 18px; background: #fbbf24; border-radius: 50%; position: absolute; right: 15px; top: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.32); }
     .stage-box.is-open .door-panel { transform: perspective(700px) rotateY(-86deg) translateX(-22px); }
     .home-details { width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 20px; pointer-events: none; }
-    .home-top-panel, .home-bottom-panel { width: 126px; height: 96px; border-radius: 5px; background: rgba(0, 0, 0, 0.12); border: 3px solid rgba(0, 0, 0, 0.22); }
-    .door-panel.home-style-0 { background: linear-gradient(165deg, #854d0e 0%, #78350f 100%); border-color: #451a03; }
-    .door-panel.home-style-1 { background: linear-gradient(165deg, #0ea5e9 0%, #0284c7 100%); border-color: #0369a1; }
-    .door-panel.home-style-1 .home-top-panel { width: 92px; height: 92px; border-radius: 50%; background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%); border: 6px solid #f8fafc; box-shadow: inset 0 2px 4px rgba(0,0,0,0.18); }
-    .door-panel.home-style-1 .home-bottom-panel { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.45); }
-    .door-panel.home-style-2 { background: linear-gradient(165deg, #16a34a 0%, #15803d 100%); border-color: #14532d; }
-    .door-panel.home-style-2 .home-top-panel { height: 86px; background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%); border: 5px solid #ecfdf5; position: relative; }
+    .home-top-panel, .home-bottom-panel { width: 126px; height: 96px; border-radius: 5px; background: rgba(0,0,0,0.12); border: 3px solid rgba(0,0,0,0.22); }
+    .door-panel.home-style-0 { background: linear-gradient(165deg, #854d0e, #78350f); border-color: #451a03; }
+    .door-panel.home-style-1 { background: linear-gradient(165deg, #0ea5e9, #0284c7); border-color: #0369a1; }
+    .door-panel.home-style-1 .home-top-panel { width: 92px; height: 92px; border-radius: 50%; background: linear-gradient(180deg, #e0f2fe, #bae6fd); border: 6px solid #f8fafc; }
+    .door-panel.home-style-1 .home-bottom-panel { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.45); }
+    .door-panel.home-style-2 { background: linear-gradient(165deg, #16a34a, #15803d); border-color: #14532d; }
+    .door-panel.home-style-2 .home-top-panel { height: 86px; background: linear-gradient(180deg, #fef9c3, #fde68a); border: 5px solid #ecfdf5; position: relative; }
     .door-panel.home-style-2 .home-top-panel::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; background: #ecfdf5; transform: translateX(-50%); }
-    .door-panel.home-style-3 { background: linear-gradient(165deg, #f8fafc 0%, #e2e8f0 100%); border-color: #94a3b8; }
+    .door-panel.home-style-3 { background: linear-gradient(165deg, #f8fafc, #e2e8f0); border-color: #94a3b8; }
     .door-panel.home-style-3 .home-details { justify-content: center; }
-    .door-panel.home-style-3 .home-top-panel { width: 42px; height: 186px; background: linear-gradient(180deg, #cbd5e1 0%, #bae6fd 100%); border: 3px solid #64748b; border-radius: 6px; }
+    .door-panel.home-style-3 .home-top-panel { width: 42px; height: 186px; background: linear-gradient(180deg, #cbd5e1, #bae6fd); border: 3px solid #64748b; border-radius: 6px; }
     .door-panel.home-style-3 .home-bottom-panel { display: none; }
     .door-panel.home-style-3 .door-knob { width: 9px; height: 34px; border-radius: 5px; background: #475569; right: 16px; top: 47%; }
-    .door-panel.home-style-4 { background: linear-gradient(165deg, #b45309 0%, #9a3412 100%); border-color: #431407; }
-    .door-panel.home-style-4 .home-top-panel { width: 106px; height: 96px; border-radius: 54px 54px 5px 5px; background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%); border: 5px solid #ffedd5; }
-    .door-panel.home-style-5 { background: linear-gradient(165deg, #fb7185 0%, #e11d48 100%); border-color: #9f1239; }
-    .door-panel.home-style-5 .home-top-panel { width: 76px; height: 76px; transform: rotate(45deg); margin-top: 12px; background: linear-gradient(135deg, #fef08a 0%, #bae6fd 100%); border: 5px solid #fff1f2; border-radius: 6px; }
-    .door-panel.home-style-5 .home-bottom-panel { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.5); }
-    .door-panel.home-style-6 { background: linear-gradient(165deg, #2dd4bf 0%, #0d9488 100%); border-color: #115e59; }
-    .door-panel.home-style-6 .home-top-panel, .door-panel.home-style-6 .home-bottom-panel { width: 132px; height: 100px; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 6px, rgba(15,118,110,0.28) 6px, rgba(15,118,110,0.28) 12px); border: 4px solid #ccfbf1; }
-    .door-panel.home-style-7 { background: linear-gradient(165deg, #57534e 0%, #44403c 100%); border-color: #292524; }
-    .door-panel.home-style-7 .home-top-panel { width: 118px; height: 110px; border-radius: 58px 58px 8px 8px; background: radial-gradient(circle at 50% 45%, #fde68a 0%, #d97706 70%, #78350f 100%); border: 4px solid #d6d3d1; }
+    .door-panel.home-style-4 { background: linear-gradient(165deg, #b45309, #9a3412); border-color: #431407; }
+    .door-panel.home-style-4 .home-top-panel { width: 106px; height: 96px; border-radius: 54px 54px 5px 5px; background: linear-gradient(180deg, #fef3c7, #fde68a); border: 5px solid #ffedd5; }
+    .door-panel.home-style-5 { background: linear-gradient(165deg, #fb7185, #e11d48); border-color: #9f1239; }
+    .door-panel.home-style-5 .home-top-panel { width: 76px; height: 76px; transform: rotate(45deg); margin-top: 12px; background: linear-gradient(135deg, #fef08a, #bae6fd); border: 5px solid #fff1f2; border-radius: 6px; }
+    .door-panel.home-style-5 .home-bottom-panel { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.5); }
+    .door-panel.home-style-6 { background: linear-gradient(165deg, #2dd4bf, #0d9488); border-color: #115e59; }
+    .door-panel.home-style-6 .home-top-panel, .door-panel.home-style-6 .home-bottom-panel { width: 132px; height: 100px; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.22) 0 6px, rgba(15,118,110,0.28) 6px 12px); border: 4px solid #ccfbf1; }
+    .door-panel.home-style-7 { background: linear-gradient(165deg, #57534e, #44403c); border-color: #292524; }
+    .door-panel.home-style-7 .home-top-panel { width: 118px; height: 110px; border-radius: 58px 58px 8px 8px; background: radial-gradient(circle, #fde68a, #d97706 70%, #78350f); border: 4px solid #d6d3d1; }
     .door-panel.home-style-7 .home-bottom-panel { width: 118px; height: 74px; border-color: #a8a29e; }
     .door-panel.home-style-7 .door-knob { background: #fde047; border: 2px solid #92400e; }
-    .door-panel.home-style-8 { background: linear-gradient(165deg, #facc15 0%, #eab308 100%); border-color: #a16207; }
-    .door-panel.home-style-8 .home-top-panel { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%); border: 6px solid #78350f; }
-    .door-panel.home-style-8 .home-bottom-panel { background: rgba(120, 53, 15, 0.14); border-color: #a16207; }
+    .door-panel.home-style-8 { background: linear-gradient(165deg, #facc15, #eab308); border-color: #a16207; }
+    .door-panel.home-style-8 .home-top-panel { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(180deg, #fffbeb, #fde68a); border: 6px solid #78350f; }
     .door-panel.home-style-8 .door-knob { background: #78350f; }
-    .door-panel.home-style-9 { background: linear-gradient(165deg, #1e3a8a 0%, #172554 100%); border-color: #0f172a; }
+    .door-panel.home-style-9 { background: linear-gradient(165deg, #1e3a8a, #172554); border-color: #0f172a; }
     .door-panel.home-style-9 .home-details { flex-direction: row; justify-content: center; gap: 18px; padding: 34px 24px; }
-    .door-panel.home-style-9 .home-top-panel, .door-panel.home-style-9 .home-bottom-panel { width: 34px; height: 220px; border-radius: 6px; background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%); border: 3px solid #93c5fd; }
+    .door-panel.home-style-9 .home-top-panel, .door-panel.home-style-9 .home-bottom-panel { width: 34px; height: 220px; border-radius: 6px; background: linear-gradient(180deg, #bae6fd, #e0f2fe); border: 3px solid #93c5fd; }
     .door-panel.home-style-9 .door-knob { width: 10px; height: 42px; border-radius: 5px; background: #fbbf24; right: 16px; top: 46%; }
-    .door-panel.dorm-door { background: linear-gradient(160deg, #64748b 0%, #475569 100%); border-color: #1e293b; border-radius: 6px 6px 0 0; }
+    .door-panel.dorm-door { background: linear-gradient(160deg, #64748b, #475569); border-color: #1e293b; border-radius: 6px 6px 0 0; }
     .door-panel.dorm-door .door-knob { width: 30px; height: 8px; border-radius: 4px; background: #e2e8f0; right: 12px; top: 52%; box-shadow: 0 2px 3px rgba(0,0,0,0.35); }
     .door-panel.dorm-door .door-knob::after { content: ""; position: absolute; right: 2px; top: -4px; width: 12px; height: 16px; border-radius: 50%; border: 2px solid #94a3b8; background: #cbd5e1; z-index: -1; }
     .dorm-details { width: 100%; height: 100%; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 16px 20px; pointer-events: none; }
     .dorm-top { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .dorm-window { width: 120px; height: 60px; background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%); border: 5px solid #334155; border-radius: 5px; position: relative; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
+    .dorm-window { width: 120px; height: 60px; background: linear-gradient(180deg, #bae6fd, #e0f2fe); border: 5px solid #334155; border-radius: 5px; position: relative; overflow: hidden; }
     .dorm-window::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #475569; transform: translateY(-50%); }
     .dorm-window::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #475569; transform: translateX(-50%); }
-    .dorm-plate { background: #f8fafc; color: #1e293b; border: 2px solid #334155; border-radius: 5px; padding: 3px 14px; font-size: 0.96rem; font-weight: bold; letter-spacing: 1px; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+    .dorm-plate { background: #f8fafc; color: #1e293b; border: 2px solid #334155; border-radius: 5px; padding: 3px 14px; font-size: 0.96rem; font-weight: bold; letter-spacing: 1px; }
     .dorm-vent { width: 132px; height: 42px; border-radius: 5px; background: #334155; border: 2px solid #1e293b; padding: 6px 10px; display: flex; flex-direction: column; justify-content: space-between; }
     .dorm-vent span { display: block; height: 4px; border-radius: 2px; background: #0f172a; }
-    .door-panel.dorm-door.dorm-style-1 { background: linear-gradient(160deg, #166534 0%, #14532d 100%); border-color: #052e16; }
+    .door-panel.dorm-door.dorm-style-1 { background: linear-gradient(160deg, #166534, #14532d); border-color: #052e16; }
     .door-panel.dorm-door.dorm-style-1 .dorm-window { width: 124px; height: 42px; border-radius: 21px; border-color: #052e16; }
     .door-panel.dorm-door.dorm-style-1 .dorm-window::before, .door-panel.dorm-door.dorm-style-1 .dorm-window::after { display: none; }
     .door-panel.dorm-door.dorm-style-1 .dorm-plate { background: #fef08a; color: #713f12; border-color: #854d0e; }
     .door-panel.dorm-door.dorm-style-1 .dorm-vent { background: #14532d; border-color: #052e16; }
-    .door-panel.dorm-door.dorm-style-2 { background: linear-gradient(160deg, #0284c7 0%, #0369a1 100%); border-color: #0c4a6e; }
+    .door-panel.dorm-door.dorm-style-2 { background: linear-gradient(160deg, #0284c7, #0369a1); border-color: #0c4a6e; }
     .door-panel.dorm-door.dorm-style-2 .dorm-window { width: 68px; height: 68px; border-radius: 50%; border-color: #0c4a6e; }
     .door-panel.dorm-door.dorm-style-2 .dorm-window::before, .door-panel.dorm-door.dorm-style-2 .dorm-window::after { display: none; }
-    .door-panel.dorm-door.dorm-style-2 .dorm-vent { height: 32px; background: linear-gradient(90deg, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%); border-color: #64748b; }
+    .door-panel.dorm-door.dorm-style-2 .dorm-vent { height: 32px; background: linear-gradient(90deg, #cbd5e1, #e2e8f0, #cbd5e1); border-color: #64748b; }
     .door-panel.dorm-door.dorm-style-2 .dorm-vent span { display: none; }
-    .door-panel.dorm-door.dorm-style-3 { background: linear-gradient(160deg, #d6d3d1 0%, #a8a29e 100%); border-color: #57534e; }
-    .door-panel.dorm-door.dorm-style-3 .dorm-window { width: 100px; height: 66px; background: linear-gradient(180deg, #f5f5f4 0%, #cbd5e1 100%); border-color: #57534e; }
-    .door-panel.dorm-door.dorm-style-3 .dorm-window::before, .door-panel.dorm-door.dorm-style-3 .dorm-window::after { background: #78716c; }
+    .door-panel.dorm-door.dorm-style-3 { background: linear-gradient(160deg, #d6d3d1, #a8a29e); border-color: #57534e; }
+    .door-panel.dorm-door.dorm-style-3 .dorm-window { width: 100px; height: 66px; background: linear-gradient(180deg, #f5f5f4, #cbd5e1); border-color: #57534e; }
     .door-panel.dorm-door.dorm-style-3 .dorm-plate { background: #78350f; color: #fef3c7; border-color: #451a03; }
     .door-panel.dorm-door.dorm-style-3 .dorm-vent { background: #57534e; border-color: #44403c; }
-    .door-panel.dorm-door.dorm-style-3 .door-knob { background: #44403c; }
-    .door-panel.dorm-door.dorm-style-4 { background: linear-gradient(160deg, #334155 0%, #1e293b 100%); border-color: #0f172a; }
+    .door-panel.dorm-door.dorm-style-4 { background: linear-gradient(160deg, #334155, #1e293b); border-color: #0f172a; }
     .door-panel.dorm-door.dorm-style-4 .dorm-window { width: 56px; height: 80px; border-color: #0f172a; }
-    .door-panel.dorm-door.dorm-style-4 .dorm-plate { background: #f97316; color: #ffffff; border-color: #9a3412; }
-    .door-panel.dorm-door.dorm-style-4 .dorm-vent { background: #1e293b; border-color: #0f172a; }
-    .door-panel.dorm-door.dorm-style-5 { background: linear-gradient(160deg, #b91c1c 0%, #991b1b 100%); border-color: #450a0a; }
-    .door-panel.dorm-door.dorm-style-5 .dorm-window { width: 110px; height: 48px; border-color: #450a0a; background: linear-gradient(180deg, #fef08a 0%, #fde047 100%); }
-    .door-panel.dorm-door.dorm-style-5 .dorm-window::before, .door-panel.dorm-door.dorm-style-5 .dorm-window::after { background: #7f1d1d; }
-    .door-panel.dorm-door.dorm-style-5 .dorm-plate { background: #ffffff; color: #991b1b; border-color: #450a0a; }
+    .door-panel.dorm-door.dorm-style-4 .dorm-plate { background: #f97316; color: #fff; border-color: #9a3412; }
+    .door-panel.dorm-door.dorm-style-5 { background: linear-gradient(160deg, #b91c1c, #991b1b); border-color: #450a0a; }
+    .door-panel.dorm-door.dorm-style-5 .dorm-window { width: 110px; height: 48px; border-color: #450a0a; background: linear-gradient(180deg, #fef08a, #fde047); }
+    .door-panel.dorm-door.dorm-style-5 .dorm-plate { background: #fff; color: #991b1b; border-color: #450a0a; }
     .door-panel.dorm-door.dorm-style-5 .dorm-vent { background: #7f1d1d; border-color: #450a0a; }
-    .door-panel.dorm-door.dorm-style-6 { background: linear-gradient(160deg, #a16207 0%, #854d0e 100%); border-color: #422006; }
+    .door-panel.dorm-door.dorm-style-6 { background: linear-gradient(160deg, #a16207, #854d0e); border-color: #422006; }
     .door-panel.dorm-door.dorm-style-6 .dorm-window { width: 74px; height: 74px; border-radius: 8px; border-color: #422006; }
     .door-panel.dorm-door.dorm-style-6 .dorm-plate { background: #fef9c3; color: #422006; border-color: #713f12; }
-    .door-panel.dorm-door.dorm-style-6 .dorm-vent { background: #713f12; border-color: #422006; }
-    .door-panel.dorm-door.dorm-style-7 { background: linear-gradient(160deg, #0f766e 0%, #115e59 100%); border-color: #042f2e; }
+    .door-panel.dorm-door.dorm-style-7 { background: linear-gradient(160deg, #0f766e, #115e59); border-color: #042f2e; }
     .door-panel.dorm-door.dorm-style-7 .dorm-window { width: 126px; height: 52px; border-radius: 26px; border-color: #042f2e; }
     .door-panel.dorm-door.dorm-style-7 .dorm-window::after { display: none; }
     .door-panel.dorm-door.dorm-style-7 .dorm-plate { background: #ccfbf1; color: #115e59; border-color: #0f766e; }
-    .door-panel.dorm-door.dorm-style-7 .dorm-vent { background: #134e4a; border-color: #042f2e; }
-    .door-panel.dorm-door.dorm-style-8 { background: linear-gradient(160deg, #4338ca 0%, #312e81 100%); border-color: #1e1b4b; }
-    .door-panel.dorm-door.dorm-style-8 .dorm-window { width: 96px; height: 64px; border-color: #1e1b4b; background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%); }
+    .door-panel.dorm-door.dorm-style-8 { background: linear-gradient(160deg, #4338ca, #312e81); border-color: #1e1b4b; }
+    .door-panel.dorm-door.dorm-style-8 .dorm-window { width: 96px; height: 64px; border-color: #1e1b4b; background: linear-gradient(180deg, #e0e7ff, #c7d2fe); }
     .door-panel.dorm-door.dorm-style-8 .dorm-plate { background: #fbbf24; color: #1e1b4b; border-color: #78350f; }
-    .door-panel.dorm-door.dorm-style-8 .dorm-vent { background: #312e81; border-color: #1e1b4b; }
-    .door-panel.dorm-door.dorm-style-9 { background: linear-gradient(160deg, #ca8a04 0%, #a16207 100%); border-color: #422006; }
+    .door-panel.dorm-door.dorm-style-9 { background: linear-gradient(160deg, #ca8a04, #a16207); border-color: #422006; }
     .door-panel.dorm-door.dorm-style-9 .dorm-window { width: 46px; height: 82px; border-color: #422006; }
     .door-panel.dorm-door.dorm-style-9 .dorm-window::after { display: none; }
     .door-panel.dorm-door.dorm-style-9 .dorm-plate { background: #1e293b; color: #fde047; border-color: #0f172a; }
-    .door-panel.dorm-door.dorm-style-9 .dorm-vent { background: #854d0e; border-color: #422006; }
     .boat-panel { position: absolute; left: 50%; bottom: 142px; width: min(368px, 90vw); height: calc(min(368px, 90vw) * 170 / 220); z-index: 2; transform: translateX(-50%); transition: transform 0.55s ease; pointer-events: none; }
     .stage-box.is-open .boat-panel { transform: translateX(calc(-50% - 48px)) scale(0.92); }
-    .btn-action { position: absolute; left: 50%; transform: translateX(-50%); bottom: 35px; width: calc(100% - 36px); max-width: 360px; z-index: 10; background: linear-gradient(180deg, #d97706 0%, #b45309 100%); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.45); font-weight: bold; font-size: 1.26rem; padding: 15px 20px; border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 0 #78350f, 0 10px 20px rgba(0, 0, 0, 0.28); transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease; }
-    .btn-action:hover:not(:disabled) { filter: brightness(1.06); }
-    .btn-action:active:not(:disabled) { transform: translateX(-50%) translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 #78350f, 0 3px 8px rgba(0, 0, 0, 0.24); }
+    .btn-action { position: absolute; left: 50%; transform: translateX(-50%); bottom: 35px; width: calc(100% - 36px); max-width: 360px; z-index: 10; background: linear-gradient(180deg, #d97706, #b45309); color: #fff; border: 1.5px solid rgba(255,255,255,0.45); font-weight: bold; font-size: 1.26rem; padding: 15px 20px; border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 0 #78350f, 0 10px 20px rgba(0,0,0,0.28); transition: transform 0.12s, box-shadow 0.12s, filter 0.15s; }
+    .btn-action:active:not(:disabled) { transform: translateX(-50%) translateY(4px); box-shadow: 0 3px 8px rgba(0,0,0,0.24); }
     .btn-action:disabled { opacity: 0.72; cursor: not-allowed; }
-    .btn-action.call-mode { background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 0 #0369a1, 0 10px 20px rgba(2, 132, 199, 0.32); }
-    .btn-action.call-mode:active:not(:disabled) { transform: translateX(-50%) translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 #0369a1, 0 3px 8px rgba(2, 132, 199, 0.25); }
-    .btn-action.factory-mode { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 4px 0 #14532d, 0 10px 20px rgba(21, 128, 61, 0.32); }
-    .btn-action.factory-mode:active:not(:disabled) { transform: translateX(-50%) translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 #14532d, 0 3px 8px rgba(21, 128, 61, 0.25); }
-    .scene-picker { width: 100%; flex-shrink: 0; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: #ffffff; border-top: 1px solid #cbd5e1; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 5; }
+    .btn-action.call-mode { background: linear-gradient(180deg, #0ea5e9, #0284c7); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 0 #0369a1, 0 10px 20px rgba(2,132,199,0.32); }
+    .btn-action.factory-mode { background: linear-gradient(180deg, #16a34a, #15803d); box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 4px 0 #14532d, 0 10px 20px rgba(21,128,61,0.32); }
+    .scene-picker { width: 100%; flex-shrink: 0; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #cbd5e1; z-index: 5; }
     .scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
-    .scene-btn { padding: 10px 6px; border: 2px solid #d1d5db; border-radius: 10px; background: #f9fafb; color: #374151; font-size: 0.92rem; font-weight: bold; transition: all 0.15s; line-height: 1.25; }
+    .scene-btn { padding: 10px 6px; border: 2px solid #d1d5db; border-radius: 10px; background: #f9fafb; color: #374151; font-size: 0.92rem; font-weight: bold; line-height: 1.25; }
     .scene-btn small { display: block; font-size: 0.75rem; font-weight: normal; opacity: 0.85; margin-top: 2px; }
     .scene-btn.active-caregiver { background: #fdf2f8; border-color: #db2777; color: #be185d; }
     .scene-btn.active-factory { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
@@ -149,12 +134,12 @@
     .persona-detail { color: #78350f; font-weight: 600; }
     .messages { flex: 1; min-height: 0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f1f5f9; }
     .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: 1.05rem; overflow-wrap: break-word; word-break: break-word; }
-    .msg-ai { background: #ffffff; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-    .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 1px 3px rgba(37, 99, 235, 0.25); }
+    .msg-ai { background: #fff; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .msg-user { background: #2563eb; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 1px 3px rgba(37,99,235,0.25); }
     .msg-correction { max-width: 82%; align-self: flex-end; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; padding: 9px 12px; border-radius: 12px; border-top-right-radius: 4px; font-size: 0.92rem; line-height: 1.45; margin-top: -6px; overflow-wrap: break-word; word-break: break-word; }
     .correction-reason { margin-top: 3px; font-size: 0.84rem; color: #92400e; }
     .msg-error { background: #fee2e2; color: #991b1b; align-self: center; font-size: 0.9rem; text-align: center; }
-    .msg-loading { background: #ffffff; border: 1px solid #e2e8f0; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
+    .msg-loading { background: #fff; border: 1px solid #e2e8f0; color: #6b7280; align-self: flex-start; font-size: 0.95rem; font-style: italic; }
     .msg-hint { align-self: center; color: #475569; font-size: 0.9rem; background: rgba(255,255,255,0.88); padding: 8px 14px; border-radius: 14px; border: 1px solid #cbd5e1; text-align: center; line-height: 1.45; }
     .retry-btn { margin-top: 6px; padding: 4px 10px; font-size: 0.85rem; background: #fff; border: 1px solid #fca5a5; color: #991b1b; border-radius: 6px; cursor: pointer; display: inline-block; }
     .ai-tools { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -168,20 +153,11 @@
     .voice-preview { padding: 8px 14px; background: #ecfdf5; border-top: 1px solid #a7f3d0; color: #065f46; font-size: 0.95rem; flex-shrink: 0; }
     .bottom-dock { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; background: #fff; flex-shrink: 0; }
     .voice-dock { display: flex; gap: 6px; align-items: stretch; }
-    .big-mic-btn { flex: 1; min-width: 0; height: 58px; padding: 0 10px; background: linear-gradient(180deg, #22c55e 0%, #10b981 100%); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.32); border-radius: 16px; font-size: clamp(0.88rem, 3.6vw, 1.06rem); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #047857, 0 6px 14px rgba(16, 185, 129, 0.28); transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease; user-select: none; -webkit-user-select: none; }
-    .big-mic-btn:hover { filter: brightness(1.05); }
-    .big-mic-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 #047857, 0 2px 5px rgba(16, 185, 129, 0.22); }
-    .big-mic-btn.listening { background: linear-gradient(180deg, #f87171 0%, #ef4444 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #991b1b, 0 6px 14px rgba(239, 68, 68, 0.32); }
-    .big-mic-btn.listening:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 #991b1b, 0 2px 5px rgba(239, 68, 68, 0.25); }
-    .switch-kb-btn { width: 56px; height: 58px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%); color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.3); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #b45309, 0 6px 14px rgba(245, 158, 11, 0.28); transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease; }
-    .switch-kb-btn:hover { filter: brightness(1.05); }
-    .switch-kb-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 #b45309, 0 2px 5px rgba(245, 158, 11, 0.22); }
-    .next-house-btn { width: 56px; height: 58px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #a855f7 0%, #8b5cf6 55%, #7c3aed 100%); color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.28); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #5b21b6, 0 6px 14px rgba(124, 58, 237, 0.3); transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease; }
-    .next-house-btn svg { transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .next-house-btn:hover { filter: brightness(1.06); }
-    .next-house-btn:hover svg { transform: translateX(3.5px); }
-    .next-house-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 #5b21b6, 0 2px 5px rgba(124, 58, 237, 0.25); }
-    .next-house-btn:active svg { transform: translateX(6px); }
+    .big-mic-btn { flex: 1; min-width: 0; height: 58px; padding: 0 10px; background: linear-gradient(180deg, #22c55e, #10b981); color: #fff; border: 1.5px solid rgba(255,255,255,0.32); border-radius: 16px; font-size: clamp(0.84rem, 3.4vw, 1.04rem); font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 3px 0 #047857; user-select: none; -webkit-user-select: none; }
+    .big-mic-btn:active { transform: translateY(3px); box-shadow: none; }
+    .big-mic-btn.listening { background: linear-gradient(180deg, #f87171, #ef4444); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 0 #991b1b; }
+    .switch-kb-btn { width: 56px; height: 58px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, #fbbf24, #f59e0b); color: #fff; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 3px 0 #b45309; }
+    .next-house-btn { width: 56px; height: 58px; padding: 0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(145deg, #a855f7, #7c3aed); color: #fff; border: 1.5px solid rgba(255,255,255,0.28); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 0 #5b21b6; }
     .text-dock { display: flex; gap: 6px; align-items: center; }
     .text-dock input { flex: 1; min-width: 0; height: 48px; padding: 0 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 1rem; }
     .text-dock .btn-primary { height: 48px; padding: 0 12px; border-radius: 10px; flex-shrink: 0; }
@@ -190,11 +166,10 @@
     .practice-edit-box { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px; gap: 10px; }
     .practice-guide { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 9px 12px; border-radius: 10px; font-size: 0.88rem; line-height: 1.45; flex-shrink: 0; }
     .practice-textarea { flex: 1; min-height: 0; width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; line-height: 1.55; resize: none; background: #fff; color: #1f2937; }
-    .practice-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .practice-textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
     .practice-edit-actions { display: flex; gap: 6px; flex-shrink: 0; padding-bottom: max(2px, env(safe-area-inset-bottom)); }
     .practice-edit-actions .btn-sub { padding: 12px 8px; border-radius: 12px; background: #fff; border: 1px solid #cbd5e1; font-weight: 600; color: #374151; font-size: 0.85rem; white-space: nowrap; }
-    .practice-edit-actions .btn-start-practice { flex: 1; padding: 13px 16px; border-radius: 12px; background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border: none; font-size: 1.05rem; font-weight: bold; box-shadow: 0 3px 0 #1e3a8a; }
-    .practice-edit-actions .btn-start-practice:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e3a8a; }
+    .practice-edit-actions .btn-start-practice { flex: 1; padding: 13px 16px; border-radius: 12px; background: linear-gradient(180deg, #2563eb, #1d4ed8); color: #fff; border: none; font-size: 1.05rem; font-weight: bold; box-shadow: 0 3px 0 #1e3a8a; }
     .practice-play-box { display: none; flex: 1; flex-direction: column; min-height: 0; }
     .practice-toolbar { padding: 8px 6px; background: #e5e7eb; border-bottom: 1px solid #d1d5db; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; }
     .practice-toolbar button { height: 38px; padding: 0 2px; border-radius: 8px; font-size: clamp(0.62rem, 2.5vw, 0.8rem); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #fff; border: 1px solid #cbd5e1; color: #334155; }
@@ -202,11 +177,11 @@
     .practice-toolbar button.is-female { background: #fdf2f8; border-color: #f472b6; color: #9d174d; }
     .practice-toolbar button.is-male { background: #eff6ff; border-color: #60a5fa; color: #1e40af; }
     .practice-list { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-    .practice-card { padding: 11px 13px; border-radius: 13px; border: 1.5px solid #e2e8f0; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+    .practice-card { padding: 11px 13px; border-radius: 13px; border: 1.5px solid #e2e8f0; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
     .practice-card.role-me { background: #eff6ff; border-color: #bfdbfe; margin-left: 14px; }
-    .practice-card.role-partner { background: #ffffff; border-color: #e2e8f0; margin-right: 14px; }
-    .practice-card.is-current { border: 2.5px solid #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22); }
-    .practice-card.role-partner.is-current { border-color: #10b981; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22); }
+    .practice-card.role-partner { background: #fff; border-color: #e2e8f0; margin-right: 14px; }
+    .practice-card.is-current { border: 2.5px solid #2563eb; box-shadow: 0 4px 12px rgba(37,99,235,0.22); }
+    .practice-card.role-partner.is-current { border-color: #10b981; box-shadow: 0 4px 12px rgba(16,185,129,0.22); }
     .practice-role-badge { display: inline-block; font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-bottom: 5px; cursor: pointer; user-select: none; -webkit-user-select: none; }
     .role-me .practice-role-badge { background: #2563eb; color: #fff; }
     .role-partner .practice-role-badge { background: #e2e8f0; color: #334155; }
@@ -219,8 +194,8 @@
     .pron-miss { color: #dc2626; text-decoration: underline wavy #f87171; }
     .pron-tip { font-size: 0.82rem; color: #1e40af; }
     .practice-dock { padding: 10px 12px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid #cbd5e1; background: #fff; flex-shrink: 0; display: flex; gap: 8px; align-items: stretch; }
-    .btn-rehearse-main { flex: 1; min-width: 0; height: 54px; padding: 0 12px; background: linear-gradient(180deg, #22c55e 0%, #10b981 100%); color: #fff; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 15px; font-size: 1.04rem; font-weight: bold; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 3px 0 #047857; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .btn-rehearse-main.is-next { background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 3px 0 #1e3a8a; }
+    .btn-rehearse-main { flex: 1; min-width: 0; height: 54px; padding: 0 12px; background: linear-gradient(180deg, #22c55e, #10b981); color: #fff; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 15px; font-size: 1.04rem; font-weight: bold; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 3px 0 #047857; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-rehearse-main.is-next { background: linear-gradient(180deg, #3b82f6, #2563eb); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 3px 0 #1e3a8a; }
     .btn-rehearse-main:active { transform: translateY(3px); box-shadow: none; }
     .btn-rehearse-reset { width: 72px; height: 54px; padding: 0; flex-shrink: 0; background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 15px; color: #334155; font-weight: bold; font-size: 0.9rem; }
   </style>
@@ -284,7 +259,7 @@
       <div class="voice-dock" id="voiceDock">
         <button type="button" class="big-mic-btn" id="micBtn" onclick="toggleVoiceInput()">🎤 按一下開始說話</button>
         <button type="button" class="switch-kb-btn" onclick="switchToKeyboardMode()" title="改用鍵盤輸入" aria-label="改用鍵盤輸入">
-          <svg width="42" height="36" viewBox="0 0 42 36" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="39" height="31" rx="6" stroke="currentColor" stroke-width="2.4"/><text x="21" y="22.5" text-anchor="middle" fill="currentColor" font-size="16" font-weight="900" letter-spacing="0.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">ABC</text><line x1="10" y1="28.5" x2="32" y2="28.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/></svg>
+          <svg width="42" height="36" viewBox="0 0 42 36" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="39" height="31" rx="6" stroke="currentColor" stroke-width="2.4"/><text x="21" y="22.5" text-anchor="middle" fill="currentColor" font-size="16" font-weight="900" font-family="sans-serif">ABC</text><line x1="10" y1="28.5" x2="32" y2="28.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/></svg>
         </button>
         <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家" aria-label="下一家">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
@@ -294,7 +269,7 @@
         <input type="text" id="userInput" placeholder="輸入印尼語..." autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" onkeydown="if(event.key==='Enter' && !event.isComposing) sendDirectText()" />
         <button type="button" class="btn-primary" onclick="sendDirectText()">傳送</button>
         <button type="button" class="switch-kb-btn" onclick="switchToVoiceMode()" title="切回語音按鈕" aria-label="切回語音按鈕">
-          <svg width="36" height="30" viewBox="0 0 42 36" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="39" height="31" rx="6" stroke="currentColor" stroke-width="2.4"/><text x="21" y="22.5" text-anchor="middle" fill="currentColor" font-size="16" font-weight="900" letter-spacing="0.3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">ABC</text><line x1="10" y1="28.5" x2="32" y2="28.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/></svg>
+          <svg width="36" height="30" viewBox="0 0 42 36" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="39" height="31" rx="6" stroke="currentColor" stroke-width="2.4"/><text x="21" y="22.5" text-anchor="middle" fill="currentColor" font-size="16" font-weight="900" font-family="sans-serif">ABC</text><line x1="10" y1="28.5" x2="32" y2="28.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/></svg>
         </button>
         <button type="button" class="next-house-btn" onclick="resetToDoor()" title="換下一家" aria-label="下一家">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
@@ -305,13 +280,13 @@
 
   <div class="practice-screen" id="practiceScreen">
     <div class="practice-edit-box" id="practiceEditBox">
-      <div class="practice-guide">📖 貼上你的講稿（會自動儲存）。兩人對練請用 <strong>我:</strong> 與 <strong>對方:</strong> 分行書寫。</div>
-      <textarea class="practice-textarea" id="practiceTextarea" placeholder="例如：&#10;我: Permisi Pak, selamat pagi.&#10;對方: Pagi. Ada apa ya?&#10;我: Saya mau berbagi satu ayat dari Alkitab.&#10;對方: Oh, boleh. Silakan."></textarea>
+      <div class="practice-guide">📖 貼上你的講稿（會自動儲存）。可直接貼上純講稿（會自動判別單人或雙人），也可用 <strong>我:</strong> / <strong>對方:</strong> 指定角色。</div>
+      <textarea class="practice-textarea" id="practiceTextarea" placeholder="例如（純講稿或對話皆可）：&#10;我: Permisi Pak, selamat pagi.&#10;對方: Pagi. Ada apa ya?"></textarea>
       <div class="practice-edit-actions">
         <button type="button" class="btn-sub" onclick="backFromPractice()">⬅️ 返回</button>
         <button type="button" class="btn-sub" onclick="fillPracticeSample()">📋 範例</button>
         <button type="button" class="btn-sub" onclick="clearPracticeScript()">🗑 清空</button>
-        <button type="button" class="btn-start-practice" onclick="startPracticeView()">▶ 開始練習</button>
+        <button type="button" class="btn-start-practice" id="startPracticeBtn" onclick="startPracticeView()">▶ 開始練習</button>
       </div>
     </div>
     <div class="practice-play-box" id="practicePlayBox">
@@ -333,6 +308,9 @@
 
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
+  const CHAT_PAUSE_MS = 4000; // ★ 會話語音：停頓幾毫秒後自動送出（4000 = 4秒）
+  const PRON_PAUSE_MS = 6000; // ★ 練習測發音：無聲幾毫秒後自動結束（6000 = 6秒）
+
   const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
   const MIC_GRANTED_KEY = "indo_roleplay_mic_granted";
   const GRAMMAR_STORAGE_KEY = "indo_roleplay_grammar_on";
@@ -342,7 +320,6 @@
   const DORM_ROOMS = ["102", "105", "108", "201", "203", "205", "208", "301", "302", "304", "306", "308", "401", "403", "405", "407"];
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-
   function scrollToTopNow() {
     window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
     const door = document.getElementById("doorScreen"); if (door) door.scrollTop = 0;
@@ -353,32 +330,25 @@
 
   const AGE_BANDS = ["20多歲", "30多歲", "40多歲", "50多歲"];
   const STAY_DURATIONS = ["來台灣剛滿幾個月", "來台灣已經好幾年了", "來台灣非常久了"];
-
-  function pickWeighted(items) {
-    let r = Math.random() * items.reduce((s, i) => s + i.weight, 0);
-    for (const item of items) { r -= item.weight; if (r <= 0) return item.value; }
-    return items[items.length - 1].value;
-  }
-  function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-  function escapeHtml(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  const pickWeighted = (items) => { let r = Math.random() * items.reduce((s, i) => s + i.weight, 0); for (const i of items) { r -= i.weight; if (r <= 0) return i.value; } return items[items.length - 1].value; };
+  const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const escapeHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const svgBox = (b) => `<svg viewBox="-260 0 940 420" width="100%" height="100%" preserveAspectRatio="xMidYMax slice">${b}</svg>`;
   const boatSvg = (b) => `<svg viewBox="0 0 220 170" width="100%" height="100%">${b}</svg>`;
   const peekSvg = (b, w = 264, h = 336) => `<svg viewBox="12 16 96 124" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet">${b}</svg>`;
+  const bgBand = (y, h, c) => `<rect x="-260" y="${y}" width="940" height="${h}" fill="${c}"/>`;
 
   function buildMaritalAndKids(ageBand) {
     if (ageBand.startsWith("20多歲")) {
       const s = pickWeighted([{ value: "未婚", weight: 65 }, { value: "已婚", weight: 28 }, { value: "離婚", weight: 7 }]);
-      if (s === "未婚") return { marital: "未婚", kids: "沒有小孩" };
-      return { marital: s, kids: pickWeighted([{ value: "沒有小孩", weight: 45 }, { value: "有年紀還小的孩子", weight: 55 }]) };
+      return s === "未婚" ? { marital: "未婚", kids: "沒有小孩" } : { marital: s, kids: pickWeighted([{ value: "沒有小孩", weight: 45 }, { value: "有年紀還小的孩子", weight: 55 }]) };
     }
     if (ageBand.startsWith("30多歲")) {
       const s = pickWeighted([{ value: "已婚", weight: 65 }, { value: "未婚", weight: 20 }, { value: "離婚", weight: 15 }]);
-      if (s === "未婚") return { marital: "未婚", kids: pickWeighted([{ value: "沒有小孩", weight: 90 }, { value: "有年紀還小的孩子", weight: 10 }]) };
-      return { marital: s, kids: pickWeighted([{ value: "有年紀還小的孩子", weight: 55 }, { value: "有讀國中或高中的孩子", weight: 35 }, { value: "沒有小孩", weight: 10 }]) };
+      return s === "未婚" ? { marital: "未婚", kids: pickWeighted([{ value: "沒有小孩", weight: 90 }, { value: "有年紀還小的孩子", weight: 10 }]) } : { marital: s, kids: pickWeighted([{ value: "有年紀還小的孩子", weight: 55 }, { value: "有讀國中或高中的孩子", weight: 35 }, { value: "沒有小孩", weight: 10 }]) };
     }
     const s = pickWeighted([{ value: "已婚", weight: 62 }, { value: "離婚", weight: 23 }, { value: "未婚", weight: 15 }]);
-    if (s === "未婚") return { marital: "未婚", kids: "沒有小孩" };
-    return { marital: s, kids: pickWeighted([{ value: "有讀國中或高中的孩子", weight: 40 }, { value: "孩子都已經成年了", weight: 50 }, { value: "有年紀還小的孩子", weight: 10 }]) };
+    return s === "未婚" ? { marital: "未婚", kids: "沒有小孩" } : { marital: s, kids: pickWeighted([{ value: "有讀國中或高中的孩子", weight: 40 }, { value: "孩子都已經成年了", weight: 50 }, { value: "有年紀還小的孩子", weight: 10 }]) };
   }
 
   function buildReligion(scene) {
@@ -398,11 +368,8 @@
   }
 
   function generateRealisticPersona(scene) {
-    const ageBand = pickRandom(AGE_BANDS);
-    const { marital, kids } = buildMaritalAndKids(ageBand);
-    const religion = buildReligion(scene);
-    const stay = pickRandom(STAY_DURATIONS);
-    const callHint = getSuggestedCallForAI(scene, ageBand);
+    const ageBand = pickRandom(AGE_BANDS), { marital, kids } = buildMaritalAndKids(ageBand), religion = buildReligion(scene);
+    const stay = pickRandom(STAY_DURATIONS), callHint = getSuggestedCallForAI(scene, ageBand);
     const hasSongkok = (scene === "factory" || scene === "port") && religion === "穆斯林" && Math.random() < 0.25;
     const sceneLabel = scene === "factory" ? "工廠宿舍・男性" : scene === "port" ? "漁工・男性" : "看護・女性";
     return {
@@ -419,7 +386,7 @@
   let isWaiting = false, isSpeaking = false, isPausedSpeech = false;
   let activeSpeakBtn = null, activeSpeakText = "", activeSpeakOptions = null;
   let currentSpeakOffset = 0, lastBoundaryCharIndex = 0, currentSpeakToken = 0, speakStartedAt = 0, speakRate = 1.0;
-  let wantMicOn = false, recognition = null, isListening = false, processedResultIndex = 0, latestVoiceText = "";
+  let wantMicOn = false, recognition = null, isListening = false, processedResultIndex = 0, latestVoiceText = "", chatPendingFinal = "", chatSendTimer = null;
   let currentSessionId = 0, speechWatchTimer = null, micRetryTimer = null, micStartWatchTimer = null;
   let cachedVoices = [], audioCtx = null, isSpeechUnlocked = false;
   let lastPatternIndex = -1, lastHomeDoorStyle = -1, lastHomeBgStyle = -1, lastDormDoorStyle = -1, lastDormBgStyle = -1, lastBoatStyle = -1, lastPortBgStyle = -1;
@@ -427,14 +394,12 @@
 
   let lastNonPracticeLevel = "beginner", practiceItems = [], practicePartnerIsMale = false, practiceSlowMode = true, practiceHideMe = false;
   let isRehearsing = false, rehearseIndex = -1, rehearseCompleted = false, practiceCardEls = [], practiceSpeakBtns = [];
-  let activePracticeRec = null, activePracticeSpeechBtn = null;
-  let activePracticeRecorder = null, activePracticeStream = null, activePracticeRecBtn = null;
-  let activePracticeAudio = null, activePracticePlayBtn = null, practiceBlobUrls = [];
+  let activePracticeRec = null, activePracticeSpeechBtn = null, practiceSilenceTimer = null, practiceRestartTimer = null, activePracticeFinishFn = null;
+  let activePracticeRecorder = null, activePracticeStream = null, activePracticeRecBtn = null, activePracticeAudio = null, activePracticePlayBtn = null, practiceBlobUrls = [];
 
   async function fetchGasWithTimeout(payloadObj, timeoutMs = 24000, retryOnQuickNetErr = true) {
     const attempt = async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         lastGasTouchTime = Date.now();
         const res = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payloadObj), signal: controller.signal });
@@ -447,10 +412,8 @@
     const start = Date.now();
     try { return await attempt(); }
     catch (err) {
-      const isTimeout = err && String(err.message || "").includes("逾時");
-      if (retryOnQuickNetErr && !isTimeout && (Date.now() - start) < 6000) {
-        await new Promise(r => setTimeout(r, 450));
-        return await attempt();
+      if (retryOnQuickNetErr && !String(err?.message || "").includes("逾時") && (Date.now() - start) < 6000) {
+        await new Promise(r => setTimeout(r, 450)); return await attempt();
       }
       throw err;
     }
@@ -463,8 +426,7 @@
 
   try { if (localStorage.getItem(GRAMMAR_STORAGE_KEY) === "1") isGrammarCheckOn = true; } catch (e) {}
   function updateGrammarToggleUI() {
-    const btn = document.getElementById("grammarToggleBtn");
-    if (!btn) return;
+    const btn = document.getElementById("grammarToggleBtn"); if (!btn) return;
     btn.className = isGrammarCheckOn ? "grammar-toggle is-on" : "grammar-toggle is-off";
     btn.textContent = isGrammarCheckOn ? "語順修正：開" : "語順修正：關";
   }
@@ -473,40 +435,32 @@
     try { localStorage.setItem(GRAMMAR_STORAGE_KEY, isGrammarCheckOn ? "1" : "0"); } catch (e) {}
     updateGrammarToggleUI();
     if (!isGrammarCheckOn) stopPracticeMicAndAudio();
-    document.querySelectorAll("#messages .msg-correction").forEach(corrEl => {
-      corrEl.style.display = isGrammarCheckOn ? "block" : "none";
-    });
+    document.querySelectorAll("#messages .msg-correction").forEach(el => { el.style.display = isGrammarCheckOn ? "block" : "none"; });
   }
 
   if (navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "microphone" }).then(s => { micPermissionState = s.state; s.onchange = () => { micPermissionState = s.state; }; }).catch(() => {});
   }
 
-  function pickNonRepeating(prevIdx, count) { let idx; do { idx = Math.floor(Math.random() * count); } while (idx === prevIdx); return idx; }
-  function nextPatternSeed() { lastPatternIndex = pickNonRepeating(lastPatternIndex, 10); return lastPatternIndex; }
+  const pickNonRepeating = (prev, count) => { let idx; do { idx = Math.floor(Math.random() * count); } while (idx === prev); return idx; };
+  const nextPatternSeed = () => (lastPatternIndex = pickNonRepeating(lastPatternIndex, 10));
 
   function renderHomeSceneBg(styleIdx) {
     const upper = document.getElementById("backdropUpper"), floor = document.getElementById("backdropFloor");
     if (!upper || !floor) return;
     const uppers = [
-      `<rect x="-260" y="0" width="940" height="420" fill="#fef9c3"/><rect x="-260" y="0" width="940" height="58" fill="#bae6fd"/><polygon points="-260,58 680,58 680,76 -260,76" fill="#ea580c"/><rect x="-260" y="290" width="940" height="130" fill="#fed7aa"/><line x1="-260" y1="290" x2="680" y2="290" stroke="#fb923c" stroke-width="4"/><circle cx="-135" cy="378" r="22" fill="none" stroke="#475569" stroke-width="4"/><circle cx="-55" cy="378" r="22" fill="none" stroke="#475569" stroke-width="4"/><path d="M-135 378 L-98 342 L-62 342 L-55 378 M-98 342 L-92 378" fill="none" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/><rect x="52" y="226" width="34" height="24" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><rect x="63" y="250" width="12" height="170" fill="#94a3b8"/><circle cx="344" cy="176" r="14" fill="#fde047" opacity="0.45"/><circle cx="344" cy="176" r="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/><path d="M332 374 L366 374 L360 420 L338 420 Z" fill="#c2410c"/><circle cx="349" cy="346" r="17" fill="#22c55e"/><circle cx="336" cy="354" r="11" fill="#16a34a"/><circle cx="362" cy="354" r="11" fill="#15803d"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f8fafc"/><rect x="-260" y="0" width="940" height="66" fill="#7dd3fc"/><circle cx="76" cy="34" r="18" fill="#fef08a"/><rect x="-260" y="66" width="940" height="16" fill="#64748b"/><rect x="-260" y="308" width="940" height="112" fill="#e2e8f0"/><rect x="44" y="160" width="48" height="74" rx="4" fill="#bae6fd" stroke="#475569" stroke-width="4"/><line x1="68" y1="160" x2="68" y2="234" stroke="#475569" stroke-width="3"/><line x1="44" y1="197" x2="92" y2="197" stroke="#475569" stroke-width="3"/><rect x="334" y="218" width="14" height="24" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><circle cx="341" cy="230" r="3" fill="#22c55e"/><rect x="44" y="362" width="48" height="58" rx="4" fill="#d97706"/><circle cx="58" cy="346" r="13" fill="#16a34a"/><circle cx="76" cy="346" r="13" fill="#22c55e"/><circle cx="54" cy="340" r="4.5" fill="#f472b6"/><circle cx="80" cy="342" r="4.5" fill="#fb7185"/><circle cx="354" cy="382" r="20" fill="#15803d"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f5f5f4"/><rect x="-260" y="0" width="940" height="62" fill="#fdba74"/><rect x="-260" y="62" width="940" height="14" fill="#78350f"/><rect x="36" y="76" width="54" height="344" fill="#d97706" opacity="0.28"/><rect x="-260" y="320" width="940" height="100" fill="#e7e5e4"/><rect x="332" y="156" width="24" height="34" rx="4" fill="#fef08a" stroke="#78350f" stroke-width="3"/><circle cx="344" cy="173" r="22" fill="#fde047" opacity="0.25"/><rect x="334" y="246" width="34" height="20" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/><line x1="340" y1="256" x2="362" y2="256" stroke="#64748b" stroke-width="3"/><path d="M52 390 L72 390 L68 420 L56 420 Z" fill="#b45309"/><path d="M62 390 Q44 358 38 334 M62 390 Q62 350 62 324 M62 390 Q80 358 86 334" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f8fafc"/><rect x="-260" y="0" width="940" height="14" fill="#cbd5e1"/><rect x="-260" y="274" width="940" height="146" fill="#bbf7d0"/><line x1="-260" y1="274" x2="680" y2="274" stroke="#4ade80" stroke-width="4"/><rect x="52" y="346" width="30" height="74" rx="4" fill="#475569"/><line x1="61" y1="306" x2="61" y2="346" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><line x1="72" y1="316" x2="72" y2="346" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/><rect x="336" y="196" width="24" height="34" rx="3" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/><circle cx="348" cy="213" r="4" fill="#38bdf8"/><path d="M340 374 L340 336 L372 314 L404 336 L404 374 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/><path d="M360 374 L360 350 A12 12 0 0 1 384 350 L384 374 Z" fill="#451a03"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#ecfdf5"/><rect x="-260" y="0" width="940" height="54" fill="#93c5fd"/><rect x="-260" y="54" width="940" height="12" fill="#0d9488"/><rect x="-260" y="318" width="940" height="102" fill="#a7f3d0" opacity="0.55"/><path d="M46 236 L46 192 A22 22 0 0 1 90 192 L90 236 Z" fill="#fef9c3" stroke="#0f766e" stroke-width="4"/><line x1="68" y1="170" x2="68" y2="236" stroke="#0f766e" stroke-width="3"/><rect x="42" y="236" width="52" height="10" rx="3" fill="#d97706"/><circle cx="54" cy="226" r="7" fill="#22c55e"/><circle cx="68" cy="224" r="8" fill="#f43f5e"/><circle cx="82" cy="226" r="7" fill="#22c55e"/><circle cx="348" cy="176" r="11" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><rect x="358" y="348" width="10" height="52" fill="#64748b"/><path d="M342 324 L384 324 A16 16 0 0 1 384 352 L342 352 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#fffbeb"/><rect x="-260" y="0" width="940" height="52" fill="#7dd3fc"/><rect x="-260" y="52" width="940" height="16" fill="#0284c7"/><rect x="-260" y="300" width="940" height="120" fill="#fde68a"/><line x1="-260" y1="300" x2="680" y2="300" stroke="#f59e0b" stroke-width="4"/><line x1="62" y1="68" x2="62" y2="112" stroke="#94a3b8" stroke-width="2.5"/><circle cx="62" cy="116" r="7" fill="#ef4444"/><line x1="54" y1="124" x2="54" y2="146" stroke="#38bdf8" stroke-width="2"/><line x1="62" y1="124" x2="62" y2="152" stroke="#facc15" stroke-width="2"/><line x1="70" y1="124" x2="70" y2="146" stroke="#22c55e" stroke-width="2"/><ellipse cx="62" cy="392" rx="34" ry="12" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/><ellipse cx="60" cy="382" rx="18" ry="11" fill="#ffffff" stroke="#334155" stroke-width="2"/><circle cx="48" cy="378" r="9" fill="#ffffff" stroke="#334155" stroke-width="2"/><polygon points="41,371 45,362 49,370" fill="#f97316"/><polygon points="48,370 52,362 55,371" fill="#1e293b"/><path d="M56 376 Q66 372 72 380" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"/><path d="M74 388 Q88 386 84 374" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"/><rect x="342" y="348" width="38" height="46" rx="4" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><path d="M361 348 Q350 318 338 300 M361 348 Q364 314 376 294" stroke="#15803d" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="336" cy="298" r="6" fill="#e879f9"/><circle cx="378" cy="292" r="6" fill="#c084fc"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f0fdf4"/><rect x="-260" y="0" width="940" height="58" fill="#a5f3fc"/><rect x="-260" y="58" width="940" height="12" fill="#15803d"/><rect x="-260" y="294" width="940" height="126" fill="#dcfce7"/><line x1="-260" y1="294" x2="680" y2="294" stroke="#22c55e" stroke-width="4"/><line x1="64" y1="68" x2="64" y2="108" stroke="#78350f" stroke-width="2.5"/><path d="M42 138 A22 22 0 0 1 86 138 L86 158 L42 158 Z" fill="none" stroke="#d97706" stroke-width="3"/><line x1="53" y1="118" x2="53" y2="158" stroke="#d97706" stroke-width="2"/><line x1="64" y1="116" x2="64" y2="158" stroke="#d97706" stroke-width="2"/><line x1="75" y1="118" x2="75" y2="158" stroke="#d97706" stroke-width="2"/><rect x="38" y="156" width="52" height="7" rx="3" fill="#b45309"/><circle cx="64" cy="144" r="6" fill="#facc15"/><circle cx="69" cy="142" r="3.5" fill="#fb923c"/><polygon points="72,142 77,143 72,145" fill="#ef4444"/><circle cx="348" cy="390" r="18" fill="none" stroke="#1e293b" stroke-width="5"/><circle cx="404" cy="390" r="18" fill="none" stroke="#1e293b" stroke-width="5"/><path d="M336 376 L396 376 L402 356 L362 356 L354 334 L344 334" fill="none" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="336" y="346" width="22" height="7" rx="3" fill="#1e293b"/>`,
-      `<defs><linearGradient id="eveH7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#fb923c"/></linearGradient></defs><rect x="-260" y="0" width="940" height="420" fill="#fef3c7"/><rect x="-260" y="0" width="940" height="92" fill="url(#eveH7)"/><circle cx="46" cy="40" r="14" fill="#fef08a"/><circle cx="52" cy="36" r="13" fill="#312e81"/><path d="M-20 84 Q120 116 260 88 Q400 118 540 84" fill="none" stroke="#475569" stroke-width="2"/><circle cx="34" cy="96" r="5" fill="#fde047"/><circle cx="68" cy="100" r="5" fill="#fb7185"/><circle cx="354" cy="100" r="5" fill="#fde047"/><circle cx="388" cy="94" r="5" fill="#38bdf8"/><rect x="340" y="168" width="26" height="36" rx="4" fill="#fef08a" stroke="#78350f" stroke-width="3"/><rect x="-260" y="302" width="940" height="118" fill="#fed7aa"/><ellipse cx="64" cy="388" rx="18" ry="12" fill="#475569"/><circle cx="52" cy="378" r="9" fill="#475569"/><polygon points="45,371 49,362 53,370" fill="#334155"/><polygon points="52,370 56,362 59,371" fill="#334155"/><circle cx="49" cy="377" r="1.8" fill="#fde047"/><circle cx="55" cy="377" r="1.8" fill="#fde047"/><path d="M78 392 Q92 382 88 368" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#fff7ed"/><rect x="-260" y="0" width="940" height="54" fill="#38bdf8"/><rect x="-260" y="54" width="940" height="12" fill="#c2410c"/><rect x="-260" y="298" width="940" height="122" fill="#ffedd5"/><rect x="34" y="148" width="54" height="68" rx="4" fill="#bae6fd" stroke="#9a3412" stroke-width="4"/><path d="M36 150 L54 150 Q48 186 36 214 Z" fill="#f43f5e"/><path d="M86 150 L68 150 Q74 186 86 214 Z" fill="#f59e0b"/><path d="M342 126 Q348 118 345 110" stroke="#84cc16" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="345" cy="126" rx="4" ry="7" fill="#84cc16"/><line x1="341" y1="122" x2="335" y2="119" stroke="#84cc16" stroke-width="2"/><line x1="349" y1="122" x2="355" y2="119" stroke="#84cc16" stroke-width="2"/><rect x="336" y="348" width="52" height="8" rx="3" fill="#b45309"/><rect x="344" y="356" width="6" height="38" fill="#78350f"/><rect x="374" y="356" width="6" height="38" fill="#78350f"/><rect x="352" y="330" width="18" height="18" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2"/><path d="M357 324 Q354 318 358 313 M364 324 Q367 318 363 313" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f0f9ff"/><rect x="-260" y="0" width="940" height="72" fill="#7dd3fc"/><path d="M20 72 A64 56 0 0 1 148 72" fill="none" stroke="#ef4444" stroke-width="5" opacity="0.8"/><path d="M26 72 A58 50 0 0 1 142 72" fill="none" stroke="#facc15" stroke-width="5" opacity="0.8"/><path d="M32 72 A52 44 0 0 1 136 72" fill="none" stroke="#22c55e" stroke-width="5" opacity="0.8"/><path d="M38 72 A46 38 0 0 1 130 72" fill="none" stroke="#3b82f6" stroke-width="5" opacity="0.8"/><rect x="-260" y="302" width="940" height="118" fill="#e0f2fe"/><rect x="44" y="346" width="26" height="46" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/><path d="M40 318 Q56 296 74 318 Z" fill="#f43f5e"/><line x1="57" y1="304" x2="57" y2="346" stroke="#475569" stroke-width="3"/><rect x="336" y="358" width="38" height="36" rx="4" fill="#d97706"/><circle cx="355" cy="340" r="16" fill="#22c55e"/><ellipse cx="386" cy="388" rx="11" ry="8" fill="#4ade80" stroke="#15803d" stroke-width="2"/><circle cx="382" cy="381" r="3" fill="#fff" stroke="#15803d" stroke-width="1.5"/><circle cx="390" cy="381" r="3" fill="#fff" stroke="#15803d" stroke-width="1.5"/><circle cx="382" cy="381" r="1.2" fill="#1e293b"/><circle cx="390" cy="381" r="1.2" fill="#1e293b"/>`
+      `${bgBand(0,420,"#fef9c3")}${bgBand(0,58,"#bae6fd")}${bgBand(58,18,"#ea580c")}${bgBand(290,130,"#fed7aa")}<rect x="52" y="226" width="34" height="24" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><rect x="63" y="250" width="12" height="170" fill="#94a3b8"/><circle cx="344" cy="176" r="14" fill="#fde047" opacity="0.45"/><circle cx="344" cy="176" r="8" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/><path d="M332 374 L366 374 L360 420 L338 420 Z" fill="#c2410c"/><circle cx="349" cy="346" r="17" fill="#22c55e"/><circle cx="336" cy="354" r="11" fill="#16a34a"/><circle cx="362" cy="354" r="11" fill="#15803d"/>`,
+      `${bgBand(0,420,"#f8fafc")}${bgBand(0,66,"#7dd3fc")}<circle cx="76" cy="34" r="18" fill="#fef08a"/>${bgBand(66,16,"#64748b")}${bgBand(308,112,"#e2e8f0")}<rect x="44" y="160" width="48" height="74" rx="4" fill="#bae6fd" stroke="#475569" stroke-width="4"/><line x1="68" y1="160" x2="68" y2="234" stroke="#475569" stroke-width="3"/><line x1="44" y1="197" x2="92" y2="197" stroke="#475569" stroke-width="3"/><rect x="334" y="218" width="14" height="24" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><circle cx="341" cy="230" r="3" fill="#22c55e"/><rect x="44" y="362" width="48" height="58" rx="4" fill="#d97706"/><circle cx="58" cy="346" r="13" fill="#16a34a"/><circle cx="76" cy="346" r="13" fill="#22c55e"/><circle cx="54" cy="340" r="4.5" fill="#f472b6"/><circle cx="80" cy="342" r="4.5" fill="#fb7185"/><circle cx="354" cy="382" r="20" fill="#15803d"/>`,
+      `${bgBand(0,420,"#f5f5f4")}${bgBand(0,62,"#fdba74")}${bgBand(62,14,"#78350f")}<rect x="36" y="76" width="54" height="344" fill="#d97706" opacity="0.28"/>${bgBand(320,100,"#e7e5e4")}<rect x="332" y="156" width="24" height="34" rx="4" fill="#fef08a" stroke="#78350f" stroke-width="3"/><rect x="334" y="246" width="34" height="20" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/><path d="M52 390 L72 390 L68 420 L56 420 Z" fill="#b45309"/><path d="M62 390 Q44 358 38 334 M62 390 Q62 350 62 324 M62 390 Q80 358 86 334" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+      `${bgBand(0,420,"#f8fafc")}${bgBand(0,14,"#cbd5e1")}${bgBand(274,146,"#bbf7d0")}<rect x="52" y="346" width="30" height="74" rx="4" fill="#475569"/><line x1="61" y1="306" x2="61" y2="346" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/><line x1="72" y1="316" x2="72" y2="346" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/><rect x="336" y="196" width="24" height="34" rx="3" fill="#fff" stroke="#94a3b8" stroke-width="2"/><circle cx="348" cy="213" r="4" fill="#38bdf8"/><path d="M340 374 L340 336 L372 314 L404 336 L404 374 Z" fill="#d97706" stroke="#78350f" stroke-width="3"/><path d="M360 374 L360 350 A12 12 0 0 1 384 350 L384 374 Z" fill="#451a03"/>`,
+      `${bgBand(0,420,"#ecfdf5")}${bgBand(0,54,"#93c5fd")}${bgBand(54,12,"#0d9488")}${bgBand(318,102,"#a7f3d0")}<path d="M46 236 L46 192 A22 22 0 0 1 90 192 L90 236 Z" fill="#fef9c3" stroke="#0f766e" stroke-width="4"/><line x1="68" y1="170" x2="68" y2="236" stroke="#0f766e" stroke-width="3"/><rect x="42" y="236" width="52" height="10" rx="3" fill="#d97706"/><circle cx="54" cy="226" r="7" fill="#22c55e"/><circle cx="68" cy="224" r="8" fill="#f43f5e"/><circle cx="82" cy="226" r="7" fill="#22c55e"/><circle cx="348" cy="176" r="11" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><rect x="358" y="348" width="10" height="52" fill="#64748b"/><path d="M342 324 L384 324 A16 16 0 0 1 384 352 L342 352 Z" fill="#2563eb"/>`,
+      `${bgBand(0,420,"#fffbeb")}${bgBand(0,52,"#7dd3fc")}${bgBand(52,16,"#0284c7")}${bgBand(300,120,"#fde68a")}<line x1="62" y1="68" x2="62" y2="112" stroke="#94a3b8" stroke-width="2.5"/><circle cx="62" cy="116" r="7" fill="#ef4444"/><line x1="54" y1="124" x2="54" y2="146" stroke="#38bdf8" stroke-width="2"/><line x1="62" y1="124" x2="62" y2="152" stroke="#facc15" stroke-width="2"/><line x1="70" y1="124" x2="70" y2="146" stroke="#22c55e" stroke-width="2"/><ellipse cx="62" cy="392" rx="34" ry="12" fill="#fb923c" stroke="#c2410c" stroke-width="2.5"/><ellipse cx="60" cy="382" rx="18" ry="11" fill="#fff" stroke="#334155" stroke-width="2"/><circle cx="48" cy="378" r="9" fill="#fff" stroke="#334155" stroke-width="2"/><polygon points="41,371 45,362 49,370" fill="#f97316"/><polygon points="48,370 52,362 55,371" fill="#1e293b"/><path d="M74 388 Q88 386 84 374" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"/><rect x="342" y="348" width="38" height="46" rx="4" fill="#d97706"/><path d="M361 348 Q350 318 338 300 M361 348 Q364 314 376 294" stroke="#15803d" stroke-width="3.5" fill="none"/><circle cx="336" cy="298" r="6" fill="#e879f9"/><circle cx="378" cy="292" r="6" fill="#c084fc"/>`,
+      `${bgBand(0,420,"#f0fdf4")}${bgBand(0,58,"#a5f3fc")}${bgBand(58,12,"#15803d")}${bgBand(294,126,"#dcfce7")}<line x1="64" y1="68" x2="64" y2="108" stroke="#78350f" stroke-width="2.5"/><path d="M42 138 A22 22 0 0 1 86 138 L86 158 L42 158 Z" fill="none" stroke="#d97706" stroke-width="3"/><line x1="53" y1="118" x2="53" y2="158" stroke="#d97706" stroke-width="2"/><line x1="64" y1="116" x2="64" y2="158" stroke="#d97706" stroke-width="2"/><line x1="75" y1="118" x2="75" y2="158" stroke="#d97706" stroke-width="2"/><rect x="38" y="156" width="52" height="7" rx="3" fill="#b45309"/><circle cx="64" cy="144" r="6" fill="#facc15"/><circle cx="348" cy="390" r="18" fill="none" stroke="#1e293b" stroke-width="5"/><circle cx="404" cy="390" r="18" fill="none" stroke="#1e293b" stroke-width="5"/><path d="M336 376 L396 376 L402 356 L362 356 L354 334 L344 334" fill="none" stroke="#0ea5e9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `${bgBand(0,420,"#fef3c7")}${bgBand(0,92,"#312e81")}<circle cx="46" cy="40" r="14" fill="#fef08a"/><circle cx="52" cy="36" r="13" fill="#312e81"/><path d="M-20 84 Q120 116 260 88 Q400 118 540 84" fill="none" stroke="#475569" stroke-width="2"/><circle cx="34" cy="96" r="5" fill="#fde047"/><circle cx="68" cy="100" r="5" fill="#fb7185"/><circle cx="354" cy="100" r="5" fill="#fde047"/><circle cx="388" cy="94" r="5" fill="#38bdf8"/><rect x="340" y="168" width="26" height="36" rx="4" fill="#fef08a" stroke="#78350f" stroke-width="3"/>${bgBand(302,118,"#fed7aa")}<ellipse cx="64" cy="388" rx="18" ry="12" fill="#475569"/><circle cx="52" cy="378" r="9" fill="#475569"/><polygon points="45,371 49,362 53,370" fill="#334155"/><polygon points="52,370 56,362 59,371" fill="#334155"/><circle cx="49" cy="377" r="1.8" fill="#fde047"/><circle cx="55" cy="377" r="1.8" fill="#fde047"/><path d="M78 392 Q92 382 88 368" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>`,
+      `${bgBand(0,420,"#fff7ed")}${bgBand(0,54,"#38bdf8")}${bgBand(54,12,"#c2410c")}${bgBand(298,122,"#ffedd5")}<rect x="34" y="148" width="54" height="68" rx="4" fill="#bae6fd" stroke="#9a3412" stroke-width="4"/><path d="M36 150 L54 150 Q48 186 36 214 Z" fill="#f43f5e"/><path d="M86 150 L68 150 Q74 186 86 214 Z" fill="#f59e0b"/><path d="M342 126 Q348 118 345 110" stroke="#84cc16" stroke-width="4" fill="none"/><ellipse cx="345" cy="126" rx="4" ry="7" fill="#84cc16"/><rect x="336" y="348" width="52" height="8" rx="3" fill="#b45309"/><rect x="344" y="356" width="6" height="38" fill="#78350f"/><rect x="374" y="356" width="6" height="38" fill="#78350f"/><rect x="352" y="330" width="18" height="18" rx="3" fill="#fff" stroke="#64748b" stroke-width="2"/><path d="M357 324 Q354 318 358 313 M364 324 Q367 318 363 313" fill="none" stroke="#cbd5e1" stroke-width="2"/>`,
+      `${bgBand(0,420,"#f0f9ff")}${bgBand(0,72,"#7dd3fc")}<path d="M20 72 A64 56 0 0 1 148 72" fill="none" stroke="#ef4444" stroke-width="5" opacity="0.8"/><path d="M26 72 A58 50 0 0 1 142 72" fill="none" stroke="#facc15" stroke-width="5" opacity="0.8"/><path d="M32 72 A52 44 0 0 1 136 72" fill="none" stroke="#22c55e" stroke-width="5" opacity="0.8"/><path d="M38 72 A46 38 0 0 1 130 72" fill="none" stroke="#3b82f6" stroke-width="5" opacity="0.8"/>${bgBand(302,118,"#e0f2fe")}<rect x="44" y="346" width="26" height="46" rx="4" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><path d="M40 318 Q56 296 74 318 Z" fill="#f43f5e"/><line x1="57" y1="304" x2="57" y2="346" stroke="#475569" stroke-width="3"/><rect x="336" y="358" width="38" height="36" rx="4" fill="#d97706"/><circle cx="355" cy="340" r="16" fill="#22c55e"/><ellipse cx="386" cy="388" rx="11" ry="8" fill="#4ade80" stroke="#15803d" stroke-width="2"/><circle cx="382" cy="381" r="2.5" fill="#1e293b"/><circle cx="390" cy="381" r="2.5" fill="#1e293b"/>`
     ];
-    const floors = [
-      `linear-gradient(180deg, #fdba74 0%, #fb923c 100%)`, `linear-gradient(180deg, #e7e5e4 0%, #d6d3d1 100%)`,
-      `linear-gradient(180deg, #d6d3d1 0%, #a8a29e 100%)`, `linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%)`,
-      `linear-gradient(180deg, #fed7aa 0%, #f97316 100%)`, `linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%)`,
-      `linear-gradient(180deg, #bbf7d0 0%, #86efac 100%)`, `linear-gradient(180deg, #fdba74 0%, #ea580c 100%)`,
-      `linear-gradient(180deg, #fed7aa 0%, #fb923c 100%)`, `linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%)`
-    ];
+    const floors = ["#fb923c", "#d6d3d1", "#a8a29e", "#94a3b8", "#f97316", "#f59e0b", "#86efac", "#ea580c", "#fb923c", "#7dd3fc"];
     const idx = Math.abs(styleIdx) % uppers.length;
     upper.innerHTML = svgBox(uppers[idx]); floor.innerHTML = ""; floor.style.background = floors[idx]; floor.style.borderTop = "3px solid rgba(0,0,0,0.12)";
   }
@@ -515,24 +469,18 @@
     const upper = document.getElementById("backdropUpper"), floor = document.getElementById("backdropFloor");
     if (!upper || !floor) return;
     const uppers = [
-      `<rect x="-260" y="0" width="940" height="420" fill="#f1f5f9"/><rect x="-260" y="264" width="940" height="156" fill="#cbd5e1"/><line x1="-260" y1="264" x2="680" y2="264" stroke="#94a3b8" stroke-width="4"/><rect x="44" y="130" width="46" height="86" rx="4" fill="#bae6fd" stroke="#64748b" stroke-width="4"/><rect x="54" y="344" width="22" height="58" rx="6" fill="#ef4444"/><rect x="60" y="336" width="10" height="8" fill="#1e293b"/><rect x="330" y="156" width="42" height="58" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="3"/><line x1="337" y1="172" x2="365" y2="172" stroke="#2563eb" stroke-width="4"/><line x1="337" y1="186" x2="361" y2="186" stroke="#94a3b8" stroke-width="3"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f8fafc"/><rect x="130" y="22" width="160" height="10" rx="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/><rect x="-260" y="256" width="940" height="164" fill="#a7f3d0"/><line x1="-260" y1="256" x2="680" y2="256" stroke="#10b981" stroke-width="4"/><rect x="48" y="170" width="40" height="54" rx="3" fill="#fef08a" stroke="#15803d" stroke-width="3"/><polygon points="68,182 56,204 80,204" fill="#16a34a"/><rect x="338" y="210" width="22" height="32" rx="3" fill="#ffffff" stroke="#64748b" stroke-width="2"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#e2e8f0"/><line x1="-260" y1="36" x2="680" y2="36" stroke="#64748b" stroke-width="6"/><line x1="-260" y1="50" x2="680" y2="50" stroke="#94a3b8" stroke-width="4"/><rect x="-260" y="280" width="940" height="140" fill="#94a3b8" opacity="0.45"/><rect x="322" y="72" width="52" height="24" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="2"/><text x="348" y="89" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">EXIT</text><polygon points="48,386 64,334 80,386" fill="#f97316"/><rect x="41" y="384" width="46" height="8" rx="2" fill="#f97316"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#fefce8"/><rect x="-260" y="270" width="940" height="150" fill="#e7e5e4"/><line x1="-260" y1="270" x2="680" y2="270" stroke="#a8a29e" stroke-width="4"/><circle cx="68" cy="148" r="20" fill="#ffffff" stroke="#78716c" stroke-width="3"/><line x1="68" y1="148" x2="68" y2="136" stroke="#44403c" stroke-width="2.5"/><line x1="68" y1="148" x2="77" y2="152" stroke="#44403c" stroke-width="2.5"/><rect x="42" y="346" width="52" height="74" rx="3" fill="#d6d3d1" stroke="#78716c" stroke-width="3"/><rect x="330" y="180" width="40" height="54" rx="4" fill="#ffffff" stroke="#a8a29e" stroke-width="2.5"/><line x1="337" y1="196" x2="363" y2="196" stroke="#f59e0b" stroke-width="4"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#ffffff"/><rect x="-260" y="246" width="940" height="14" fill="#0284c7"/><rect x="-260" y="260" width="940" height="160" fill="#e0f2fe"/><circle cx="68" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/><circle cx="352" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/><rect x="332" y="286" width="42" height="134" fill="#bae6fd" opacity="0.6"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f8fafc"/><rect x="-260" y="268" width="940" height="152" fill="#cbd5e1"/><line x1="-260" y1="268" x2="680" y2="268" stroke="#94a3b8" stroke-width="4"/><rect x="26" y="220" width="60" height="170" rx="5" fill="#dc2626" stroke="#991b1b" stroke-width="3"/><rect x="34" y="232" width="44" height="72" rx="3" fill="#bae6fd"/><rect x="40" y="246" width="10" height="18" rx="2" fill="#22c55e"/><rect x="54" y="246" width="10" height="18" rx="2" fill="#facc15"/><rect x="40" y="274" width="10" height="18" rx="2" fill="#3b82f6"/><rect x="54" y="274" width="10" height="18" rx="2" fill="#f97316"/><ellipse cx="356" cy="364" rx="11" ry="15" fill="none" stroke="#ef4444" stroke-width="3"/><line x1="356" y1="379" x2="356" y2="404" stroke="#475569" stroke-width="3"/><circle cx="384" cy="396" r="10" fill="#fb923c"/><circle cx="380" cy="389" r="7" fill="#fb923c"/><polygon points="374,383 377,376 381,383" fill="#ea580c"/><polygon points="380,383 384,376 387,383" fill="#ea580c"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#f0fdf4"/><rect x="-260" y="270" width="940" height="150" fill="#bbf7d0"/><line x1="-260" y1="270" x2="680" y2="270" stroke="#22c55e" stroke-width="4"/><line x1="20" y1="158" x2="96" y2="158" stroke="#64748b" stroke-width="3"/><path d="M28 158 L46 158 L44 196 L30 196 Z" fill="#3b82f6"/><path d="M56 158 L76 158 L74 194 L58 194 Z" fill="#f43f5e"/><ellipse cx="364" cy="384" rx="16" ry="20" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><ellipse cx="364" cy="366" rx="12" ry="14" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><circle cx="364" cy="370" r="5" fill="#451a03"/><rect x="361" y="318" width="6" height="36" fill="#78350f"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#eff6ff"/><rect x="-260" y="272" width="940" height="148" fill="#dbeafe"/><line x1="-260" y1="272" x2="680" y2="272" stroke="#60a5fa" stroke-width="4"/><rect x="44" y="296" width="36" height="96" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="2.5"/><rect x="48" y="246" width="28" height="50" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/><circle cx="56" cy="322" r="4" fill="#ef4444"/><circle cx="68" cy="322" r="4" fill="#3b82f6"/><circle cx="62" cy="148" r="22" fill="none" stroke="#475569" stroke-width="3"/><circle cx="62" cy="148" r="7" fill="#38bdf8"/><rect x="336" y="362" width="46" height="34" rx="3" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><text x="359" y="384" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">MIE</text>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#fafaf9"/><rect x="-260" y="270" width="940" height="150" fill="#e7e5e4"/><line x1="-260" y1="270" x2="680" y2="270" stroke="#78716c" stroke-width="4"/><rect x="32" y="142" width="58" height="48" rx="4" fill="#16a34a" stroke="#14532d" stroke-width="3.5"/><line x1="40" y1="158" x2="82" y2="158" stroke="#fef08a" stroke-width="3"/><circle cx="62" cy="388" r="17" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/><polygon points="62,377 56,383 58,391 66,391 68,383" fill="#1e293b"/><rect x="340" y="384" width="22" height="10" rx="4" fill="#2563eb"/><rect x="366" y="384" width="22" height="10" rx="4" fill="#ef4444"/>`,
-      `<rect x="-260" y="0" width="940" height="420" fill="#1e293b"/><rect x="-260" y="268" width="940" height="152" fill="#334155"/><line x1="-260" y1="268" x2="680" y2="268" stroke="#64748b" stroke-width="4"/><rect x="140" y="20" width="140" height="12" rx="6" fill="#fef08a"/><rect x="38" y="114" width="48" height="22" rx="3" fill="#22c55e" stroke="#14532d" stroke-width="2"/><text x="62" y="129" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">EXIT</text><ellipse cx="362" cy="162" rx="4" ry="8" fill="#a3e635"/><path d="M362 154 Q366 146 363 138" stroke="#a3e635" stroke-width="3" fill="none"/><rect x="44" y="346" width="18" height="46" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><rect x="342" y="370" width="36" height="22" rx="4" fill="#f97316" stroke="#c2410c" stroke-width="2"/>`
+      `${bgBand(0,420,"#f1f5f9")}${bgBand(264,156,"#cbd5e1")}<rect x="44" y="130" width="46" height="86" rx="4" fill="#bae6fd" stroke="#64748b" stroke-width="4"/><rect x="54" y="344" width="22" height="58" rx="6" fill="#ef4444"/><rect x="60" y="336" width="10" height="8" fill="#1e293b"/><rect x="330" y="156" width="42" height="58" rx="3" fill="#fff" stroke="#64748b" stroke-width="3"/><line x1="337" y1="172" x2="365" y2="172" stroke="#2563eb" stroke-width="4"/><line x1="337" y1="186" x2="361" y2="186" stroke="#94a3b8" stroke-width="3"/>`,
+      `${bgBand(0,420,"#f8fafc")}<rect x="130" y="22" width="160" height="10" rx="5" fill="#e0f2fe" stroke="#94a3b8" stroke-width="2"/>${bgBand(256,164,"#a7f3d0")}<rect x="48" y="170" width="40" height="54" rx="3" fill="#fef08a" stroke="#15803d" stroke-width="3"/><polygon points="68,182 56,204 80,204" fill="#16a34a"/><rect x="338" y="210" width="22" height="32" rx="3" fill="#fff" stroke="#64748b" stroke-width="2"/>`,
+      `${bgBand(0,420,"#e2e8f0")}<line x1="-260" y1="36" x2="680" y2="36" stroke="#64748b" stroke-width="6"/>${bgBand(280,140,"#cbd5e1")}<rect x="322" y="72" width="52" height="24" rx="3" fill="#16a34a" stroke="#14532d" stroke-width="2"/><text x="348" y="89" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">EXIT</text><polygon points="48,386 64,334 80,386" fill="#f97316"/><rect x="41" y="384" width="46" height="8" rx="2" fill="#f97316"/>`,
+      `${bgBand(0,420,"#fefce8")}${bgBand(270,150,"#e7e5e4")}<circle cx="68" cy="148" r="20" fill="#fff" stroke="#78716c" stroke-width="3"/><line x1="68" y1="148" x2="68" y2="136" stroke="#44403c" stroke-width="2.5"/><line x1="68" y1="148" x2="77" y2="152" stroke="#44403c" stroke-width="2.5"/><rect x="42" y="346" width="52" height="74" rx="3" fill="#d6d3d1" stroke="#78716c" stroke-width="3"/><rect x="330" y="180" width="40" height="54" rx="4" fill="#fff" stroke="#a8a29e" stroke-width="2.5"/><line x1="337" y1="196" x2="363" y2="196" stroke="#f59e0b" stroke-width="4"/>`,
+      `${bgBand(0,420,"#fff")}${bgBand(246,14,"#0284c7")}${bgBand(260,160,"#e0f2fe")}<circle cx="68" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/><circle cx="352" cy="142" r="14" fill="#fef08a" stroke="#94a3b8" stroke-width="3"/><rect x="332" y="286" width="42" height="134" fill="#bae6fd" opacity="0.6"/>`,
+      `${bgBand(0,420,"#f8fafc")}${bgBand(268,152,"#cbd5e1")}<rect x="26" y="220" width="60" height="170" rx="5" fill="#dc2626" stroke="#991b1b" stroke-width="3"/><rect x="34" y="232" width="44" height="72" rx="3" fill="#bae6fd"/><rect x="40" y="246" width="10" height="18" rx="2" fill="#22c55e"/><rect x="54" y="246" width="10" height="18" rx="2" fill="#facc15"/><ellipse cx="356" cy="364" rx="11" ry="15" fill="none" stroke="#ef4444" stroke-width="3"/><line x1="356" y1="379" x2="356" y2="404" stroke="#475569" stroke-width="3"/><circle cx="384" cy="396" r="10" fill="#fb923c"/><circle cx="380" cy="389" r="7" fill="#fb923c"/><polygon points="374,383 377,376 381,383" fill="#ea580c"/><polygon points="380,383 384,376 387,383" fill="#ea580c"/>`,
+      `${bgBand(0,420,"#f0fdf4")}${bgBand(270,150,"#bbf7d0")}<line x1="20" y1="158" x2="96" y2="158" stroke="#64748b" stroke-width="3"/><path d="M28 158 L46 158 L44 196 L30 196 Z" fill="#3b82f6"/><path d="M56 158 L76 158 L74 194 L58 194 Z" fill="#f43f5e"/><ellipse cx="364" cy="384" rx="16" ry="20" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><ellipse cx="364" cy="366" rx="12" ry="14" fill="#d97706" stroke="#78350f" stroke-width="2.5"/><circle cx="364" cy="370" r="5" fill="#451a03"/><rect x="361" y="318" width="6" height="36" fill="#78350f"/>`,
+      `${bgBand(0,420,"#eff6ff")}${bgBand(272,148,"#dbeafe")}<rect x="44" y="296" width="36" height="96" rx="4" fill="#fff" stroke="#64748b" stroke-width="2.5"/><rect x="48" y="246" width="28" height="50" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/><circle cx="56" cy="322" r="4" fill="#ef4444"/><circle cx="68" cy="322" r="4" fill="#3b82f6"/><circle cx="62" cy="148" r="22" fill="none" stroke="#475569" stroke-width="3"/><circle cx="62" cy="148" r="7" fill="#38bdf8"/><rect x="336" y="362" width="46" height="34" rx="3" fill="#ef4444"/><text x="359" y="384" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">MIE</text>`,
+      `${bgBand(0,420,"#fafaf9")}${bgBand(270,150,"#e7e5e4")}<rect x="32" y="142" width="58" height="48" rx="4" fill="#16a34a" stroke="#14532d" stroke-width="3.5"/><line x1="40" y1="158" x2="82" y2="158" stroke="#fef08a" stroke-width="3"/><circle cx="62" cy="388" r="17" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><polygon points="62,377 56,383 58,391 66,391 68,383" fill="#1e293b"/><rect x="340" y="384" width="22" height="10" rx="4" fill="#2563eb"/><rect x="366" y="384" width="22" height="10" rx="4" fill="#ef4444"/>`,
+      `${bgBand(0,420,"#1e293b")}${bgBand(268,152,"#334155")}<rect x="140" y="20" width="140" height="12" rx="6" fill="#fef08a"/><rect x="38" y="114" width="48" height="22" rx="3" fill="#22c55e"/><text x="62" y="129" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">EXIT</text><ellipse cx="362" cy="162" rx="4" ry="8" fill="#a3e635"/><path d="M362 154 Q366 146 363 138" stroke="#a3e635" stroke-width="3" fill="none"/><rect x="44" y="346" width="18" height="46" rx="4" fill="#cbd5e1"/><rect x="342" y="370" width="36" height="22" rx="4" fill="#f97316"/>`
     ];
-    const floors = [
-      `linear-gradient(180deg, #94a3b8 0%, #64748b 100%)`, `linear-gradient(180deg, #6ee7b7 0%, #34d399 100%)`,
-      `linear-gradient(180deg, #94a3b8 0%, #475569 100%)`, `linear-gradient(180deg, #d6d3d1 0%, #a8a29e 100%)`,
-      `linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%)`, `linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%)`,
-      `linear-gradient(180deg, #86efac 0%, #4ade80 100%)`, `linear-gradient(180deg, #bfdbfe 0%, #93c5fd 100%)`,
-      `linear-gradient(180deg, #d6d3d1 0%, #78716c 100%)`, `linear-gradient(180deg, #475569 0%, #1e293b 100%)`
-    ];
+    const floors = ["#64748b", "#34d399", "#475569", "#a8a29e", "#7dd3fc", "#94a3b8", "#4ade80", "#93c5fd", "#78716c", "#1e293b"];
     const idx = Math.abs(styleIdx) % uppers.length;
     upper.innerHTML = svgBox(uppers[idx]); floor.innerHTML = ""; floor.style.background = floors[idx]; floor.style.borderTop = "3px solid rgba(0,0,0,0.16)";
   }
@@ -541,68 +489,56 @@
     const upper = document.getElementById("backdropUpper"), floor = document.getElementById("backdropFloor");
     if (!upper || !floor) return;
     const uppers = [
-      `<rect x="-260" y="0" width="940" height="330" fill="#bae6fd"/><circle cx="72" cy="70" r="24" fill="#fde047"/><circle cx="150" cy="86" r="18" fill="#fff"/><circle cx="174" cy="80" r="22" fill="#fff"/><circle cx="198" cy="88" r="16" fill="#fff"/><rect x="334" y="316" width="346" height="14" fill="#64748b"/><polygon points="354,316 374,316 370,256 358,256" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/><rect x="357" y="278" width="14" height="12" fill="#ef4444"/><rect x="-260" y="330" width="940" height="90" fill="#0ea5e9"/><path d="M32 332 C38 302, 68 300, 76 330 C64 324, 48 326, 32 332 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><polygon points="50,310 56,298 60,310" fill="#38bdf8"/><circle cx="67" cy="316" r="2" fill="#0f172a"/><path d="M24 338 Q54 330 84 338" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#cffafe"/><circle cx="334" cy="76" r="24" fill="#fef08a"/><path d="M-260 330 Q48 282 114 308 Q154 294 188 330 Z" fill="#10b981" opacity="0.8"/><path d="M56 310 Q62 272 68 250" stroke="#065f46" stroke-width="4" fill="none"/><path d="M68 250 Q48 242 40 256 M68 250 Q88 242 96 256" stroke="#047857" stroke-width="3.5" fill="none"/><rect x="-260" y="330" width="940" height="90" fill="#06b6d4"/><ellipse cx="354" cy="332" rx="14" ry="12" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><polygon points="366,332 376,324 376,340" fill="#fb923c"/><line x1="350" y1="322" x2="350" y2="342" stroke="#fff" stroke-width="4"/><circle cx="346" cy="328" r="2" fill="#0f172a"/><circle cx="332" cy="318" r="2.5" fill="#bae6fd"/><circle cx="328" cy="306" r="3" fill="#bae6fd"/>`,
-      `<defs><linearGradient id="skyP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="55%" stop-color="#fdba74"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs><rect x="-260" y="0" width="940" height="330" fill="url(#skyP2)"/><circle cx="318" cy="296" r="38" fill="#fef08a"/><path d="M58 140 Q68 132 78 140 Q88 132 98 140" fill="none" stroke="#7c2d12" stroke-width="2.4"/><rect x="-260" y="330" width="940" height="90" fill="#1d4ed8"/><path d="M44 328 C50 302, 74 300, 82 328 C72 322, 56 322, 44 328 Z" fill="#1e1b4b"/><polygon points="58,308 64,296 68,308" fill="#1e1b4b"/><path d="M356 330 C360 310, 376 310, 380 330" fill="#1e1b4b"/><ellipse cx="318" cy="344" rx="34" ry="4" fill="#fde047" opacity="0.88"/><ellipse cx="318" cy="360" rx="24" ry="3.5" fill="#fde047" opacity="0.72"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#fef3c7"/><circle cx="96" cy="280" r="28" fill="#fde047"/><path d="M-260 330 L-260 290 Q78 256 156 294 Q256 248 346 288 Q386 274 680 292 L680 330 Z" fill="#64748b" opacity="0.4"/><rect x="-260" y="330" width="940" height="90" fill="#0284c7"/><path d="M354 334 L354 300 Q340 286 330 296 Q344 304 352 316 Q356 300 368 292 Q378 302 362 316 L362 334 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/><path d="M46 334 Q54 306 74 308 Q92 310 96 334 Z" fill="#15803d" stroke="#064e3b" stroke-width="2"/><circle cx="44" cy="322" r="8" fill="#4ade80" stroke="#064e3b" stroke-width="2"/><circle cx="41" cy="320" r="1.8" fill="#0f172a"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#dbeafe"/><circle cx="88" cy="76" r="16" fill="#fff"/><circle cx="110" cy="70" r="20" fill="#fff"/><circle cx="132" cy="78" r="14" fill="#fff"/><rect x="-260" y="330" width="940" height="90" fill="#0284c7"/><path d="M332 326 Q356 286 382 326" fill="none" stroke="#e0f2fe" stroke-width="2.8" stroke-dasharray="4 4"/><ellipse cx="356" cy="306" rx="16" ry="8" fill="#38bdf8" stroke="#0369a1" stroke-width="2" transform="rotate(-20 356 306)"/><polygon points="340,312 330,306 334,320" fill="#38bdf8"/><circle cx="366" cy="302" r="2" fill="#0f172a"/><ellipse cx="50" cy="316" rx="12" ry="6" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.8" transform="rotate(20 50 316)"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#e0f2fe"/><polygon points="48,330 74,330 68,214 54,214" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><polygon points="52,262 70,262 69,240 53,240" fill="#ef4444"/><polygon points="50,302 72,302 71,280 51,280" fill="#ef4444"/><rect x="52" y="200" width="18" height="14" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><polygon points="48,200 74,200 61,188" fill="#ef4444"/><polygon points="70,204 128,186 128,224 70,210" fill="#fef08a" opacity="0.45"/><rect x="-260" y="330" width="940" height="90" fill="#0369a1"/><path d="M326 334 C332 300, 362 296, 376 328 C366 322, 344 324, 326 334 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"/><polygon points="348,306 355,292 360,306" fill="#60a5fa"/><circle cx="367" cy="314" r="2" fill="#0f172a"/><ellipse cx="388" cy="322" rx="8" ry="6" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><polygon points="395,322 402,317 402,327" fill="#facc15"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#ecfeff"/><path d="M40 160 A110 95 0 0 1 260 160" fill="none" stroke="#f87171" stroke-width="5" opacity="0.72"/><path d="M46 160 A104 89 0 0 1 254 160" fill="none" stroke="#facc15" stroke-width="5" opacity="0.72"/><path d="M52 160 A98 83 0 0 1 248 160" fill="none" stroke="#4ade80" stroke-width="5" opacity="0.72"/><path d="M58 160 A92 77 0 0 1 242 160" fill="none" stroke="#60a5fa" stroke-width="5" opacity="0.72"/><rect x="-260" y="330" width="940" height="90" fill="#0891b2"/><ellipse cx="64" cy="332" rx="16" ry="12" fill="#f43f5e" stroke="#9f1239" stroke-width="2"/><polygon points="48,332 36,323 36,341" fill="#f43f5e"/><circle cx="72" cy="328" r="2" fill="#0f172a"/><ellipse cx="348" cy="332" rx="14" ry="11" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><polygon points="362,332 372,324 372,340" fill="#fde047"/><circle cx="341" cy="328" r="2" fill="#0f172a"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#1e1b4b"/><circle cx="344" cy="72" r="20" fill="#fef08a"/><circle cx="352" cy="66" r="18" fill="#1e1b4b"/><circle cx="56" cy="48" r="2.5" fill="#fef08a"/><circle cx="114" cy="76" r="2" fill="#fff"/><circle cx="176" cy="40" r="2.5" fill="#fef08a"/><circle cx="248" cy="64" r="2" fill="#fff"/><rect x="-260" y="330" width="940" height="90" fill="#1e3a8a"/><path d="M44 334 C50 296, 82 294, 92 332 C80 324, 60 326, 44 334 Z" fill="#60a5fa"/><circle cx="82" cy="316" r="2" fill="#0f172a"/><ellipse cx="346" cy="348" rx="18" ry="3" fill="#fef08a" opacity="0.65"/><circle cx="364" cy="332" r="7" fill="#38bdf8" opacity="0.75"/><circle cx="378" cy="336" r="5" fill="#67e8f9" opacity="0.75"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#e0e7ff"/><circle cx="84" cy="74" r="22" fill="#fde047"/><rect x="-260" y="314" width="338" height="16" fill="#b45309" stroke="#78350f" stroke-width="2"/><ellipse cx="58" cy="306" rx="12" ry="7" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/><path d="M46 306 L38 298 M70 306 L78 298" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/><circle cx="54" cy="298" r="2" fill="#0f172a"/><circle cx="62" cy="298" r="2" fill="#0f172a"/><rect x="-260" y="330" width="940" height="90" fill="#0284c7"/><ellipse cx="352" cy="332" rx="18" ry="11" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><polygon points="370,332 384,322 384,342" fill="#38bdf8"/><circle cx="342" cy="328" r="2" fill="#0f172a"/>`,
-      `<rect x="-260" y="0" width="940" height="330" fill="#fed7aa"/><circle cx="332" cy="96" r="24" fill="#fde047"/><rect x="-260" y="330" width="940" height="90" fill="#0ea5e9"/><ellipse cx="52" cy="312" rx="15" ry="6" fill="#a855f7" stroke="#6b21a8" stroke-width="1.8" transform="rotate(-18 52 312)"/><path d="M40 310 Q54 294 72 308" fill="#c084fc" opacity="0.8"/><path d="M26 332 Q52 296 80 330" fill="none" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3 3"/><ellipse cx="352" cy="322" rx="13" ry="6" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8" transform="rotate(-24 352 322)"/><path d="M342 320 Q356 304 370 316" fill="#7dd3fc" opacity="0.85"/><path d="M328 336 Q356 300 384 334" fill="none" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3 3"/>`
+      `${bgBand(0,330,"#bae6fd")}${bgBand(330,90,"#0ea5e9")}<circle cx="72" cy="70" r="24" fill="#fde047"/><circle cx="150" cy="86" r="18" fill="#fff"/><circle cx="174" cy="80" r="22" fill="#fff"/><rect x="334" y="316" width="346" height="14" fill="#64748b"/><polygon points="354,316 374,316 370,256 358,256" fill="#fff"/><rect x="357" y="278" width="14" height="12" fill="#ef4444"/><path d="M32 332 C38 302, 68 300, 76 330 C64 324, 48 326, 32 332 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><polygon points="50,310 56,298 60,310" fill="#38bdf8"/><circle cx="67" cy="316" r="2" fill="#0f172a"/>`,
+      `${bgBand(0,330,"#cffafe")}${bgBand(330,90,"#06b6d4")}<circle cx="334" cy="76" r="24" fill="#fef08a"/><path d="M-260 330 Q48 282 114 308 Q154 294 188 330 Z" fill="#10b981" opacity="0.8"/><path d="M56 310 Q62 272 68 250" stroke="#065f46" stroke-width="4" fill="none"/><path d="M68 250 Q48 242 40 256 M68 250 Q88 242 96 256" stroke="#047857" stroke-width="3.5" fill="none"/><ellipse cx="354" cy="332" rx="14" ry="12" fill="#fb923c" stroke="#c2410c" stroke-width="2"/><polygon points="366,332 376,324 376,340" fill="#fb923c"/><line x1="350" y1="322" x2="350" y2="342" stroke="#fff" stroke-width="4"/><circle cx="346" cy="328" r="2" fill="#0f172a"/>`,
+      `<defs><linearGradient id="skyP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="55%" stop-color="#fdba74"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs>${bgBand(0,330,"url(#skyP2)")}${bgBand(330,90,"#1d4ed8")}<circle cx="318" cy="296" r="38" fill="#fef08a"/><path d="M44 328 C50 302, 74 300, 82 328 C72 322, 56 322, 44 328 Z" fill="#1e1b4b"/><polygon points="58,308 64,296 68,308" fill="#1e1b4b"/><path d="M356 330 C360 310, 376 310, 380 330" fill="#1e1b4b"/><ellipse cx="318" cy="346" rx="32" ry="4" fill="#fde047" opacity="0.85"/>`,
+      `${bgBand(0,330,"#fef3c7")}${bgBand(330,90,"#0284c7")}<circle cx="96" cy="280" r="28" fill="#fde047"/><path d="M-260 330 L-260 290 Q78 256 156 294 Q256 248 346 288 Q386 274 680 292 L680 330 Z" fill="#64748b" opacity="0.4"/><path d="M354 334 L354 300 Q340 286 330 296 Q344 304 352 316 Q356 300 368 292 Q378 302 362 316 L362 334 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/><path d="M46 334 Q54 306 74 308 Q92 310 96 334 Z" fill="#15803d" stroke="#064e3b" stroke-width="2"/><circle cx="44" cy="322" r="8" fill="#4ade80" stroke="#064e3b" stroke-width="2"/><circle cx="41" cy="320" r="1.8" fill="#0f172a"/>`,
+      `${bgBand(0,330,"#dbeafe")}${bgBand(330,90,"#0284c7")}<circle cx="88" cy="76" r="16" fill="#fff"/><circle cx="110" cy="70" r="20" fill="#fff"/><circle cx="132" cy="78" r="14" fill="#fff"/><path d="M332 326 Q356 286 382 326" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-dasharray="4 4"/><ellipse cx="356" cy="306" rx="16" ry="8" fill="#38bdf8" stroke="#0369a1" stroke-width="2" transform="rotate(-20 356 306)"/><polygon points="340,312 330,306 334,320" fill="#38bdf8"/><circle cx="366" cy="302" r="2" fill="#0f172a"/><ellipse cx="50" cy="316" rx="12" ry="6" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.8" transform="rotate(20 50 316)"/>`,
+      `${bgBand(0,330,"#e0f2fe")}${bgBand(330,90,"#0369a1")}<polygon points="48,330 74,330 68,214 54,214" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><polygon points="52,262 70,262 69,240 53,240" fill="#ef4444"/><polygon points="50,302 72,302 71,280 51,280" fill="#ef4444"/><rect x="52" y="200" width="18" height="14" fill="#fde047"/><polygon points="48,200 74,200 61,188" fill="#ef4444"/><polygon points="70,204 128,186 128,224 70,210" fill="#fef08a" opacity="0.45"/><path d="M326 334 C332 300, 362 296, 376 328 C366 322, 344 324, 326 334 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="2"/><polygon points="348,306 355,292 360,306" fill="#60a5fa"/><ellipse cx="388" cy="322" rx="8" ry="6" fill="#facc15"/><polygon points="395,322 402,317 402,327" fill="#facc15"/>`,
+      `${bgBand(0,330,"#ecfeff")}${bgBand(330,90,"#0891b2")}<path d="M40 160 A110 95 0 0 1 260 160" fill="none" stroke="#f87171" stroke-width="5" opacity="0.72"/><path d="M46 160 A104 89 0 0 1 254 160" fill="none" stroke="#facc15" stroke-width="5" opacity="0.72"/><path d="M52 160 A98 83 0 0 1 248 160" fill="none" stroke="#4ade80" stroke-width="5" opacity="0.72"/><path d="M58 160 A92 77 0 0 1 242 160" fill="none" stroke="#60a5fa" stroke-width="5" opacity="0.72"/><ellipse cx="64" cy="332" rx="16" ry="12" fill="#f43f5e"/><polygon points="48,332 36,323 36,341" fill="#f43f5e"/><circle cx="72" cy="328" r="2" fill="#0f172a"/><ellipse cx="348" cy="332" rx="14" ry="11" fill="#fde047"/><polygon points="362,332 372,324 372,340" fill="#fde047"/><circle cx="341" cy="328" r="2" fill="#0f172a"/>`,
+      `${bgBand(0,330,"#1e1b4b")}${bgBand(330,90,"#1e3a8a")}<circle cx="344" cy="72" r="20" fill="#fef08a"/><circle cx="352" cy="66" r="18" fill="#1e1b4b"/><circle cx="56" cy="48" r="2.5" fill="#fef08a"/><circle cx="114" cy="76" r="2" fill="#fff"/><circle cx="176" cy="40" r="2.5" fill="#fef08a"/><path d="M44 334 C50 296, 82 294, 92 332 C80 324, 60 326, 44 334 Z" fill="#60a5fa"/><circle cx="82" cy="316" r="2" fill="#0f172a"/><circle cx="364" cy="332" r="7" fill="#38bdf8" opacity="0.75"/><circle cx="378" cy="336" r="5" fill="#67e8f9" opacity="0.75"/>`,
+      `${bgBand(0,330,"#e0e7ff")}${bgBand(330,90,"#0284c7")}<circle cx="84" cy="74" r="22" fill="#fde047"/><rect x="-260" y="314" width="338" height="16" fill="#b45309"/><ellipse cx="58" cy="306" rx="12" ry="7" fill="#ef4444"/><path d="M46 306 L38 298 M70 306 L78 298" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/><circle cx="54" cy="298" r="2" fill="#0f172a"/><circle cx="62" cy="298" r="2" fill="#0f172a"/><ellipse cx="352" cy="332" rx="18" ry="11" fill="#38bdf8"/><polygon points="370,332 384,322 384,342" fill="#38bdf8"/><circle cx="342" cy="328" r="2" fill="#0f172a"/>`,
+      `${bgBand(0,330,"#fed7aa")}${bgBand(330,90,"#0ea5e9")}<circle cx="332" cy="96" r="24" fill="#fde047"/><ellipse cx="52" cy="312" rx="15" ry="6" fill="#a855f7" transform="rotate(-18 52 312)"/><path d="M40 310 Q54 294 72 308" fill="#c084fc" opacity="0.8"/><path d="M26 332 Q52 296 80 330" fill="none" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3 3"/><ellipse cx="352" cy="322" rx="13" ry="6" fill="#38bdf8" transform="rotate(-24 352 322)"/><path d="M342 320 Q356 304 370 316" fill="#7dd3fc" opacity="0.85"/><path d="M328 336 Q356 300 384 334" fill="none" stroke="#bae6fd" stroke-width="2" stroke-dasharray="3 3"/>`
     ];
-    const seaFloors = [
-      `linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%)`, `linear-gradient(180deg, #06b6d4 0%, #0e7490 100%)`,
-      `linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%)`, `linear-gradient(180deg, #0284c7 0%, #075985 100%)`,
-      `linear-gradient(180deg, #0284c7 0%, #0369a1 100%)`, `linear-gradient(180deg, #0369a1 0%, #0c4a6e 100%)`,
-      `linear-gradient(180deg, #0891b2 0%, #155e75 100%)`, `linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)`,
-      `linear-gradient(180deg, #0284c7 0%, #0369a1 100%)`, `linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%)`
-    ];
+    const seaFloors = ["#0369a1", "#0e7490", "#1e3a8a", "#075985", "#0369a1", "#0c4a6e", "#155e75", "#0f172a", "#0369a1", "#0284c7"];
     const idx = Math.abs(styleIdx) % uppers.length;
     upper.innerHTML = svgBox(uppers[idx]); floor.style.background = seaFloors[idx]; floor.style.borderTop = "none";
-    floor.innerHTML = `<svg viewBox="-260 0 940 112" width="100%" height="100%" preserveAspectRatio="none"><path d="M-120 34 Q-85 26 -50 34 M20 34 Q55 26 90 34 M280 28 Q320 20 360 28 M500 36 Q540 28 580 36 M140 62 Q180 54 220 62 M310 74 Q355 66 400 74" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/></svg>`;
+    floor.innerHTML = `<svg viewBox="-260 0 940 112" width="100%" height="100%" preserveAspectRatio="none"><path d="M20 34 Q55 26 90 34 M280 28 Q320 20 360 28 M140 62 Q180 54 220 62 M310 74 Q355 66 400 74" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/></svg>`;
   }
 
   function renderBoat(styleIdx) {
-    const boatPanel = document.getElementById("boatPanel");
-    if (!boatPanel) return;
+    const boatPanel = document.getElementById("boatPanel"); if (!boatPanel) return;
     const wave = `<path d="M6 152 Q30 144 54 152 T102 152 T150 152 T198 152 T214 152" fill="none" stroke="#7dd3fc" stroke-width="3.5" stroke-linecap="round"/>`;
     const boats = [
-      `<path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/><rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/><rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="55" y="66" width="17" height="14" rx="2" fill="#38bdf8"/><rect x="83" y="66" width="17" height="14" rx="2" fill="#38bdf8"/><rect x="132" y="36" width="15" height="60" rx="2" fill="#dc2626"/><line x1="140" y1="14" x2="140" y2="36" stroke="#334155" stroke-width="3"/>`,
-      `<path d="M16 108 L204 108 L184 144 L36 144 Z" fill="#0369a1" stroke="#0f172a" stroke-width="3"/><rect x="24" y="100" width="172" height="9" rx="3" fill="#facc15"/><rect x="46" y="64" width="88" height="36" rx="5" fill="#fff" stroke="#334155" stroke-width="3"/><rect x="64" y="40" width="52" height="24" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="73" y="47" width="14" height="10" rx="2" fill="#38bdf8"/><rect x="93" y="47" width="14" height="10" rx="2" fill="#38bdf8"/><rect x="57" y="73" width="18" height="13" rx="2" fill="#38bdf8"/><rect x="83" y="73" width="18" height="13" rx="2" fill="#38bdf8"/><circle cx="118" cy="82" r="8" fill="none" stroke="#ef4444" stroke-width="4"/><line x1="154" y1="24" x2="154" y2="100" stroke="#334155" stroke-width="3.5"/>`,
-      `<path d="M18 106 L202 106 L180 144 L40 144 Z" fill="#047857" stroke="#0f172a" stroke-width="3"/><rect x="26" y="98" width="168" height="9" rx="3" fill="#f8fafc"/><rect x="112" y="58" width="64" height="40" rx="5" fill="#fef3c7" stroke="#334155" stroke-width="3"/><rect x="122" y="68" width="16" height="14" rx="2" fill="#38bdf8"/><rect x="146" y="68" width="16" height="14" rx="2" fill="#38bdf8"/><line x1="42" y1="34" x2="176" y2="34" stroke="#475569" stroke-width="3"/><line x1="56" y1="34" x2="56" y2="98" stroke="#475569" stroke-width="3"/><line x1="144" y1="34" x2="144" y2="58" stroke="#475569" stroke-width="3"/><circle cx="64" cy="40" r="4.5" fill="#fde047"/><circle cx="96" cy="40" r="4.5" fill="#fde047"/><circle cx="128" cy="40" r="4.5" fill="#fde047"/>`,
-      `<path d="M16 106 L204 106 L184 144 L36 144 Z" fill="#b91c1c" stroke="#0f172a" stroke-width="3"/><rect x="24" y="98" width="172" height="9" rx="3" fill="#1e293b"/><rect x="52" y="56" width="76" height="42" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/><circle cx="73" cy="74" r="8" fill="#38bdf8" stroke="#334155" stroke-width="2.5"/><circle cx="105" cy="74" r="8" fill="#38bdf8" stroke="#334155" stroke-width="2.5"/><rect x="144" y="42" width="14" height="56" rx="2" fill="#f59e0b" stroke="#334155" stroke-width="2.5"/><line x1="90" y1="18" x2="90" y2="56" stroke="#334155" stroke-width="3"/><polygon points="90,18 114,25 90,32" fill="#ef4444"/>`,
-      `<path d="M14 108 L206 106 L186 144 L38 144 Z" fill="#92400e" stroke="#451a03" stroke-width="3"/><path d="M22 100 L198 98 L198 106 L22 108 Z" fill="#06b6d4"/><rect x="54" y="64" width="84" height="35" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/><rect x="65" y="72" width="24" height="15" rx="2" fill="#38bdf8"/><rect x="101" y="72" width="24" height="15" rx="2" fill="#38bdf8"/><path d="M44 64 L148 64 L138 52 L54 52 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.5"/><line x1="162" y1="26" x2="162" y2="99" stroke="#78350f" stroke-width="3"/><polygon points="162,26 184,32 162,38" fill="#facc15"/>`,
-      `<path d="M12 102 Q26 84 36 104 L184 104 Q194 84 208 102 L186 144 L34 144 Z" fill="#0284c7" stroke="#0f172a" stroke-width="3"/><path d="M30 118 L190 118" stroke="#facc15" stroke-width="6"/><path d="M34 128 L186 128" stroke="#ef4444" stroke-width="5"/><circle cx="46" cy="110" r="4.5" fill="#fff" stroke="#0f172a" stroke-width="1.5"/><circle cx="46" cy="110" r="2" fill="#0f172a"/><rect x="78" y="62" width="64" height="38" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/><path d="M70 62 L150 62 L140 50 L80 50 Z" fill="#ef4444"/><rect x="90" y="70" width="16" height="14" rx="2" fill="#38bdf8"/><rect x="114" y="70" width="16" height="14" rx="2" fill="#38bdf8"/>`,
-      `<path d="M16 106 L204 106 L186 144 L34 144 Z" fill="#facc15" stroke="#854d0e" stroke-width="3"/><rect x="24" y="98" width="172" height="9" rx="3" fill="#1e3a8a"/><rect x="44" y="56" width="84" height="42" rx="5" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><rect x="54" y="66" width="22" height="15" rx="2" fill="#38bdf8"/><rect x="84" y="66" width="22" height="15" rx="2" fill="#38bdf8"/><line x1="150" y1="24" x2="150" y2="98" stroke="#1e3a8a" stroke-width="3.5"/><line x1="138" y1="36" x2="162" y2="36" stroke="#1e3a8a" stroke-width="3"/><polygon points="150,24 176,30 150,36" fill="#0ea5e9"/><ellipse cx="164" cy="30" rx="4" ry="2" fill="#fff"/>`,
-      `<path d="M18 106 L202 106 L182 144 L38 144 Z" fill="#0d9488" stroke="#134e4a" stroke-width="3"/><rect x="26" y="98" width="168" height="8" rx="3" fill="#fff"/><rect x="52" y="64" width="116" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/><path d="M44 64 L176 64 L168 52 L52 52 Z" fill="#f97316"/><rect x="64" y="72" width="20" height="14" rx="2" fill="#0284c7"/><rect x="96" y="72" width="20" height="14" rx="2" fill="#0284c7"/><rect x="128" y="72" width="20" height="14" rx="2" fill="#0284c7"/><line x1="48" y1="32" x2="172" y2="32" stroke="#475569" stroke-width="2.5"/><circle cx="72" cy="38" r="5" fill="#fef08a"/><circle cx="110" cy="38" r="5" fill="#fef08a"/><circle cx="148" cy="38" r="5" fill="#fef08a"/>`,
-      `<path d="M16 106 L204 106 L184 144 L36 144 Z" fill="#6d28d9" stroke="#2e1065" stroke-width="3"/><rect x="24" y="98" width="172" height="9" rx="3" fill="#fb923c"/><rect x="40" y="56" width="60" height="42" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="116" y="64" width="54" height="34" rx="4" fill="#fde68a" stroke="#78350f" stroke-width="2.5"/><rect x="50" y="66" width="16" height="14" rx="2" fill="#38bdf8"/><rect x="74" y="66" width="16" height="14" rx="2" fill="#38bdf8"/><rect x="126" y="72" width="14" height="12" rx="2" fill="#38bdf8"/><rect x="146" y="72" width="14" height="12" rx="2" fill="#38bdf8"/><circle cx="106" cy="84" r="7" fill="none" stroke="#ef4444" stroke-width="3.5"/>`,
+      `<path d="M18 104 L202 104 L182 144 L38 144 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/><rect x="28" y="96" width="164" height="10" rx="3" fill="#f97316"/><rect x="44" y="56" width="72" height="40" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="55" y="66" width="17" height="14" rx="2" fill="#38bdf8"/><rect x="83" y="66" width="17" height="14" rx="2" fill="#38bdf8"/><rect x="132" y="36" width="15" height="60" rx="2" fill="#dc2626"/>`,
+      `<path d="M16 108 L204 108 L184 144 L36 144 Z" fill="#0369a1" stroke="#0f172a" stroke-width="3"/><rect x="24" y="100" width="172" height="9" rx="3" fill="#facc15"/><rect x="46" y="64" width="88" height="36" rx="5" fill="#fff" stroke="#334155" stroke-width="3"/><rect x="64" y="40" width="52" height="24" rx="4" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="73" y="47" width="14" height="10" rx="2" fill="#38bdf8"/><rect x="93" y="47" width="14" height="10" rx="2" fill="#38bdf8"/><circle cx="118" cy="82" r="8" fill="none" stroke="#ef4444" stroke-width="4"/><line x1="154" y1="24" x2="154" y2="100" stroke="#334155" stroke-width="3.5"/>`,
+      `<path d="M18 106 L202 106 L180 144 L40 144 Z" fill="#047857" stroke="#0f172a" stroke-width="3"/><rect x="26" y="98" width="168" height="9" rx="3" fill="#f8fafc"/><rect x="112" y="58" width="64" height="40" rx="5" fill="#fef3c7" stroke="#334155" stroke-width="3"/><rect x="122" y="68" width="16" height="14" rx="2" fill="#38bdf8"/><rect x="146" y="68" width="16" height="14" rx="2" fill="#38bdf8"/><line x1="42" y1="34" x2="176" y2="34" stroke="#475569" stroke-width="3"/><circle cx="64" cy="40" r="4.5" fill="#fde047"/><circle cx="96" cy="40" r="4.5" fill="#fde047"/><circle cx="128" cy="40" r="4.5" fill="#fde047"/>`,
+      `<path d="M16 106 L204 106 L184 144 L36 144 Z" fill="#b91c1c" stroke="#0f172a" stroke-width="3"/><rect x="24" y="98" width="172" height="9" rx="3" fill="#1e293b"/><rect x="52" y="56" width="76" height="42" rx="6" fill="#f8fafc" stroke="#334155" stroke-width="3"/><circle cx="73" cy="74" r="8" fill="#38bdf8"/><circle cx="105" cy="74" r="8" fill="#38bdf8"/><rect x="144" y="42" width="14" height="56" rx="2" fill="#f59e0b"/><line x1="90" y1="18" x2="90" y2="56" stroke="#334155" stroke-width="3"/><polygon points="90,18 114,25 90,32" fill="#ef4444"/>`,
+      `<path d="M14 108 L206 106 L186 144 L38 144 Z" fill="#92400e" stroke="#451a03" stroke-width="3"/><path d="M22 100 L198 98 L198 106 L22 108 Z" fill="#06b6d4"/><rect x="54" y="64" width="84" height="35" rx="4" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/><rect x="65" y="72" width="24" height="15" rx="2" fill="#38bdf8"/><rect x="101" y="72" width="24" height="15" rx="2" fill="#38bdf8"/><path d="M44 64 L148 64 L138 52 L54 52 Z" fill="#0284c7"/><line x1="162" y1="26" x2="162" y2="99" stroke="#78350f" stroke-width="3"/><polygon points="162,26 184,32 162,38" fill="#facc15"/>`,
+      `<path d="M12 102 Q26 84 36 104 L184 104 Q194 84 208 102 L186 144 L34 144 Z" fill="#0284c7" stroke="#0f172a" stroke-width="3"/><path d="M30 118 L190 118" stroke="#facc15" stroke-width="6"/><path d="M34 128 L186 128" stroke="#ef4444" stroke-width="5"/><circle cx="46" cy="110" r="4.5" fill="#fff"/><circle cx="46" cy="110" r="2" fill="#0f172a"/><rect x="78" y="62" width="64" height="38" rx="4" fill="#fef3c7"/><path d="M70 62 L150 62 L140 50 L80 50 Z" fill="#ef4444"/><rect x="90" y="70" width="16" height="14" rx="2" fill="#38bdf8"/><rect x="114" y="70" width="16" height="14" rx="2" fill="#38bdf8"/>`,
+      `<path d="M16 106 L204 106 L186 144 L34 144 Z" fill="#facc15" stroke="#854d0e" stroke-width="3"/><rect x="24" y="98" width="172" height="9" rx="3" fill="#1e3a8a"/><rect x="44" y="56" width="84" height="42" rx="5" fill="#fff" stroke="#1e3a8a" stroke-width="3"/><rect x="54" y="66" width="22" height="15" rx="2" fill="#38bdf8"/><rect x="84" y="66" width="22" height="15" rx="2" fill="#38bdf8"/><line x1="150" y1="24" x2="150" y2="98" stroke="#1e3a8a" stroke-width="3.5"/><polygon points="150,24 176,30 150,36" fill="#0ea5e9"/>`,
+      `<path d="M18 106 L202 106 L182 144 L38 144 Z" fill="#0d9488" stroke="#134e4a" stroke-width="3"/><rect x="26" y="98" width="168" height="8" rx="3" fill="#fff"/><rect x="52" y="64" width="116" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/><path d="M44 64 L176 64 L168 52 L52 52 Z" fill="#f97316"/><rect x="64" y="72" width="20" height="14" rx="2" fill="#0284c7"/><rect x="96" y="72" width="20" height="14" rx="2" fill="#0284c7"/><rect x="128" y="72" width="20" height="14" rx="2" fill="#0284c7"/><circle cx="72" cy="38" r="5" fill="#fef08a"/><circle cx="110" cy="38" r="5" fill="#fef08a"/><circle cx="148" cy="38" r="5" fill="#fef08a"/>`,
+      `<path d="M16 106 L204 106 L184 144 L36 144 Z" fill="#6d28d9" stroke="#2e1065" stroke-width="3"/><rect x="24" y="98" width="172" height="9" rx="3" fill="#fb923c"/><rect x="40" y="56" width="60" height="42" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="3"/><rect x="116" y="64" width="54" height="34" rx="4" fill="#fde68a"/><rect x="50" y="66" width="16" height="14" rx="2" fill="#38bdf8"/><rect x="74" y="66" width="16" height="14" rx="2" fill="#38bdf8"/><circle cx="106" cy="84" r="7" fill="none" stroke="#ef4444" stroke-width="3.5"/>`,
       `<path d="M16 108 L204 108 L184 144 L36 144 Z" fill="#f8fafc" stroke="#065f46" stroke-width="3"/><rect x="26" y="100" width="168" height="8" rx="3" fill="#10b981"/><rect x="54" y="60" width="76" height="40" rx="5" fill="#ecfdf5" stroke="#065f46" stroke-width="3"/><rect x="64" y="70" width="18" height="14" rx="2" fill="#38bdf8"/><rect x="92" y="70" width="18" height="14" rx="2" fill="#38bdf8"/><rect x="142" y="46" width="14" height="54" rx="2" fill="#10b981"/><path d="M164 134 C170 114, 192 114, 198 134 C188 128, 174 130, 164 134 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/><polygon points="178,120 183,110 187,120" fill="#38bdf8"/>`
     ];
     boatPanel.innerHTML = boatSvg(boats[Math.abs(styleIdx) % boats.length] + wave);
   }
 
   const ageSelectEl = document.getElementById("ageSelect");
-  try {
-    const savedAge = localStorage.getItem(AGE_STORAGE_KEY);
-    if (savedAge && ["young", "middle", "senior"].includes(savedAge)) ageSelectEl.value = savedAge;
-  } catch (e) {}
-  ageSelectEl.addEventListener("change", function () {
-    this.classList.remove("needs-age");
-    try { if (this.value) localStorage.setItem(AGE_STORAGE_KEY, this.value); } catch (e) {}
-  });
-  document.getElementById("userInput").addEventListener("blur", function () { setTimeout(scrollToTopNow, 80); });
+  try { const s = localStorage.getItem(AGE_STORAGE_KEY); if (s && ["young", "middle", "senior"].includes(s)) ageSelectEl.value = s; } catch (e) {}
+  ageSelectEl.addEventListener("change", function () { this.classList.remove("needs-age"); try { if (this.value) localStorage.setItem(AGE_STORAGE_KEY, this.value); } catch (e) {} });
+  document.getElementById("userInput").addEventListener("blur", () => setTimeout(scrollToTopNow, 80));
 
   function switchToKeyboardMode() {
+    clearChatSendTimer(); chatPendingFinal = "";
     if (wantMicOn) { wantMicOn = false; pauseRecognition(); }
     updateMicUI();
     document.getElementById("voiceDock").style.display = "none";
     document.getElementById("textDock").style.display = "flex";
-    const input = document.getElementById("userInput"); if (input) input.focus();
+    document.getElementById("userInput")?.focus();
   }
   function switchToVoiceMode() {
-    wantMicOn = false; pauseRecognition();
+    clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition();
     document.getElementById("textDock").style.display = "none";
     document.getElementById("voiceDock").style.display = "flex";
     updateMicUI(); setTimeout(scrollToTopNow, 80);
@@ -612,20 +548,14 @@
     const ageSelect = document.getElementById("ageSelect"); if (!ageSelect) return;
     ageSelect.classList.remove("needs-age"); void ageSelect.offsetWidth; ageSelect.classList.add("needs-age"); ageSelect.focus();
   }
-  function setAudioSessionType(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (e) {} }
-  function unlockAudioContext() {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) { if (!audioCtx) audioCtx = new AudioCtx(); if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); }
-    } catch (e) {}
-  }
+  function setAudioSessionType(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
+  function unlockAudioContext() { try { const C = window.AudioContext || window.webkitAudioContext; if (C) { if (!audioCtx) audioCtx = new C(); if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); } } catch (e) {} }
   function unlockSpeechOnTap() {
     setAudioSessionType("playback"); unlockAudioContext();
     if (isIOS && "speechSynthesis" in window && !isSpeechUnlocked) {
       try {
         if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-          const s = new SpeechSynthesisUtterance(" ");
-          s.lang = "id-ID"; s.volume = 0; s.rate = 1;
+          const s = new SpeechSynthesisUtterance(" "); s.lang = "id-ID"; s.volume = 0; s.rate = 1;
           s.onstart = () => { isSpeechUnlocked = true; }; s.onend = () => { isSpeechUnlocked = true; };
           window.speechSynthesis.speak(s); isSpeechUnlocked = true;
         }
@@ -653,34 +583,25 @@
   }
 
   function pickIndonesianVoice(isMale) {
-    const liveVoices = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
-    const voices = liveVoices.length ? liveVoices : cachedVoices;
-    if (liveVoices.length) cachedVoices = liveVoices;
-    const idVoices = voices.filter(v => {
-      const lang = (v.lang || "").toLowerCase().replace("_", "-");
-      const name = (v.name || "").toLowerCase();
-      return lang.startsWith("id") || lang.startsWith("in-") || lang === "in" || name.includes("indonesia");
-    });
+    const live = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
+    const voices = live.length ? live : cachedVoices; if (live.length) cachedVoices = live;
+    const idVoices = voices.filter(v => { const l = (v.lang || "").toLowerCase().replace("_", "-"), n = (v.name || "").toLowerCase(); return l.startsWith("id") || l.startsWith("in-") || l === "in" || n.includes("indonesia"); });
     if (!idVoices.length) return { voice: null, matchedGender: false, hasIdVoice: false, totalVoices: voices.length };
     const sorted = [...idVoices].sort((a, b) => getVoiceQualityScore(b) - getVoiceQualityScore(a));
-    const maleKw = ["ardi", "andika", "male", "pria", "laki", "budi", "rizky", "putra", "anto"];
-    const femKw = ["gadis", "damayanti", "female", "wanita", "perempuan", "sari", "dewi", "putri", "google bahasa indonesia"];
-    const kw = isMale ? maleKw : femKw;
+    const kw = isMale ? ["ardi", "andika", "male", "pria", "laki", "budi", "rizky", "putra", "anto"] : ["gadis", "damayanti", "female", "wanita", "perempuan", "sari", "dewi", "putri", "google bahasa indonesia"];
     const match = sorted.find(v => kw.some(k => v.name.toLowerCase().includes(k)));
     return { voice: match || sorted[0], matchedGender: Boolean(match), hasIdVoice: true, totalVoices: voices.length };
   }
 
   function renderCharacterPeek(scene, seed = 0, religion = "穆斯林", hasSongkok = false) {
-    const container = document.getElementById("characterPeek");
-    if (!container) return;
-    const v = Math.abs(seed) % 10;
-    const skin = ["#9c633b", "#8d5524", "#a97148", "#7c4a26"][v % 4];
+    const container = document.getElementById("characterPeek"); if (!container) return;
+    const v = Math.abs(seed) % 10, skin = ["#9c633b", "#8d5524", "#a97148", "#7c4a26"][v % 4];
     const gRound = `<circle cx="50" cy="57" r="6.3" fill="none" stroke="#374151" stroke-width="1.8"/><circle cx="70" cy="57" r="6.3" fill="none" stroke="#374151" stroke-width="1.8"/><line x1="56.3" y1="57" x2="63.7" y2="57" stroke="#374151" stroke-width="1.8"/>`;
     const gRect = `<rect x="43" y="51" width="14" height="10" rx="2.5" fill="none" stroke="#1f2937" stroke-width="1.8"/><rect x="63" y="51" width="14" height="10" rx="2.5" fill="none" stroke="#1f2937" stroke-width="1.8"/><line x1="57" y1="56" x2="63" y2="56" stroke="#1f2937" stroke-width="1.8"/>`;
-    const eyesNorm = `<circle cx="51" cy="56" r="3" fill="#1f2937"/><circle cx="69" cy="56" r="3" fill="#1f2937"/>`;
-    const eyesHappy = `<path d="M46 56 Q51 51 56 56" stroke="#1f2937" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M64 56 Q69 51 74 56" stroke="#1f2937" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-    const mouthSmile = `<path d="M51 67 Q60 73 69 67" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-    const mouthOpen = `<path d="M52 66 Q60 75 68 66 Z" fill="#991b1b"/>`;
+    const eyesN = `<circle cx="51" cy="56" r="3" fill="#1f2937"/><circle cx="69" cy="56" r="3" fill="#1f2937"/>`;
+    const eyesH = `<path d="M46 56 Q51 51 56 56 M64 56 Q69 51 74 56" stroke="#1f2937" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    const mSmile = `<path d="M51 67 Q60 73 69 67" stroke="#7f1d1d" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    const mOpen = `<path d="M52 66 Q60 75 68 66 Z" fill="#991b1b"/>`;
     let svg = "";
 
     if (scene === "caregiver") {
@@ -711,42 +632,19 @@
           `<path d="M37 49 C40 28, 80 28, 83 49 C70 40, 48 42, 37 49 Z" fill="${hair}"/>`,
           `<path d="M37 50 C40 27, 80 27, 83 50 C76 42, 68 41, 60 44 C52 41, 44 42, 37 50 Z" fill="${hair}"/><path d="M36 45 Q60 32 84 45" stroke="#fde047" stroke-width="3.2" fill="none"/>`
         ];
-        const shirtDeco = [
-          `<path d="M46 88 Q60 98 74 88" fill="#fff"/>`, `<line x1="29" y1="106" x2="91" y2="106" stroke="#fff" stroke-width="3" opacity="0.5"/>`,
-          ``, `<path d="M46 88 L60 120 L74 88 Z" fill="#f8fafc"/>`, ``,
-          `<circle cx="48" cy="108" r="3" fill="#fff" opacity="0.7"/><circle cx="72" cy="108" r="3" fill="#fff" opacity="0.7"/>`,
-          `<path d="M36 88 L42 140 M78 88 L84 140" stroke="#fff" stroke-width="5" opacity="0.65"/>`,
-          `<rect x="44" y="106" width="32" height="34" rx="4" fill="#fff" opacity="0.85"/>`,
-          `<path d="M46 88 L56 102 L60 94 L64 102 L74 88" fill="#fff"/>`, ``
-        ];
-        const eye = v === 6 ? eyesHappy : eyesNorm;
-        const gl = v === 2 || v === 9 ? gRound : v === 4 ? gRect : "";
-        const mth = v === 1 || v === 6 ? mouthOpen : mouthSmile;
-        svg = peekSvg(`${backs[v]}<circle cx="60" cy="57" r="23" fill="${skin}"/>${fronts[v]}${eye}${gl}${mth}<path d="M26 140 L32 88 L88 88 L94 140 Z" fill="${shirt}"/>${shirtDeco[v]}`);
+        const decos = [`<path d="M46 88 Q60 98 74 88" fill="#fff"/>`, `<line x1="29" y1="106" x2="91" y2="106" stroke="#fff" stroke-width="3" opacity="0.5"/>`, ``, `<path d="M46 88 L60 120 L74 88 Z" fill="#f8fafc"/>`, ``, `<circle cx="48" cy="108" r="3" fill="#fff" opacity="0.7"/><circle cx="72" cy="108" r="3" fill="#fff" opacity="0.7"/>`, `<path d="M36 88 L42 140 M78 88 L84 140" stroke="#fff" stroke-width="5" opacity="0.65"/>`, `<rect x="44" y="106" width="32" height="34" rx="4" fill="#fff" opacity="0.85"/>`, `<path d="M46 88 L56 102 L60 94 L64 102 L74 88" fill="#fff"/>`, ``];
+        svg = peekSvg(`${backs[v]}<circle cx="60" cy="57" r="23" fill="${skin}"/>${fronts[v]}${v===6?eyesH:eyesN}${v===2||v===9?gRound:v===4?gRect:""}${v===1||v===6?mOpen:mSmile}<path d="M26 140 L32 88 L88 88 L94 140 Z" fill="${shirt}"/>${decos[v]}`);
       } else {
         const hijabs = ["#9333ea", "#db2777", "#0d9488", "#2563eb", "#d97706", "#16a34a", "#f43f5e", "#1e3a8a", "#0ea5e9", "#881337"];
         const shirts = ["#f472b6", "#c084fc", "#5eead4", "#93c5fd", "#fcd34d", "#86efac", "#fda4af", "#60a5fa", "#38bdf8", "#fb7185"];
-        const hExtras = [
-          ``, `<path d="M35 72 Q60 90 88 76 L92 108 Q60 116 28 106 Z" fill="#f9a8d4" opacity="0.85"/>`,
-          `<path d="M48 88 L60 102 L72 88 Z" fill="#f8fafc"/>`, `<path d="M38 44 Q60 32 82 44 Q82 34 60 32 Q38 34 38 44 Z" fill="#1e293b"/>`,
-          `<path d="M24 96 Q60 112 95 92 L96 116 L24 112 Z" fill="#b45309" opacity="0.85"/>`,
-          `<path d="M36 74 Q60 94 84 74 L92 114 Q60 124 28 114 Z" fill="#4ade80" opacity="0.7"/><circle cx="75" cy="40" r="3" fill="#fef08a"/>`,
-          `<path d="M40 88 Q60 108 80 88" fill="none" stroke="#fff1f2" stroke-width="4"/>`, ``,
-          `<path d="M26 68 Q60 88 94 68 L96 100 Q60 112 24 100 Z" fill="#bae6fd" opacity="0.85"/>`,
-          `<circle cx="60" cy="84" r="3" fill="#fde047"/>`
-        ];
-        const eye = v === 3 || v === 8 ? eyesHappy : eyesNorm;
-        const gl = v === 1 || v === 7 ? gRound : v === 4 ? gRect : "";
-        const mth = v === 2 || v === 6 ? mouthOpen : mouthSmile;
-        svg = peekSvg(`<path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="${hijabs[v]}"/><circle cx="60" cy="56" r="23" fill="${skin}"/>${eye}${gl}${mth}<path d="M26 140 L32 88 L88 88 L94 140 Z" fill="${shirts[v]}"/>${hExtras[v]}`, 228, 290);
+        const hExtras = [``, `<path d="M35 72 Q60 90 88 76 L92 108 Q60 116 28 106 Z" fill="#f9a8d4" opacity="0.85"/>`, `<path d="M48 88 L60 102 L72 88 Z" fill="#f8fafc"/>`, `<path d="M38 44 Q60 32 82 44 Q82 34 60 32 Q38 34 38 44 Z" fill="#1e293b"/>`, `<path d="M24 96 Q60 112 95 92 L96 116 L24 112 Z" fill="#b45309" opacity="0.85"/>`, `<path d="M36 74 Q60 94 84 74 L92 114 Q60 124 28 114 Z" fill="#4ade80" opacity="0.7"/><circle cx="75" cy="40" r="3" fill="#fef08a"/>`, `<path d="M40 88 Q60 108 80 88" fill="none" stroke="#fff1f2" stroke-width="4"/>`, ``, `<path d="M26 68 Q60 88 94 68 L96 100 Q60 112 24 100 Z" fill="#bae6fd" opacity="0.85"/>`, `<circle cx="60" cy="84" r="3" fill="#fde047"/>`];
+        svg = peekSvg(`<path d="M26 54 C26 18, 94 18, 94 54 L96 116 L24 116 Z" fill="${hijabs[v]}"/><circle cx="60" cy="56" r="23" fill="${skin}"/>${v===3||v===8?eyesH:eyesN}${v===1||v===7?gRound:v===4?gRect:""}${v===2||v===6?mOpen:mSmile}<path d="M26 140 L32 88 L88 88 L94 140 Z" fill="${shirts[v]}"/>${hExtras[v]}`, 228, 290);
       }
     } else if (hasSongkok && religion === "穆斯林") {
-      const songkokHat = `<path d="M35 45 L38 24 Q60 20 82 24 L85 45 Q60 49 35 45 Z" fill="#18181b" stroke="#09090b" stroke-width="1.2"/><path d="M40 25.5 Q60 22.5 80 25.5" stroke="#52525b" stroke-width="1.2" fill="none" opacity="0.75"/>`;
-      const gl = v % 5 === 1 || v % 5 === 4 ? gRound : "";
-      const mth = v % 4 === 3 ? mouthOpen : mouthSmile;
+      const songkok = `<path d="M35 45 L38 24 Q60 20 82 24 L85 45 Q60 49 35 45 Z" fill="#18181b"/><path d="M40 25.5 Q60 22.5 80 25.5" stroke="#52525b" stroke-width="1.2" fill="none"/>`;
       const colors = ["#38bdf8", "#f8fafc", "#4ade80", "#0ea5e9", "#f97316", "#2563eb", "#64748b", "#0d9488", "#22c55e", "#e2e8f0"];
-      const collar = scene === "factory" && v % 3 === 0 ? `<rect x="57" y="88" width="6" height="22" fill="#0f766e" rx="2"/><circle cx="60" cy="95" r="1.4" fill="#fff"/><circle cx="60" cy="103" r="1.4" fill="#fff"/>` : (scene === "port" && v % 3 === 2 ? `<path d="M37 88 Q60 104 83 88 L86 98 Q60 114 34 98 Z" fill="#f8fafc"/>` : "");
-      svg = peekSvg(`<path d="M35 58 C35 32, 85 32, 85 58 Z" fill="#1c1917"/><circle cx="60" cy="59" r="23" fill="${skin}"/>${eyesNorm}${gl}${mth}${songkokHat}<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${colors[v]}"/>${collar}`);
+      const collar = scene === "factory" && v % 3 === 0 ? `<rect x="57" y="88" width="6" height="22" fill="#0f766e" rx="2"/>` : (scene === "port" && v % 3 === 2 ? `<path d="M37 88 Q60 104 83 88 L86 98 Q60 114 34 98 Z" fill="#f8fafc"/>` : "");
+      svg = peekSvg(`<path d="M35 58 C35 32, 85 32, 85 58 Z" fill="#1c1917"/><circle cx="60" cy="59" r="23" fill="${skin}"/>${eyesN}${v%5===1||v%5===4?gRound:""}${v%4===3?mOpen:mSmile}${songkok}<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${colors[v]}"/>${collar}`);
     } else if (scene === "factory") {
       const tops = [
         `<path d="M34 46 C34 22, 86 22, 86 46 Z" fill="#15803d"/><rect x="44" y="42" width="52" height="7" rx="3.5" fill="#15803d"/>`,
@@ -756,26 +654,12 @@
         `<path d="M36 51 C37 26, 83 26, 84 48 C70 40, 46 42, 36 51 Z" fill="#292524"/>`,
         `<path d="M34 45 C34 20, 86 20, 86 45 Z" fill="#0284c7"/><rect x="33" y="40" width="54" height="8" rx="4" fill="#0369a1"/>`,
         `<path d="M36 47 C46 39, 74 39, 84 47 L85 37 L35 37 Z" fill="#dc2626"/>`,
-        `<path d="M37 49 C44 37, 68 35, 83 47 C72 41, 48 41, 37 49 Z" fill="#292524"/>`,
-        ``,
+        `<path d="M37 49 C44 37, 68 35, 83 47 C72 41, 48 41, 37 49 Z" fill="#292524"/>`, ``,
         `<path d="M37 49 C40 36, 80 36, 83 49 C74 42, 65 40, 56 44 C48 41, 42 43, 37 49 Z" fill="#1c1917"/>`
       ];
       const fShirts = ["#38bdf8", "#2563eb", "#4ade80", "#64748b", "#1e293b", "#e2e8f0", "#f97316", "#0f766e", "#334155", "#6366f1"];
-      const fDecos = [
-        ``, `<path d="M46 88 L60 104 L74 88 Z" fill="#e2e8f0"/>`,
-        `<rect x="57" y="88" width="6" height="22" fill="#166534" rx="2"/><circle cx="60" cy="95" r="1.4" fill="#fff"/><circle cx="60" cy="103" r="1.4" fill="#fff"/>`,
-        `<path d="M40 88 Q60 100 80 88" fill="none" stroke="#475569" stroke-width="5"/><line x1="52" y1="95" x2="52" y2="118" stroke="#f8fafc" stroke-width="2.5"/>`,
-        `<path d="M31 88 L46 88 L48 140 L24 140 Z" fill="#84cc16"/><path d="M74 88 L89 88 L96 140 L72 140 Z" fill="#84cc16"/><line x1="30" y1="115" x2="46" y2="115" stroke="#e2e8f0" stroke-width="4"/><line x1="74" y1="115" x2="90" y2="115" stroke="#e2e8f0" stroke-width="4"/>`,
-        `<path d="M40 88 L46 116 M80 88 L74 116" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/><rect x="44" y="108" width="12" height="14" rx="3" fill="#0f172a"/><rect x="64" y="108" width="12" height="14" rx="3" fill="#0f172a"/>`,
-        `<path d="M48 88 L60 112 L72 88 Z" fill="#1e293b"/>`,
-        `<path d="M48 88 L60 120 L72 88" fill="none" stroke="#facc15" stroke-width="2.5"/><rect x="54" y="118" width="12" height="16" rx="2" fill="#f8fafc"/>`,
-        `<rect x="38" y="110" width="18" height="22" rx="2" fill="#64748b"/><rect x="43" y="100" width="5" height="10" fill="#facc15"/>`,
-        `<path d="M39 88 Q60 104 81 88" fill="none" stroke="#e2e8f0" stroke-width="4"/>`
-      ];
-      const gl = v === 4 ? gRound : v === 1 || v === 9 ? gRect : "";
-      const stache = v === 2 || v === 8 ? `<path d="M51 66 Q60 63 69 66" stroke="#1c1917" stroke-width="2.4" fill="none" stroke-linecap="round"/>` : "";
-      const mth = v === 3 ? mouthOpen : mouthSmile;
-      svg = peekSvg(`<path d="M35 58 C35 28, 85 28, 85 58 Z" fill="#1c1917"/><circle cx="60" cy="59" r="23" fill="${skin}"/>${eyesNorm}${gl}${stache}${mth}${tops[v]}<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${fShirts[v]}"/>${fDecos[v]}`);
+      const fDecos = [``, `<path d="M46 88 L60 104 L74 88 Z" fill="#e2e8f0"/>`, `<rect x="57" y="88" width="6" height="22" fill="#166534" rx="2"/>`, `<path d="M40 88 Q60 100 80 88" fill="none" stroke="#475569" stroke-width="5"/>`, `<path d="M31 88 L46 88 L48 140 L24 140 Z" fill="#84cc16"/><path d="M74 88 L89 88 L96 140 L72 140 Z" fill="#84cc16"/>`, `<path d="M40 88 L46 116 M80 88 L74 116" stroke="#1e293b" stroke-width="5"/><rect x="44" y="108" width="12" height="14" rx="3" fill="#0f172a"/><rect x="64" y="108" width="12" height="14" rx="3" fill="#0f172a"/>`, `<path d="M48 88 L60 112 L72 88 Z" fill="#1e293b"/>`, `<path d="M48 88 L60 120 L72 88" fill="none" stroke="#facc15" stroke-width="2.5"/><rect x="54" y="118" width="12" height="16" rx="2" fill="#f8fafc"/>`, `<rect x="38" y="110" width="18" height="22" rx="2" fill="#64748b"/><rect x="43" y="100" width="5" height="10" fill="#facc15"/>`, `<path d="M39 88 Q60 104 81 88" fill="none" stroke="#e2e8f0" stroke-width="4"/>`];
+      svg = peekSvg(`<path d="M35 58 C35 28, 85 28, 85 58 Z" fill="#1c1917"/><circle cx="60" cy="59" r="23" fill="${skin}"/>${eyesN}${v===4?gRound:v===1||v===9?gRect:""}${v===2||v===8?`<path d="M51 66 Q60 63 69 66" stroke="#1c1917" stroke-width="2.4" fill="none"/>`:""}${v===3?mOpen:mSmile}${tops[v]}<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${fShirts[v]}"/>${fDecos[v]}`);
     } else {
       const pTops = [
         `<path d="M36 53 C36 22, 84 22, 84 53 C80 44, 72 42, 63 45 C56 47, 50 42, 43 45 Z" fill="#1c1917"/>`,
@@ -783,28 +667,16 @@
         `<path d="M37 52 C38 35, 65 25, 84 36 C78 44, 62 42, 48 45 Z" fill="#1c1917"/>`,
         `<rect x="36" y="38" width="48" height="6" rx="3" fill="#ef4444"/>`,
         `<path d="M34 44 C34 20, 86 20, 86 44 Z" fill="#1d4ed8"/><rect x="42" y="40" width="52" height="7" rx="3.5" fill="#1e40af"/>`,
-        `<ellipse cx="60" cy="36" rx="38" ry="8" fill="#eab308" stroke="#a16207" stroke-width="1.5"/><path d="M37 35 C39 18, 81 18, 83 35 Z" fill="#facc15" stroke="#a16207" stroke-width="1.5"/>`,
+        `<ellipse cx="60" cy="36" rx="38" ry="8" fill="#eab308"/><path d="M37 35 C39 18, 81 18, 83 35 Z" fill="#facc15"/>`,
         `<rect x="41" y="35" width="16" height="9" rx="3" fill="#111827"/><rect x="63" y="35" width="16" height="9" rx="3" fill="#111827"/><line x1="57" y1="39" x2="63" y2="39" stroke="#111827" stroke-width="2"/>`,
-        `<path d="M32 48 C32 18, 88 18, 88 48 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>`,
+        `<path d="M32 48 C32 18, 88 18, 88 48 Z" fill="#facc15"/>`,
         `<path d="M36 46 C44 38, 76 38, 84 46 L85 37 L35 37 Z" fill="#14b8a6"/>`,
         `<circle cx="60" cy="24" r="8" fill="#1c1917"/><path d="M37 49 C45 38, 75 38, 83 49 C70 43, 50 43, 37 49 Z" fill="#1c1917"/>`
       ];
       const pShirts = ["#0ea5e9", "#f97316", "#22c55e", "#f8fafc", "#1e293b", "#ec4899", "#06b6d4", "#eab308", "#dc2626", "#3b82f6"];
-      const pDecos = [
-        ``, `<path d="M40 88 Q60 100 80 88" fill="none" stroke="#ea580c" stroke-width="5"/>`,
-        `<path d="M37 88 Q60 104 83 88 L86 98 Q60 114 34 98 Z" fill="#f8fafc"/>`,
-        `<line x1="29" y1="103" x2="91" y2="103" stroke="#0284c7" stroke-width="5"/><line x1="27" y1="118" x2="93" y2="118" stroke="#0284c7" stroke-width="5"/>`,
-        `<line x1="60" y1="88" x2="60" y2="140" stroke="#38bdf8" stroke-width="3"/>`,
-        `<circle cx="44" cy="112" r="4" fill="#fde047"/><circle cx="74" cy="120" r="4" fill="#fff"/>`,
-        `<path d="M32 88 L46 88 L46 140 L24 140 Z" fill="#f97316"/><path d="M74 88 L88 88 L96 140 L74 140 Z" fill="#f97316"/>`,
-        `<line x1="60" y1="88" x2="60" y2="140" stroke="#78350f" stroke-width="3"/>`,
-        `<path d="M36 88 Q60 102 84 88 L86 102 Q60 116 34 102 Z" fill="#fef08a"/>`,
-        `<path d="M48 88 L60 106 L72 88 Z" fill="#1e293b"/>`
-      ];
-      const mth = v === 2 || v === 6 ? mouthOpen : mouthSmile;
-      svg = peekSvg(`<path d="M35 60 C34 22, 86 22, 85 60 Z" fill="#1c1917"/><circle cx="60" cy="60" r="23" fill="${skin}"/>${eyesNorm}${mth}${pTops[v]}<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${pShirts[v]}"/>${pDecos[v]}`);
+      const pDecos = [``, `<path d="M40 88 Q60 100 80 88" fill="none" stroke="#ea580c" stroke-width="5"/>`, `<path d="M37 88 Q60 104 83 88 L86 98 Q60 114 34 98 Z" fill="#f8fafc"/>`, `<line x1="29" y1="103" x2="91" y2="103" stroke="#0284c7" stroke-width="5"/><line x1="27" y1="118" x2="93" y2="118" stroke="#0284c7" stroke-width="5"/>`, `<line x1="60" y1="88" x2="60" y2="140" stroke="#38bdf8" stroke-width="3"/>`, `<circle cx="44" cy="112" r="4" fill="#fde047"/><circle cx="74" cy="120" r="4" fill="#fff"/>`, `<path d="M32 88 L46 88 L46 140 L24 140 Z" fill="#f97316"/><path d="M74 88 L88 88 L96 140 L74 140 Z" fill="#f97316"/>`, `<line x1="60" y1="88" x2="60" y2="140" stroke="#78350f" stroke-width="3"/>`, `<path d="M36 88 Q60 102 84 88 L86 102 Q60 116 34 102 Z" fill="#fef08a"/>`, `<path d="M48 88 L60 106 L72 88 Z" fill="#1e293b"/>`];
+      svg = peekSvg(`<path d="M35 60 C34 22, 86 22, 85 60 Z" fill="#1c1917"/><circle cx="60" cy="60" r="23" fill="${skin}"/>${eyesN}${v===2||v===6?mOpen:mSmile}${pTops[v]}<path d="M24 140 L31 88 L89 88 L96 140 Z" fill="${pShirts[v]}"/>${pDecos[v]}`);
     }
-
     if (religion === "穆斯林" && ((scene === "factory" && v % 2 === 0) || (scene === "port" && v % 3 === 2))) {
       svg = svg.replace("</svg>", `<path d="M52 78 Q60 81 68 78 Q66 85 60 86 Q54 85 52 78 Z" fill="#1c1917"/></svg>`);
     }
@@ -844,14 +716,31 @@
     updateActionButton(scene); renderCharacterPeek(scene, Math.floor(Math.random() * 10));
   }
 
+  function clearChatSendTimer() { if (chatSendTimer) { clearTimeout(chatSendTimer); chatSendTimer = null; } }
+  function flushChatPendingVoice() {
+    clearChatSendTimer();
+    const textToSend = [chatPendingFinal, latestVoiceText].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+    chatPendingFinal = ""; latestVoiceText = "";
+    if (textToSend && !isWaiting) { wantMicOn = false; pauseRecognition(); sendSpokenTextDirectly(textToSend); }
+    else updateMicUI();
+  }
+  function scheduleChatAutoSend() {
+    clearChatSendTimer();
+    chatSendTimer = setTimeout(() => {
+      if (wantMicOn && !isWaiting && !isSpeaking && (chatPendingFinal.trim() || latestVoiceText.trim())) flushChatPendingVoice();
+    }, CHAT_PAUSE_MS);
+  }
+
   function updateMicUI() {
     const btn = document.getElementById("micBtn"), preview = document.getElementById("voicePreview");
+    const previewText = [chatPendingFinal, latestVoiceText].filter(Boolean).join(" ").trim();
     if (btn) {
       if (wantMicOn) {
         btn.classList.add("listening");
         if (isWaiting) btn.textContent = "💬 等待對方回覆中...（點此關閉）";
         else if (isSpeaking) btn.textContent = "🔊 對方正在說話...（點此關閉）";
-        else if (isListening) btn.textContent = isIOS ? "⏹ 正在聽你說...（說完自動送出）" : "⏹ 麥克風開啟中（說完自動送出）";
+        else if (previewText) btn.textContent = `⏹ 說完了・點此送出（${Math.round(CHAT_PAUSE_MS/1000)}秒後自動送）`;
+        else if (isListening) btn.textContent = "⏹ 正在聽你說...（可稍微停頓思考）";
         else btn.textContent = "🎤 準備中...（跳出權限請按允許）";
       } else {
         btn.classList.remove("listening");
@@ -861,14 +750,14 @@
       }
     }
     if (preview) {
-      if (latestVoiceText && wantMicOn) { preview.textContent = "🎤 " + latestVoiceText; preview.style.display = "block"; }
+      if (previewText && wantMicOn) { preview.textContent = "🎤 " + previewText; preview.style.display = "block"; }
       else { preview.textContent = ""; preview.style.display = "none"; }
     }
   }
 
   function sendSpokenTextDirectly(spokenText) {
     const cleanText = (spokenText || "").trim();
-    latestVoiceText = ""; updateMicUI();
+    clearChatSendTimer(); chatPendingFinal = ""; latestVoiceText = ""; updateMicUI();
     if (!cleanText || isWaiting) return;
     const mySession = currentSessionId, userMsgEl = appendMessage(cleanText, "user");
     chatHistory.push({ role: "user", text: cleanText });
@@ -876,13 +765,11 @@
   }
 
   function sendDirectText() {
-    stopPracticeMicAndAudio();
-    unlockSpeechOnTap();
+    stopPracticeMicAndAudio(); clearChatSendTimer(); chatPendingFinal = ""; unlockSpeechOnTap();
     if (isWaiting) return;
     const input = document.getElementById("userInput"), text = input.value.trim();
     if (!text) return;
-    const mySession = currentSessionId;
-    latestVoiceText = ""; input.value = "";
+    const mySession = currentSessionId; latestVoiceText = ""; input.value = "";
     const userMsgEl = appendMessage(text, "user");
     chatHistory.push({ role: "user", text });
     callGeminiViaGas(chatHistory, mySession, userMsgEl);
@@ -906,17 +793,18 @@
       for (let i = event.resultIndex; i < event.results.length; i++) {
         if (i < processedResultIndex) continue;
         const tr = event.results[i][0].transcript;
-        if (event.results[i].isFinal) { finalText += tr; processedResultIndex = i + 1; } else interimText += tr;
+        if (event.results[i].isFinal) { finalText += tr + " "; processedResultIndex = i + 1; } else interimText += tr;
       }
-      if (finalText.trim()) { if (isIOS) wantMicOn = false; sendSpokenTextDirectly(finalText.trim()); }
-      if (interimText.trim() && wantMicOn && !isWaiting && !isSpeaking) { latestVoiceText = interimText.trim(); updateMicUI(); }
+      if (finalText.trim()) chatPendingFinal = [chatPendingFinal, finalText.trim()].filter(Boolean).join(" ").trim();
+      latestVoiceText = interimText.trim();
+      if (chatPendingFinal || latestVoiceText) { scheduleChatAutoSend(); updateMicUI(); }
     };
     rec.onerror = (event) => {
       if (recognition !== rec) return;
       clearTimeout(micStartWatchTimer);
       if (event.error === "aborted" || event.error === "no-speech") return;
       if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
-        wantMicOn = false; isListening = false; recognition = null; latestVoiceText = "";
+        clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; isListening = false; recognition = null; latestVoiceText = "";
         if (event.error === "not-allowed") micPermissionState = "denied";
         updateMicUI();
       }
@@ -932,9 +820,15 @@
       if (!hasStarted && wantMicOn && !isWaiting && !isSpeaking && retryCount < 1) {
         clearTimeout(micRetryTimer); micRetryTimer = setTimeout(() => startRecognitionIfWanted(retryCount + 1), 200); return;
       }
-      if (latestVoiceText.trim() && wantMicOn && !isWaiting && !isSpeaking) { if (isIOS) wantMicOn = false; sendSpokenTextDirectly(latestVoiceText.trim()); }
-      latestVoiceText = ""; if (isIOS) wantMicOn = false; updateMicUI();
-      if (!isIOS && wantMicOn && !isWaiting && !isSpeaking) { clearTimeout(micRetryTimer); micRetryTimer = setTimeout(() => startRecognitionIfWanted(), 250); }
+      if (latestVoiceText.trim()) {
+        chatPendingFinal = [chatPendingFinal, latestVoiceText.trim()].filter(Boolean).join(" ").trim();
+        latestVoiceText = "";
+      }
+      updateMicUI();
+      if (wantMicOn && !isWaiting && !isSpeaking) {
+        if (chatPendingFinal.trim()) scheduleChatAutoSend();
+        clearTimeout(micRetryTimer); micRetryTimer = setTimeout(() => startRecognitionIfWanted(), 220);
+      }
     };
     return rec;
   }
@@ -944,15 +838,14 @@
     if (!SpeechRecognitionAPI) { wantMicOn = false; updateMicUI(); return; }
     setAudioSessionType("play-and-record"); pauseRecognition();
     const rec = createSpeechRecognition(retryCount); recognition = rec;
-    let hasStartedBefore = false;
-    try { hasStartedBefore = localStorage.getItem(MIC_GRANTED_KEY) === "1"; } catch (e) {}
+    let hasStartedBefore = false; try { hasStartedBefore = localStorage.getItem(MIC_GRANTED_KEY) === "1"; } catch (e) {}
     const waitMs = (micPermissionState === "granted" || (micPermissionState === "unknown" && hasStartedBefore)) ? 3500 : 30000;
     clearTimeout(micStartWatchTimer);
     micStartWatchTimer = setTimeout(() => { if (recognition === rec && !isListening) { wantMicOn = false; pauseRecognition(); updateMicUI(); } }, waitMs);
     try { rec.start(); } catch (e) {
       clearTimeout(micStartWatchTimer); if (recognition === rec) recognition = null; isListening = false;
-      if (!isIOS && wantMicOn && !isWaiting && !isSpeaking && retryCount < 3) { clearTimeout(micRetryTimer); micRetryTimer = setTimeout(() => startRecognitionIfWanted(retryCount + 1), 300); }
-      else { wantMicOn = false; updateMicUI(); }
+      if (wantMicOn && !isWaiting && !isSpeaking && retryCount < 3) { clearTimeout(micRetryTimer); micRetryTimer = setTimeout(() => startRecognitionIfWanted(retryCount + 1), 300); }
+      else if (!chatPendingFinal.trim()) { wantMicOn = false; updateMicUI(); }
     }
   }
 
@@ -967,11 +860,12 @@
       appendMessage(isIOS ? "⚠️ iPhone 請改用「Safari」開啟此頁面才能使用 🎤，或點右下角 ⌨️ 用鍵盤麥克風輸入。" : "⚠️ 此瀏覽器不支援麥克風語音輸入，請點右下角 ⌨️ 使用文字輸入或改用 Chrome。", "error");
       return;
     }
-    if (wantMicOn) { wantMicOn = false; pauseRecognition(); updateMicUI(); }
-    else {
+    if (wantMicOn) {
+      if (chatPendingFinal.trim() || latestVoiceText.trim()) flushChatPendingVoice();
+      else { clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); updateMicUI(); }
+    } else {
       if (isWaiting) return;
-      stopPracticeMicAndAudio();
-      unlockSpeechOnTap();
+      stopPracticeMicAndAudio(); clearChatSendTimer(); chatPendingFinal = ""; unlockSpeechOnTap();
       const wasSp = isSpeaking || isPausedSpeech || ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
       wantMicOn = true; stopSpeaking(true); updateMicUI();
       if (isIOS && wasSp) setTimeout(() => { if (wantMicOn && !isWaiting && !isSpeaking) startRecognitionIfWanted(); }, 180);
@@ -987,9 +881,7 @@
   function stopSpeaking(shouldCancel = true) {
     currentSpeakToken++; isSpeaking = false; isPausedSpeech = false; activeSpeakOptions = null; resetActiveSpeakBtn();
     if (speechWatchTimer) { clearInterval(speechWatchTimer); speechWatchTimer = null; }
-    if (shouldCancel && "speechSynthesis" in window) {
-      try { if (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused) window.speechSynthesis.cancel(); } catch (e) {}
-    }
+    if (shouldCancel && "speechSynthesis" in window) { try { if (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused) window.speechSynthesis.cancel(); } catch (e) {} }
   }
 
   function snapToWordBoundary(text, pos) {
@@ -999,8 +891,7 @@
   }
 
   function handleSpeakButtonClick(text, btnEl, opts = null) {
-    const cleanText = String(text || "").trim();
-    if (!cleanText) return;
+    const cleanText = String(text || "").trim(); if (!cleanText) return;
     stopPracticeMicAndAudio(); unlockSpeechOnTap();
     if (activeSpeakBtn === btnEl && activeSpeakText === cleanText) {
       if (isSpeaking && !isPausedSpeech) { pauseCurrentSpeech(); return; }
@@ -1013,8 +904,7 @@
     if (!isSpeaking || isPausedSpeech) return;
     let pausedAt = lastBoundaryCharIndex;
     if (pausedAt <= currentSpeakOffset + 1 && speakStartedAt > 0) {
-      const estChars = Math.floor(Math.max(0, (Date.now() - speakStartedAt) / 1000) * (12.5 * speakRate));
-      pausedAt = snapToWordBoundary(activeSpeakText, Math.min(currentSpeakOffset + estChars, activeSpeakText.length));
+      pausedAt = snapToWordBoundary(activeSpeakText, Math.min(currentSpeakOffset + Math.floor(Math.max(0, (Date.now() - speakStartedAt) / 1000) * (12.5 * speakRate)), activeSpeakText.length));
     }
     if (pausedAt >= activeSpeakText.length - 2) { stopSpeaking(true); updateMicUI(); return; }
     currentSpeakToken++; isSpeaking = false; isPausedSpeech = true; lastBoundaryCharIndex = pausedAt;
@@ -1026,13 +916,8 @@
 
   function resumeCurrentSpeech() {
     if (!isPausedSpeech || !activeSpeakText) return;
-    const targetBtn = activeSpeakBtn, fullText = activeSpeakText, savedOpts = activeSpeakOptions;
-    const resumeIndex = Math.max(0, Math.min(lastBoundaryCharIndex, fullText.length));
-    if (resumeIndex >= fullText.length - 1) {
-      stopSpeaking(true); updateMicUI();
-      if (savedOpts && typeof savedOpts.onFinish === "function") savedOpts.onFinish();
-      return;
-    }
+    const targetBtn = activeSpeakBtn, fullText = activeSpeakText, savedOpts = activeSpeakOptions, resumeIndex = Math.max(0, Math.min(lastBoundaryCharIndex, fullText.length));
+    if (resumeIndex >= fullText.length - 1) { stopSpeaking(true); updateMicUI(); if (savedOpts?.onFinish) savedOpts.onFinish(); return; }
     speakIndonesian(fullText, true, targetBtn, resumeIndex, savedOpts);
   }
 
@@ -1043,21 +928,16 @@
       if (token !== currentSpeakToken || !isSpeaking || isPausedSpeech) { clearInterval(speechWatchTimer); speechWatchTimer = null; return; }
       elapsed += 350;
       const activeNow = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-      if (activeNow) { startedOnce = true; inactiveStreak = 0; } else { inactiveStreak++; }
+      if (activeNow) { startedOnce = true; inactiveStreak = 0; } else inactiveStreak++;
       if ((startedOnce && inactiveStreak >= 3) || (!startedOnce && elapsed >= 2200 && !activeNow) || elapsed > 28000) finishCallback();
     }, 350);
   }
 
   function speakIndonesian(text, fromUserTap = false, btnEl = null, startIndex = 0, opts = null) {
     const fullSpeakText = String(text || "").trim(); if (!fullSpeakText) return;
-    const safeStart = Math.max(0, Math.min(startIndex, fullSpeakText.length));
-    const sliceToSpeak = fullSpeakText.slice(safeStart).trim();
+    const safeStart = Math.max(0, Math.min(startIndex, fullSpeakText.length)), sliceToSpeak = fullSpeakText.slice(safeStart).trim();
     if (!sliceToSpeak) { stopSpeaking(true); return; }
-    if (!("speechSynthesis" in window)) {
-      if (opts && typeof opts.onFinish === "function") opts.onFinish();
-      else if (!isIOS) startRecognitionIfWanted();
-      return;
-    }
+    if (!("speechSynthesis" in window)) { if (opts?.onFinish) opts.onFinish(); else if (!isIOS) startRecognitionIfWanted(); return; }
     if (isIOS && fromUserTap) unlockSpeechOnTap();
     setAudioSessionType("playback"); unlockAudioContext();
     const wasSpeaking = isSpeaking || isPausedSpeech || window.speechSynthesis.speaking || window.speechSynthesis.pending || window.speechSynthesis.paused;
@@ -1080,7 +960,7 @@
       const { voice, matchedGender, hasIdVoice, totalVoices } = pickIndonesianVoice(isMaleScene);
       if (!hasIdVoice && !hasWarnedNoIdVoice && totalVoices > 0 && !opts?.suppressNoVoiceHint) {
         hasWarnedNoIdVoice = true;
-        appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音（如 C 讀成 K）可能不準確。建議至手機／電腦設定中下載印尼語語音。", "hint");
+        appendMessage("⚠️ 您的裝置尚未下載「印尼語」語音，系統暫以預設語音朗讀，部分發音可能不準確。", "hint");
       }
       if (voice) { uttr.voice = voice; uttr.lang = voice.lang || "id-ID"; }
       uttr.pitch = isMaleScene ? (matchedGender ? 1.0 : 0.72) : 1.05;
@@ -1096,8 +976,7 @@
       };
       uttr.onstart = () => { if (myToken !== currentSpeakToken) return; isSpeechUnlocked = true; speakStartedAt = Date.now(); };
       uttr.onboundary = (e) => { if (myToken === currentSpeakToken && typeof e.charIndex === "number") lastBoundaryCharIndex = currentSpeakOffset + e.charIndex; };
-      uttr.onend = finishSpeech;
-      uttr.onerror = () => { if (myToken !== currentSpeakToken || isPausedSpeech) return; finishSpeech(); };
+      uttr.onend = finishSpeech; uttr.onerror = () => { if (myToken !== currentSpeakToken || isPausedSpeech) return; finishSpeech(); };
       try { window.speechSynthesis.speak(uttr); } catch (e) { finishSpeech(); return; }
       startSpeechWatchdog(myToken, finishSpeech);
     };
@@ -1114,56 +993,27 @@
     const savedScript = localStorage.getItem(PRACTICE_SCRIPT_KEY);
     if (savedScript) document.getElementById("practiceTextarea").value = savedScript;
   } catch (e) {}
-
-  document.getElementById("practiceTextarea").addEventListener("input", function () {
-    try { localStorage.setItem(PRACTICE_SCRIPT_KEY, this.value); } catch (e) {}
-  });
-
-  let practiceSilenceTimer = null, practiceRestartTimer = null, activePracticeFinishFn = null;
+  document.getElementById("practiceTextarea").addEventListener("input", function () { try { localStorage.setItem(PRACTICE_SCRIPT_KEY, this.value); } catch (e) {} });
 
   function stopPracticeSpeechCheck(runFinish = false) {
     clearTimeout(practiceSilenceTimer); clearTimeout(practiceRestartTimer);
     practiceSilenceTimer = null; practiceRestartTimer = null;
     const finishFn = activePracticeFinishFn; activePracticeFinishFn = null;
-    if (activePracticeRec) {
-      const old = activePracticeRec; activePracticeRec = null;
-      old.onresult = null; old.onerror = null; old.onend = null;
-      try { old.abort(); } catch (e) {}
-    }
-    if (activePracticeSpeechBtn) {
-      activePracticeSpeechBtn.textContent = "🎤 測發音";
-      activePracticeSpeechBtn.classList.remove("is-listening");
-      activePracticeSpeechBtn = null;
-    }
+    if (activePracticeRec) { const old = activePracticeRec; activePracticeRec = null; old.onresult = null; old.onerror = null; old.onend = null; try { old.abort(); } catch (e) {} }
+    if (activePracticeSpeechBtn) { activePracticeSpeechBtn.textContent = "🎤 測發音"; activePracticeSpeechBtn.classList.remove("is-listening"); activePracticeSpeechBtn = null; }
     if (runFinish && typeof finishFn === "function") finishFn();
   }
 
   function stopPracticeRecorder() {
-    if (activePracticeRecorder && activePracticeRecorder.state !== "inactive") {
-      try { activePracticeRecorder.stop(); } catch (e) {}
-    }
+    if (activePracticeRecorder && activePracticeRecorder.state !== "inactive") { try { activePracticeRecorder.stop(); } catch (e) {} }
     activePracticeRecorder = null;
-    if (activePracticeStream) {
-      try { activePracticeStream.getTracks().forEach(t => t.stop()); } catch (e) {}
-      activePracticeStream = null;
-    }
-    if (activePracticeRecBtn) {
-      activePracticeRecBtn.textContent = activePracticeRecBtn.dataset.recorded === "1" ? "🎙️ 重錄" : "🎙️ 錄音";
-      activePracticeRecBtn.classList.remove("is-recording");
-      activePracticeRecBtn = null;
-    }
+    if (activePracticeStream) { try { activePracticeStream.getTracks().forEach(t => t.stop()); } catch (e) {} activePracticeStream = null; }
+    if (activePracticeRecBtn) { activePracticeRecBtn.textContent = activePracticeRecBtn.dataset.recorded === "1" ? "🎙️ 重錄" : "🎙️ 錄音"; activePracticeRecBtn.classList.remove("is-recording"); activePracticeRecBtn = null; }
   }
 
   function stopPracticeAudioPlayback() {
-    if (activePracticeAudio) {
-      try { activePracticeAudio.pause(); activePracticeAudio.currentTime = 0; } catch (e) {}
-      activePracticeAudio = null;
-    }
-    if (activePracticePlayBtn) {
-      activePracticePlayBtn.textContent = "▶ 聽自己";
-      activePracticePlayBtn.classList.remove("is-playing");
-      activePracticePlayBtn = null;
-    }
+    if (activePracticeAudio) { try { activePracticeAudio.pause(); activePracticeAudio.currentTime = 0; } catch (e) {} activePracticeAudio = null; }
+    if (activePracticePlayBtn) { activePracticePlayBtn.textContent = "▶ 聽自己"; activePracticePlayBtn.classList.remove("is-playing"); activePracticePlayBtn = null; }
   }
 
   function stopPracticeMicAndAudio() { stopPracticeSpeechCheck(); stopPracticeRecorder(); stopPracticeAudioPlayback(); }
@@ -1174,14 +1024,10 @@
     if (val === "practice") enterPracticeMode();
     else { lastNonPracticeLevel = val; exitPracticeMode(); }
   }
-
-  function backFromPractice() {
-    document.getElementById("levelSelect").value = lastNonPracticeLevel || "beginner";
-    exitPracticeMode();
-  }
+  function backFromPractice() { document.getElementById("levelSelect").value = lastNonPracticeLevel || "beginner"; exitPracticeMode(); }
 
   function enterPracticeMode() {
-    currentSessionId++; isWaiting = false; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio();
+    currentSessionId++; isWaiting = false; clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio();
     document.getElementById("mainControls").style.display = "none";
     document.getElementById("doorScreen").style.display = "none";
     document.getElementById("chatScreen").style.display = "none";
@@ -1222,21 +1068,14 @@
 
   function parsePracticeScript(rawText) {
     const items = [];
-    let hasExplicitRole = false, nextAutoRole = "me";
     for (const rawLine of String(rawText || "").split(/\r?\n/)) {
       const t = rawLine.trim(); if (!t) continue;
       const m = t.match(/^我\s*[:：]\s*(.*)$/), p = t.match(/^對方\s*[:：]\s*(.*)$/);
-      if (m) {
-        hasExplicitRole = true;
-        for (const s of splitSentencesAuto(m[1])) items.push({ role: "me", text: s });
-      } else if (p) {
-        hasExplicitRole = true;
-        for (const s of splitSentencesAuto(p[1])) items.push({ role: "partner", text: s });
-      } else {
-        for (const s of splitSentencesAuto(t)) {
-          if (hasExplicitRole) { items.push({ role: items.length > 0 ? items[items.length - 1].role : "me", text: s }); }
-          else { items.push({ role: nextAutoRole, text: s }); nextAutoRole = nextAutoRole === "me" ? "partner" : "me"; }
-        }
+      if (m) { for (const s of splitSentencesAuto(m[1])) items.push({ role: "me", text: s }); }
+      else if (p) { for (const s of splitSentencesAuto(p[1])) items.push({ role: "partner", text: s }); }
+      else {
+        const prevRole = items.length > 0 ? items[items.length - 1].role : "me";
+        for (const s of splitSentencesAuto(t)) items.push({ role: prevRole, text: s });
       }
     }
     return items;
@@ -1249,11 +1088,33 @@
     document.getElementById("practiceEditBox").style.display = "flex";
   }
 
-  function startPracticeView() {
-    const raw = document.getElementById("practiceTextarea").value;
+  async function startPracticeView() {
+    const ta = document.getElementById("practiceTextarea"), raw = ta.value;
     try { localStorage.setItem(PRACTICE_SCRIPT_KEY, raw); } catch (e) {}
-    practiceItems = parsePracticeScript(raw);
-    if (practiceItems.length === 0) { alert("請先貼上原稿內容！"); document.getElementById("practiceTextarea").focus(); return; }
+    const trimmed = String(raw || "").trim();
+    if (!trimmed) { alert("請先貼上原稿內容！"); ta.focus(); return; }
+
+    const hasExplicitLabel = /^(?:我|對方)\s*[:：]/m.test(trimmed);
+    const startBtn = document.getElementById("startPracticeBtn");
+    if (hasExplicitLabel) {
+      practiceItems = parsePracticeScript(trimmed);
+    } else {
+      if (startBtn) { startBtn.disabled = true; startBtn.textContent = "⏳ 自動判別中..."; }
+      try {
+        const data = await fetchGasWithTimeout({ action: "parse_script", text: trimmed }, 18000);
+        if (data && Array.isArray(data.lines) && data.lines.length > 0) {
+          practiceItems = data.lines.map(it => ({ role: it.role === "other" ? "partner" : "me", text: String(it.text || "").trim() })).filter(it => it.text);
+        } else {
+          practiceItems = parsePracticeScript(trimmed);
+        }
+      } catch (e) {
+        practiceItems = parsePracticeScript(trimmed);
+      } finally {
+        if (startBtn) { startBtn.disabled = false; startBtn.textContent = "▶ 開始練習"; }
+      }
+    }
+
+    if (!practiceItems.length) { alert("請先貼上原稿內容！"); ta.focus(); return; }
     isRehearsing = false; rehearseIndex = -1; rehearseCompleted = false;
     stopSpeaking(true); stopPracticeMicAndAudio(); clearPracticeBlobUrls();
     document.getElementById("practiceEditBox").style.display = "none";
@@ -1280,58 +1141,39 @@
     if (practiceHideMe) {
       const box = document.createElement("div"); box.className = "practice-line-hidden"; box.textContent = "🙈 已隱藏（試著說出來，點擊可偷看）";
       let peeking = false;
-      box.onclick = () => {
-        peeking = !peeking; box.textContent = peeking ? text : "🙈 已隱藏（試著說出來，點擊可偷看）";
-        box.style.color = peeking ? "#1e293b" : "#64748b"; box.style.borderStyle = peeking ? "solid" : "dashed";
-      };
+      box.onclick = () => { peeking = !peeking; box.textContent = peeking ? text : "🙈 已隱藏（試著說出來，點擊可偷看）"; box.style.color = peeking ? "#1e293b" : "#64748b"; box.style.borderStyle = peeking ? "solid" : "dashed"; };
       wrapEl.appendChild(box);
     } else {
       const t = document.createElement("div"); t.className = "practice-line-text"; t.textContent = text; wrapEl.appendChild(t);
     }
   }
 
-  function normalizeIndoWords(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/gi, " ").trim().split(/\s+/).filter(Boolean); }
+  const normalizeIndoWords = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9\u00C0-\u024F\s]/gi, " ").trim().split(/\s+/).filter(Boolean);
 
   function renderPronunciationResult(feedbackEl, targetText, spokenText, appendCallback = null) {
     const cleanSpoken = String(spokenText || "").trim();
     if (!cleanSpoken) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 沒有聽到清楚的印尼語，請再試一次。</div>`; return; }
     const targetDisplayWords = String(targetText || "").trim().split(/\s+/).filter(Boolean);
     const targetNorm = targetDisplayWords.map(w => w.toLowerCase().replace(/[^a-z0-9\u00C0-\u024F]/gi, ""));
-    const spokenNorm = normalizeIndoWords(cleanSpoken);
-    const m = targetNorm.length, n = spokenNorm.length;
+    const spokenNorm = normalizeIndoWords(cleanSpoken), m = targetNorm.length, n = spokenNorm.length;
     const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) dp[i][j] = (targetNorm[i - 1] && targetNorm[i - 1] === spokenNorm[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
-    const matched = Array(m).fill(false);
-    let i = m, j = n;
-    while (i > 0 && j > 0) {
-      if (targetNorm[i - 1] && targetNorm[i - 1] === spokenNorm[j - 1]) { matched[i - 1] = true; i--; j--; }
-      else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--;
-    }
+    const matched = Array(m).fill(false); let i = m, j = n;
+    while (i > 0 && j > 0) { if (targetNorm[i - 1] && targetNorm[i - 1] === spokenNorm[j - 1]) { matched[i - 1] = true; i--; j--; } else if (dp[i - 1][j] >= dp[i][j - 1]) i--; else j--; }
     let matchCount = 0;
-    const wordSpans = targetDisplayWords.map((w, idx) => {
-      if (!targetNorm[idx]) return `<span>${escapeHtml(w)}</span>`;
-      if (matched[idx]) { matchCount++; return `<span class="pron-ok">${escapeHtml(w)}</span>`; }
-      return `<span class="pron-miss">${escapeHtml(w)}</span>`;
-    }).join(" ");
+    const wordSpans = targetDisplayWords.map((w, idx) => !targetNorm[idx] ? `<span>${escapeHtml(w)}</span>` : matched[idx] ? (matchCount++, `<span class="pron-ok">${escapeHtml(w)}</span>`) : `<span class="pron-miss">${escapeHtml(w)}</span>`).join(" ");
     const pct = Math.round((matchCount / (targetNorm.filter(Boolean).length || 1)) * 100);
     const tip = pct === 100 ? "✨ 全部吻合！發音非常清楚。" : pct >= 75 ? `👍 很不錯（${pct}%）！紅字部分可點「🔊 朗讀」多聽幾次。` : `💡 辨識一致度 ${pct}%，可點下方「➕ 接著唸後半句」補唸，或先聽「🔊 朗讀」。`;
     feedbackEl.style.display = "block";
     feedbackEl.innerHTML = `<div class="pron-heard">🎤 聽到：${escapeHtml(cleanSpoken)}</div><div class="pron-diff">比對：${wordSpans}</div><div class="pron-tip">${tip}</div>`;
     if (pct < 100 && typeof appendCallback === "function") {
-      const addBtn = document.createElement("button");
-      addBtn.type = "button"; addBtn.className = "tool-btn"; addBtn.style.marginTop = "6px";
-      addBtn.textContent = "➕ 接著唸後半句"; addBtn.onclick = appendCallback;
-      feedbackEl.appendChild(addBtn);
+      const addBtn = document.createElement("button"); addBtn.type = "button"; addBtn.className = "tool-btn"; addBtn.style.marginTop = "6px"; addBtn.textContent = "➕ 接著唸後半句"; addBtn.onclick = appendCallback; feedbackEl.appendChild(addBtn);
     }
   }
 
   function startPracticePronunciationCheck(targetText, btnEl, feedbackEl, appendMode = false) {
     if (!SpeechRecognitionAPI) { feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ 此瀏覽器不支援語音辨識（iPhone 請用 Safari 開啟）。</div>`; return; }
-    if (!appendMode && activePracticeSpeechBtn === btnEl) {
-      stopPracticeSpeechCheck(true);
-      if (isIOS) setAudioSessionType("playback");
-      return;
-    }
+    if (!appendMode && activePracticeSpeechBtn === btnEl) { stopPracticeSpeechCheck(true); if (isIOS) setAudioSessionType("playback"); return; }
     stopSpeaking(true); stopPracticeMicAndAudio();
 
     let accumulated = appendMode ? String(feedbackEl.dataset.spoken || "").trim() : "", currentSeg = "", isDone = false;
@@ -1346,15 +1188,11 @@
     activePracticeFinishFn = finalizeCheck; activePracticeSpeechBtn = btnEl;
     btnEl.textContent = "⏹ 唸完了"; btnEl.classList.add("is-listening");
     feedbackEl.style.display = "block";
-    feedbackEl.innerHTML = accumulated
-      ? `<div class="pron-heard">🎤 已錄：${escapeHtml(accumulated)}<br>👉 請接著唸後半句（唸完請按「⏹ 唸完了」）...</div>`
-      : `<div class="pron-heard">🎤 請唸整句（句間可稍微停頓，唸完按「⏹ 唸完了」）...</div>`;
+    feedbackEl.innerHTML = accumulated ? `<div class="pron-heard">🎤 已錄：${escapeHtml(accumulated)}<br>👉 請接著唸後半句（唸完請按「⏹ 唸完了」）...</div>` : `<div class="pron-heard">🎤 請唸整句（句間可稍微停頓，唸完按「⏹ 唸完了」）...</div>`;
 
     const resetSilenceWatch = (ms) => {
       clearTimeout(practiceSilenceTimer);
-      practiceSilenceTimer = setTimeout(() => {
-        if (!isDone && activePracticeSpeechBtn === btnEl) { stopPracticeSpeechCheck(true); if (isIOS) setAudioSessionType("playback"); }
-      }, ms);
+      practiceSilenceTimer = setTimeout(() => { if (!isDone && activePracticeSpeechBtn === btnEl) { stopPracticeSpeechCheck(true); if (isIOS) setAudioSessionType("playback"); } }, ms);
     };
 
     const launchRecognizer = () => {
@@ -1362,16 +1200,14 @@
       setAudioSessionType("play-and-record");
       const rec = new SpeechRecognitionAPI();
       rec.lang = "id-ID"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-      activePracticeRec = rec; resetSilenceWatch(6000);
-
+      activePracticeRec = rec; resetSilenceWatch(PRON_PAUSE_MS);
       rec.onresult = (event) => {
         if (activePracticeRec !== rec || isDone) return;
-        let seg = "";
-        for (let k = 0; k < event.results.length; k++) seg += event.results[k][0].transcript + " ";
+        let seg = ""; for (let k = 0; k < event.results.length; k++) seg += event.results[k][0].transcript + " ";
         currentSeg = seg.trim();
         const liveText = [accumulated, currentSeg].filter(Boolean).join(" ").trim();
         if (liveText) feedbackEl.innerHTML = `<div class="pron-heard">🎤 聽到：${escapeHtml(liveText)}</div>`;
-        resetSilenceWatch(6000);
+        resetSilenceWatch(PRON_PAUSE_MS);
       };
       rec.onerror = (event) => {
         if (activePracticeRec !== rec || isDone) return;
@@ -1380,8 +1216,7 @@
         if (event.error === "no-speech") msg = "沒有聽到聲音，請靠近麥克風再試一次。";
         else if (event.error === "not-allowed") msg = "未允許麥克風權限，請確認瀏覽器設定。";
         else if (event.error === "service-not-allowed") msg = "iPhone 請改用 Safari 開啟。";
-        isDone = true; feedbackEl.style.display = "block";
-        feedbackEl.innerHTML = `<div class="pron-heard">⚠️ ${escapeHtml(msg)}</div>`;
+        isDone = true; feedbackEl.style.display = "block"; feedbackEl.innerHTML = `<div class="pron-heard">⚠️ ${escapeHtml(msg)}</div>`;
         stopPracticeSpeechCheck(false); if (isIOS) setAudioSessionType("playback");
       };
       rec.onend = () => {
@@ -1404,8 +1239,7 @@
     stopSpeaking(true); stopPracticeMicAndAudio();
     try {
       setAudioSessionType("play-and-record");
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream), chunks = [];
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), recorder = new MediaRecorder(stream), chunks = [];
       activePracticeStream = stream; activePracticeRecorder = recorder; activePracticeRecBtn = recBtn;
       recBtn.textContent = "⏹ 停止"; recBtn.classList.add("is-recording");
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
@@ -1414,14 +1248,11 @@
         if (activePracticeStream === stream) activePracticeStream = null;
         if (activePracticeRecorder === recorder) activePracticeRecorder = null;
         if (chunks.length > 0) {
-          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/mp4" });
-          const url = URL.createObjectURL(blob);
-          practiceBlobUrls.push(url); cardObj.audioUrl = url;
-          recBtn.dataset.recorded = "1"; playBtn.style.display = "inline-block";
+          const url = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType || "audio/mp4" }));
+          practiceBlobUrls.push(url); cardObj.audioUrl = url; recBtn.dataset.recorded = "1"; playBtn.style.display = "inline-block";
         }
         recBtn.textContent = recBtn.dataset.recorded === "1" ? "🎙️ 重錄" : "🎙️ 錄音";
-        recBtn.classList.remove("is-recording");
-        if (activePracticeRecBtn === recBtn) activePracticeRecBtn = null;
+        recBtn.classList.remove("is-recording"); if (activePracticeRecBtn === recBtn) activePracticeRecBtn = null;
         if (isIOS) setAudioSessionType("playback");
       };
       recorder.start();
@@ -1433,20 +1264,16 @@
   function togglePracticeRecordingPlayback(playBtn, cardObj) {
     if (!cardObj.audioUrl) return;
     const isSame = (activePracticePlayBtn === playBtn && activePracticeAudio);
-    stopSpeaking(true); stopPracticeMicAndAudio();
-    if (isSame) return;
+    stopSpeaking(true); stopPracticeMicAndAudio(); if (isSame) return;
     setAudioSessionType("playback");
-    const audio = new Audio(cardObj.audioUrl);
-    activePracticeAudio = audio; activePracticePlayBtn = playBtn;
+    const audio = new Audio(cardObj.audioUrl); activePracticeAudio = audio; activePracticePlayBtn = playBtn;
     playBtn.textContent = "⏹ 停止"; playBtn.classList.add("is-playing");
     audio.onended = () => { if (activePracticeAudio === audio) stopPracticeAudioPlayback(); };
     audio.onerror = () => { if (activePracticeAudio === audio) stopPracticeAudioPlayback(); };
     audio.play().catch(() => stopPracticeAudioPlayback());
   }
 
-  function getPracticeSpeakOptions(role, onFinish = null) {
-    return { rate: practiceSlowMode ? 0.8 : 1.0, isMale: role === "partner" ? practicePartnerIsMale : false, suppressNoVoiceHint: true, onFinish };
-  }
+  const getPracticeSpeakOptions = (role, onFinish = null) => ({ rate: practiceSlowMode ? 0.8 : 1.0, isMale: role === "partner" ? practicePartnerIsMale : false, suppressNoVoiceHint: true, onFinish });
 
   function renderPracticeList() {
     const list = document.getElementById("practiceList");
@@ -1474,7 +1301,6 @@
         const pronBtn = document.createElement("button"); pronBtn.type = "button"; pronBtn.className = "tool-btn"; pronBtn.textContent = "🎤 測發音";
         pronBtn.onclick = () => startPracticePronunciationCheck(item.text, pronBtn, feedbackEl);
         tools.appendChild(pronBtn);
-
         const recBtn = document.createElement("button"); recBtn.type = "button"; recBtn.className = "tool-btn"; recBtn.textContent = "🎙️ 錄音";
         const playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.className = "tool-btn"; playBtn.textContent = "▶ 聽自己"; playBtn.style.display = "none";
         recBtn.onclick = () => togglePracticeVoiceRecording(recBtn, playBtn, item, feedbackEl);
@@ -1508,8 +1334,7 @@
 
   function runRehearsalStep(idx, fromUserTap) {
     if (idx < 0 || idx >= practiceItems.length) {
-      isRehearsing = false; rehearseIndex = -1; rehearseCompleted = true; stopSpeaking(true);
-      highlightCurrentPracticeCard(); updateRehearsalDockUI(); return;
+      isRehearsing = false; rehearseIndex = -1; rehearseCompleted = true; stopSpeaking(true); highlightCurrentPracticeCard(); updateRehearsalDockUI(); return;
     }
     rehearseIndex = idx; rehearseCompleted = false; highlightCurrentPracticeCard(); updateRehearsalDockUI();
     const item = practiceItems[idx];
@@ -1538,14 +1363,11 @@
   }
 
   async function triggerSceneAction() {
-    const actionBtn = document.getElementById("actionBtn");
-    if (actionBtn && actionBtn.disabled) return;
-    const ageSelect = document.getElementById("ageSelect");
-    if (!ageSelect || !ageSelect.value) { warnSelectAge(); return; }
+    const actionBtn = document.getElementById("actionBtn"); if (actionBtn && actionBtn.disabled) return;
+    const ageSelect = document.getElementById("ageSelect"); if (!ageSelect || !ageSelect.value) { warnSelectAge(); return; }
     if (actionBtn) actionBtn.disabled = true;
     warmupGas(true); unlockSpeechOnTap();
-    currentSessionId++; const mySession = currentSessionId;
-    const personaData = generateRealisticPersona(currentScene);
+    currentSessionId++; const mySession = currentSessionId, personaData = generateRealisticPersona(currentScene);
     renderCharacterPeek(currentScene, nextPatternSeed(), personaData.religion, personaData.hasSongkok);
     document.getElementById("stageBox").classList.add("is-open");
 
@@ -1554,7 +1376,7 @@
       currentPersona = personaData.aiText;
       document.getElementById("personaDetail").textContent = personaData.displayText;
       chatHistory = []; document.getElementById("messages").innerHTML = ""; document.getElementById("userInput").value = "";
-      wantMicOn = false; pauseRecognition(); switchToVoiceMode();
+      clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); switchToVoiceMode();
       document.getElementById("doorScreen").style.display = "none";
       document.getElementById("chatScreen").style.display = "flex";
       if (actionBtn) actionBtn.disabled = false;
@@ -1564,7 +1386,7 @@
   }
 
   function resetToDoor() {
-    currentSessionId++; isWaiting = false; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio(); clearPracticeBlobUrls(); switchToVoiceMode(); warmupGas(true);
+    currentSessionId++; isWaiting = false; clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio(); clearPracticeBlobUrls(); switchToVoiceMode(); warmupGas(true);
     const actionBtn = document.getElementById("actionBtn"); if (actionBtn) actionBtn.disabled = false;
     document.getElementById("stageBox").classList.remove("is-open");
     document.getElementById("chatScreen").style.display = "none";
@@ -1579,22 +1401,17 @@
     const container = document.getElementById("messages"); if (!container) return;
     const box = document.createElement("div"); box.className = "msg-correction";
     if (!isGrammarCheckOn) box.style.display = "none";
-    const line = document.createElement("div");
-    const label = document.createElement("span"); label.textContent = "建議說法：";
-    const strong = document.createElement("strong"); strong.textContent = fixedText;
+    const line = document.createElement("div"), label = document.createElement("span"), strong = document.createElement("strong");
+    label.textContent = "建議說法："; strong.textContent = fixedText;
     line.appendChild(label); line.appendChild(strong); box.appendChild(line);
     if (reasonText) { const reason = document.createElement("div"); reason.className = "correction-reason"; reason.textContent = reasonText; box.appendChild(reason); }
 
-    const feedbackEl = document.createElement("div");
-    feedbackEl.className = "pron-feedback"; feedbackEl.style.display = "none"; feedbackEl.style.color = "#1e293b";
-
+    const feedbackEl = document.createElement("div"); feedbackEl.className = "pron-feedback"; feedbackEl.style.display = "none"; feedbackEl.style.color = "#1e293b";
     const tools = document.createElement("div"); tools.className = "ai-tools";
     const speakBtn = document.createElement("button"); speakBtn.type = "button"; speakBtn.className = "tool-btn"; speakBtn.textContent = "🔊 朗讀";
     speakBtn.onclick = () => handleSpeakButtonClick(fixedText, speakBtn);
-
     const pronBtn = document.createElement("button"); pronBtn.type = "button"; pronBtn.className = "tool-btn"; pronBtn.textContent = "🎤 測發音";
     pronBtn.onclick = () => startPracticePronunciationCheck(fixedText, pronBtn, feedbackEl);
-
     const recObj = { audioUrl: "" };
     const recBtn = document.createElement("button"); recBtn.type = "button"; recBtn.className = "tool-btn"; recBtn.textContent = "🎙️ 錄音";
     const playBtn = document.createElement("button"); playBtn.type = "button"; playBtn.className = "tool-btn"; playBtn.textContent = "▶ 聽自己"; playBtn.style.display = "none";
@@ -1603,7 +1420,6 @@
 
     tools.appendChild(speakBtn); tools.appendChild(pronBtn); tools.appendChild(recBtn); tools.appendChild(playBtn);
     box.appendChild(tools); box.appendChild(feedbackEl);
-
     if (userMsgEl && userMsgEl.parentNode === container) userMsgEl.insertAdjacentElement("afterend", box);
     else container.appendChild(box);
     container.scrollTop = container.scrollHeight;
@@ -1638,8 +1454,8 @@
       tools.appendChild(transBtn); div.appendChild(tools);
     } else div.textContent = text;
     if (type === "error" && retryCallback) {
-      const br = document.createElement("br");
-      const retryBtn = document.createElement("button"); retryBtn.type = "button"; retryBtn.className = "retry-btn"; retryBtn.textContent = "🔄 再試一次";
+      const br = document.createElement("br"), retryBtn = document.createElement("button");
+      retryBtn.type = "button"; retryBtn.className = "retry-btn"; retryBtn.textContent = "🔄 再試一次";
       retryBtn.onclick = () => { if (isWaiting) return; div.remove(); retryCallback(); };
       div.appendChild(br); div.appendChild(retryBtn);
     }
@@ -1664,7 +1480,7 @@
   async function callGeminiViaGas(historyToSend, mySession, userMsgEl = null) {
     const visitorAge = document.getElementById("ageSelect")?.value || "";
     if (!visitorAge) { warnSelectAge(); return; }
-    isWaiting = true; pauseRecognition(); updateMicUI();
+    isWaiting = true; clearChatSendTimer(); pauseRecognition(); updateMicUI();
     const level = document.getElementById("levelSelect").value;
     const lastUserMsg = [...historyToSend].reverse().find(m => m.role === "user");
     const lastUserText = lastUserMsg ? String(lastUserMsg.text || "").trim() : "";
@@ -1675,8 +1491,7 @@
       if (mySession !== currentSessionId) { loadingEl.remove(); return; }
       if (!data || data.error || !data.reply || !String(data.reply).trim()) {
         loadingEl.remove();
-        const errMsg = (data && data.error) ? data.error : "AI 沒有回傳內容，請再試一次。";
-        appendMessage("⚠️ " + errMsg, "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
+        appendMessage("⚠️ " + ((data && data.error) ? data.error : "AI 沒有回傳內容，請再試一次。"), "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
         return;
       }
       const cleanReply = String(data.reply).trim();
