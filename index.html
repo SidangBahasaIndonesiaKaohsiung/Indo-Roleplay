@@ -1533,6 +1533,7 @@
       pronBtn.type = "button";
       pronBtn.className = "tool-btn";
       pronBtn.textContent = "🎤 測發音";
+      pronBtn.style.display = isGrammarCheckOn ? "inline-block" : "none";
       pronBtn.onclick = () => startPracticePronunciationCheck(text, pronBtn, feedbackEl);
 
       const recObj = { audioUrl: "" };
