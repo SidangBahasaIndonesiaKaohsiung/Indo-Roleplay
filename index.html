@@ -210,11 +210,18 @@
       <option value="intermediate">中級</option>
       <option value="practice">練習</option>
     </select>
-    <select id="ageSelect" aria-label="你的年齡" required>
-      <option value="" selected disabled>你的年齡</option>
-      <option value="young">20多歲以下</option>
-      <option value="middle">30～40多歲</option>
-      <option value="senior">50歲以上</option>
+    <select id="ageSelect" aria-label="你的性別與年齡" required>
+      <option value="" selected disabled>性別・年齡</option>
+      <optgroup label="👩 女性">
+        <option value="female|young">👩 20歲以下</option>
+        <option value="female|middle">👩 30~40歲</option>
+        <option value="female|senior">👩 50歲以上</option>
+      </optgroup>
+      <optgroup label="👨 男性">
+        <option value="male|young">👨 20歲以下</option>
+        <option value="male|middle">👨 30~40歲</option>
+        <option value="male|senior">👨 50歲以上</option>
+      </optgroup>
     </select>
     <select id="religionSelect" aria-label="對方宗教">
       <option value="random" selected>隨機</option>
@@ -311,7 +318,8 @@
   const CHAT_PAUSE_MS = 4000; // ★ 會話語音：停頓幾毫秒後自動送出（4000 = 4秒）
   const PRON_PAUSE_MS = 6000; // ★ 練習測發音：無聲幾毫秒後自動結束（6000 = 6秒）
 
-  const AGE_STORAGE_KEY = "indo_roleplay_visitor_age";
+  const VISITOR_STORAGE_KEY = "indo_roleplay_visitor_profile";
+  const VALID_VISITOR_VALUES = ["female|young", "female|middle", "female|senior", "male|young", "male|middle", "male|senior"];
   const MIC_GRANTED_KEY = "indo_roleplay_mic_granted";
   const GRAMMAR_STORAGE_KEY = "indo_roleplay_grammar_on";
   const PRACTICE_SCRIPT_KEY = "indo_roleplay_practice_script";
@@ -525,9 +533,22 @@
   }
 
   const ageSelectEl = document.getElementById("ageSelect");
-  try { const s = localStorage.getItem(AGE_STORAGE_KEY); if (s && ["young", "middle", "senior"].includes(s)) ageSelectEl.value = s; } catch (e) {}
-  ageSelectEl.addEventListener("change", function () { this.classList.remove("needs-age"); try { if (this.value) localStorage.setItem(AGE_STORAGE_KEY, this.value); } catch (e) {} });
+  try {
+    const s = localStorage.getItem(VISITOR_STORAGE_KEY);
+    if (s && VALID_VISITOR_VALUES.includes(s)) ageSelectEl.value = s;
+  } catch (e) {}
+  ageSelectEl.addEventListener("change", function () {
+    this.classList.remove("needs-age");
+    try { if (this.value) localStorage.setItem(VISITOR_STORAGE_KEY, this.value); } catch (e) {}
+  });
   document.getElementById("userInput").addEventListener("blur", () => setTimeout(scrollToTopNow, 80));
+
+  function getVisitorProfile() {
+    const val = document.getElementById("ageSelect")?.value || "";
+    if (!val.includes("|")) return { visitorGender: "", visitorAge: "" };
+    const [visitorGender, visitorAge] = val.split("|");
+    return { visitorGender, visitorAge };
+  }
 
   function switchToKeyboardMode() {
     clearChatSendTimer(); chatPendingFinal = "";
@@ -1364,7 +1385,8 @@
 
   async function triggerSceneAction() {
     const actionBtn = document.getElementById("actionBtn"); if (actionBtn && actionBtn.disabled) return;
-    const ageSelect = document.getElementById("ageSelect"); if (!ageSelect || !ageSelect.value) { warnSelectAge(); return; }
+    const { visitorGender, visitorAge } = getVisitorProfile();
+    if (!visitorGender || !visitorAge) { warnSelectAge(); return; }
     if (actionBtn) actionBtn.disabled = true;
     warmupGas(true); unlockSpeechOnTap();
     currentSessionId++; const mySession = currentSessionId, personaData = generateRealisticPersona(currentScene);
@@ -1443,7 +1465,8 @@
         if (isTranslating) return;
         isTranslating = true; transBtn.textContent = "翻譯中...";
         try {
-          const data = await fetchGasWithTimeout({ action: "translate", text, prevUserText: contextInfo?.prevUserText || "", persona: contextInfo?.persona || currentPersona }, 15000);
+          const { visitorGender } = getVisitorProfile();
+          const data = await fetchGasWithTimeout({ action: "translate", text, prevUserText: contextInfo?.prevUserText || "", persona: contextInfo?.persona || currentPersona, visitorGender: visitorGender || "female" }, 15000);
           if (data && data.translation) {
             transBox = document.createElement("div"); transBox.className = "trans-box"; transBox.textContent = data.translation;
             div.appendChild(transBox); transBtn.textContent = "🌐 翻譯";
@@ -1471,15 +1494,16 @@
     if (userMsgEl && userMsgEl.dataset.grammarChecked === "1") return;
     if (userMsgEl) userMsgEl.dataset.grammarChecked = "1";
     try {
-      const data = await fetchGasWithTimeout({ action: "grammar", text: cleanText, persona: currentPersona }, 12000);
+      const { visitorGender } = getVisitorProfile();
+      const data = await fetchGasWithTimeout({ action: "grammar", text: cleanText, persona: currentPersona, visitorGender: visitorGender || "female" }, 12000);
       if (mySession !== currentSessionId) return;
       if (data && data.correction) appendCorrectionHint(userMsgEl, data.correction, data.correctionReason || "");
     } catch (e) {}
   }
 
   async function callGeminiViaGas(historyToSend, mySession, userMsgEl = null) {
-    const visitorAge = document.getElementById("ageSelect")?.value || "";
-    if (!visitorAge) { warnSelectAge(); return; }
+    const { visitorGender, visitorAge } = getVisitorProfile();
+    if (!visitorGender || !visitorAge) { warnSelectAge(); return; }
     isWaiting = true; clearChatSendTimer(); pauseRecognition(); updateMicUI();
     const level = document.getElementById("levelSelect").value;
     const lastUserMsg = [...historyToSend].reverse().find(m => m.role === "user");
@@ -1487,7 +1511,7 @@
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
 
     try {
-      const data = await fetchGasWithTimeout({ messages: historyToSend.slice(-10), persona: currentPersona, level, visitorAge }, 24000);
+      const data = await fetchGasWithTimeout({ messages: historyToSend.slice(-10), persona: currentPersona, level, visitorAge, visitorGender }, 24000);
       if (mySession !== currentSessionId) { loadingEl.remove(); return; }
       if (!data || data.error || !data.reply || !String(data.reply).trim()) {
         loadingEl.remove();
