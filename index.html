@@ -328,7 +328,8 @@
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
   const CHAT_PAUSE_MS = 4000; // ★ 會話語音：停頓幾毫秒後自動送出（4000 = 4秒）
   const PRON_PAUSE_MS = 6000; // ★ 練習測發音：無聲幾毫秒後自動結束（6000 = 6秒）
-
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const SLOW_RATE = isIOS ? 0.55 : 0.8; // ★ iPhoneは0.8だと差が出ないため0.55に設定
   const VISITOR_STORAGE_KEY = "indo_roleplay_visitor_profile";
   const VALID_VISITOR_VALUES = [
     "female|u24", "female|25_39", "female|40_49", "female|50p",
@@ -988,7 +989,7 @@
     const myToken = ++currentSpeakToken;
     activeSpeakBtn = btnEl; activeSpeakText = fullSpeakText; activeSpeakOptions = opts || null;
     currentSpeakOffset = safeStart; lastBoundaryCharIndex = safeStart;
-    speakRate = (opts && typeof opts.rate === "number") ? opts.rate : (document.getElementById("levelSelect").value === "beginner" ? 0.8 : 1.0);
+    speakRate = (opts && typeof opts.rate === "number") ? opts.rate : (document.getElementById("levelSelect").value === "beginner" ? SLOW_RATE : 1.0);
     speakStartedAt = Date.now();
     if (activeSpeakBtn) { activeSpeakBtn.textContent = "⏸ 暫停"; activeSpeakBtn.classList.remove("is-paused"); activeSpeakBtn.classList.add("is-playing"); }
     isSpeaking = true; isPausedSpeech = false; pauseRecognition(); updateMicUI();
@@ -1332,7 +1333,7 @@
     audio.play().catch(() => stopPracticeAudioPlayback());
   }
 
-  const getPracticeSpeakOptions = (role, onFinish = null) => ({ rate: practiceSlowMode ? 0.8 : 1.0, isMale: role === "partner" ? practicePartnerIsMale : false, suppressNoVoiceHint: true, onFinish });
+  const getPracticeSpeakOptions = (role, onFinish = null) => ({ rate: practiceSlowMode ? SLOW_RATE : 1.0, isMale: role === "partner" ? practicePartnerIsMale : false, suppressNoVoiceHint: true, onFinish });
 
   function renderPracticeList() {
     const list = document.getElementById("practiceList");
