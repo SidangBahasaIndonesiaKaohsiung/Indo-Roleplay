@@ -333,7 +333,6 @@
     </div>
   </div>
 </div>
-
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbwDmH4f62jphGgR_SNw7lshk65bh7cokkM5d8CqdQ2NQfdDWrsbEPu9YqMam4hm-uzPYA/exec";
   const CHAT_PAUSE_MS = 4000; // ★ 會話語音：停頓幾毫秒後自動送出（4000 = 4秒）
@@ -341,6 +340,7 @@
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const SLOW_RATE = isIOS ? 0.55 : 0.8; // ★ iPhone在0.8時差異不明顯，改為0.55
 
+  const LEVEL_STORAGE_KEY = "indo_roleplay_level";
   const VISITOR_STORAGE_KEY = "indo_roleplay_visitor_profile";
   const VALID_VISITOR_VALUES = [
     "female|u24", "female|25_39", "female|40_49", "female|50p",
@@ -417,6 +417,7 @@
 
   let currentScene = "caregiver", currentPersona = "", chatHistory = [];
   let isWaiting = false, isSpeaking = false, isPausedSpeech = false;
+  let activeChatReqId = 0, activeChatAbortController = null, activeChatLoadingEl = null;
   let activeSpeakBtn = null, activeSpeakText = "", activeSpeakOptions = null;
   let currentSpeakOffset = 0, lastBoundaryCharIndex = 0, currentSpeakToken = 0, speakStartedAt = 0, speakRate = 1.0;
   let wantMicOn = false, recognition = null, isListening = false, processedResultIndex = 0, latestVoiceText = "", chatPendingFinal = "", chatSendTimer = null;
@@ -430,23 +431,32 @@
   let activePracticeRec = null, activePracticeSpeechBtn = null, practiceSilenceTimer = null, practiceRestartTimer = null, activePracticeFinishFn = null;
   let activePracticeRecorder = null, activePracticeStream = null, activePracticeRecBtn = null, activePracticeAudio = null, activePracticePlayBtn = null, practiceBlobUrls = [];
 
-  async function fetchGasWithTimeout(payloadObj, timeoutMs = 24000, retryOnQuickNetErr = true) {
+  async function fetchGasWithTimeout(payloadObj, timeoutMs = 24000, retryOnQuickNetErr = true, externalController = null) {
     const attempt = async () => {
-      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), timeoutMs);
+      const controller = externalController || new AbortController();
+      let timedOut = false;
+      const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
       try {
         lastGasTouchTime = Date.now();
         const res = await fetch(GAS_URL, { method: "POST", body: JSON.stringify(payloadObj), signal: controller.signal });
         return await res.json();
       } catch (err) {
-        if (err && err.name === "AbortError") throw new Error("連線逾時，請檢查網路後再試");
+        if (err && err.name === "AbortError") {
+          const e = new Error(timedOut ? "連線逾時，請檢查網路後再試" : "已中斷連線");
+          e.isUserAbort = !timedOut;
+          throw e;
+        }
         throw err;
       } finally { clearTimeout(timer); }
     };
     const start = Date.now();
     try { return await attempt(); }
     catch (err) {
+      if (err && err.isUserAbort) throw err;
       if (retryOnQuickNetErr && !String(err?.message || "").includes("逾時") && (Date.now() - start) < 6000) {
-        await new Promise(r => setTimeout(r, 450)); return await attempt();
+        await new Promise(r => setTimeout(r, 450));
+        if (externalController && externalController.signal && externalController.signal.aborted) throw err;
+        return await attempt();
       }
       throw err;
     }
@@ -456,6 +466,30 @@
     if (!force && Date.now() - lastGasTouchTime < 120000) return;
     fetchGasWithTimeout({ action: "ping" }, 8000, false).catch(() => {});
   }
+
+  function cancelPendingChatRequest() {
+    activeChatReqId++;
+    if (activeChatAbortController) {
+      try { activeChatAbortController.abort(); } catch (e) {}
+      activeChatAbortController = null;
+    }
+    if (activeChatLoadingEl) {
+      try { activeChatLoadingEl.remove(); } catch (e) {}
+      activeChatLoadingEl = null;
+    }
+    isWaiting = false;
+  }
+
+  try {
+    const savedLevel = localStorage.getItem(LEVEL_STORAGE_KEY);
+    if (savedLevel === "intermediate") {
+      document.getElementById("levelSelect").value = "intermediate";
+      lastNonPracticeLevel = "intermediate";
+    } else {
+      document.getElementById("levelSelect").value = "beginner";
+      lastNonPracticeLevel = "beginner";
+    }
+  } catch (e) {}
 
   try { if (localStorage.getItem(GRAMMAR_STORAGE_KEY) === "1") isGrammarCheckOn = true; } catch (e) {}
   function updateGrammarToggleUI() {
@@ -790,14 +824,14 @@
     if (btn) {
       if (wantMicOn) {
         btn.classList.add("listening");
-        if (isWaiting) btn.textContent = "💬 等待對方回覆中...（點此關閉）";
+        if (isWaiting) btn.textContent = "💬 等待對方回覆中...（按一下可中斷）";
         else if (isSpeaking) btn.textContent = "🔊 對方正在說話...（點此關閉）";
         else if (previewText) btn.textContent = `⏹ 說完了・點此送出（${Math.round(CHAT_PAUSE_MS/1000)}秒後自動送）`;
         else if (isListening) btn.textContent = "⏹ 正在聽你說...（可稍微停頓思考）";
         else btn.textContent = "🎤 準備中...（跳出權限請按允許）";
       } else {
         btn.classList.remove("listening");
-        if (isWaiting) btn.textContent = "💬 等待對方回覆中...";
+        if (isWaiting) btn.textContent = "💬 等待對方回覆中...（按一下可中斷並說話）";
         else if (isSpeaking) btn.textContent = "🎤 按一下打斷並說話";
         else btn.textContent = "🎤 按一下開始說話";
       }
@@ -808,8 +842,102 @@
     }
   }
 
+  function isIndonesianQuestionClause(clause) {
+    let s = String(clause || "").trim();
+    if (!s) return false;
+
+    if (/^(?:terima kasih|makasih|sama-sama|maaf|mohon maaf|permisi|halo|hai|selamat (?:pagi|siang|sore|malam)|assalamualaikum|waalaikumsalam)\b/i.test(s)) {
+      const stripped = s
+        .replace(/^(?:terima kasih|makasih|sama-sama|permisi|halo|hai|maaf|mohon maaf|selamat (?:pagi|siang|sore|malam)|assalamualaikum|waalaikumsalam)\s*(?:,?\s*(?:pak|bu|ibu|bapak|mas|mbak|kak|kakak|adik|dik|bang|tante|om))*\s*[,.\s]*/i, "")
+        .trim();
+      if (!stripped) return false;
+      s = stripped;
+    }
+
+    const withoutVocative = s
+      .replace(/^(?:pak|bu|ibu|bapak|mas|mbak|kak|kakak|adik|dik|bang)\s*[,.\s]+/i, "")
+      .trim();
+    const hasVocativePrefix = withoutVocative !== s && withoutVocative.length > 0;
+    const target = hasVocativePrefix ? withoutVocative : s;
+
+    if (/^(?:(?:saya|aku|kami|kita)\s+)?(?:tidak|nggak|gak|enggak|ndak|kurang|belum)\s+(?:tahu|tau|ingat|mengerti|ngerti|paham)\b/i.test(target)) {
+      return false;
+    }
+
+    const cleanedForWords = target
+      .replace(/\b(?:tidak|nggak|gak|enggak|ndak|tak)\s+apa(?:-|\s+)?apa\b/gi, "")
+      .replace(/\bapa(?:-|\s+)?apa\b/gi, "")
+      .replace(/\bapa\s+pun\b|\bapapun\b|\bapa\s+saja\b/gi, "")
+      .replace(/\bkapan-kapan\b|\bkapan\s+pun\b|\bkapanpun\b/gi, "")
+      .replace(/\b(?:di|ke|dari)?\s*mana-mana\b|\bmana\s+saja\b/gi, "")
+      .trim();
+
+    if (!cleanedForWords) return false;
+
+    if (/\b(?:apa|apakah|siapa|kapan|kenapa|mengapa|ngapain|bagaimana|gimana|berapa|mana|dimana|di mana|kemana|ke mana|darimana|dari mana|yang mana|bisakah|bolehkah|sudahkah|adakah|maukah|benarkah|siapkah|tahukah|pernahkah|haruskah|mungkinkah|tidakkah|bukankah)\b/i.test(cleanedForWords)) {
+      return true;
+    }
+
+    if (/\b(?:atau\s+(?:belum|tidak|nggak|gak|enggak)|tidak|nggak|gak|enggak|ndak|belum|bukan)\s*$/i.test(target)) {
+      const wc = target.split(/\s+/).filter(Boolean).length;
+      if (wc >= 2 && !/^(?:saya|aku|kami|kita)\s+(?:tidak|nggak|gak|enggak|belum|bukan)\b/i.test(target)) {
+        return true;
+      }
+    }
+
+    if (/\bya\s*$/i.test(target) && !/^(?:i?ya|terima kasih|makasih|sama-sama|permisi|maaf|mohon maaf|hati-hati|sampai jumpa|duluan|oke|ok|baik|siap)\b/i.test(target)) {
+      if (!/^(?:saya|aku|kami|kita)\b/i.test(target) && target.split(/\s+/).length >= 2) {
+        return true;
+      }
+    }
+
+    if (/^(?:boleh|bisa|bisakah|bolehkah)\s+\S+/i.test(target) && !/^(?:boleh|bisa)\s+(?:kok|aja|saja)\b/i.test(target)) {
+      return true;
+    }
+
+    const isFirstPerson = /^(?:saya|aku|kami|kita)\b/i.test(target);
+    if (!isFirstPerson) {
+      const pred = target.replace(/^(?:hari ini|sekarang|besok|kemarin|tadi|nanti|malam ini|pagi ini|minggu ini)\s+/i, "").trim();
+      const predWords = pred.split(/\s+/).filter(Boolean);
+      const hasContextPrefix = hasVocativePrefix || pred !== target;
+      if (predWords.length >= 2 || (hasContextPrefix && predWords.length >= 1)) {
+        if (/^(?:sudah|pernah|mau|ada|punya|tahu|tau|kenal|percaya|ingat|suka|ingin|perlu|butuh|sibuk|capek|lelah|sehat|libur|kerja|bekerja|tinggal|asalnya|lagi|sering|biasa|muslim|kristen|katolik)\b/i.test(pred)) {
+          if (
+            !/\bkok\s*$/i.test(pred) &&
+            !/^sehat\s+selalu\b/i.test(pred) &&
+            !/^ada\s+(?:satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|banyak|sedikit)\b/i.test(pred) &&
+            !/^(?:sudah|ada|tahu|bisa|boleh)\s+(?:kok|selesai|cukup|banyak)\b/i.test(pred)
+          ) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
+  }
+
+  function ensureQuestionMark(rawText, allowReplacePeriod = false) {
+    const trimmed = String(rawText || "").trim();
+    if (!trimmed) return "";
+    if (/[?？!！]$/.test(trimmed)) return trimmed;
+    const hasTrailingPeriod = /[.。]$/.test(trimmed);
+    if (hasTrailingPeriod && !allowReplacePeriod) return trimmed;
+
+    const body = hasTrailingPeriod ? trimmed.slice(0, -1).trim() : trimmed;
+    if (!body) return trimmed;
+
+    const segments = body.split(/[.!?。！？]+/).map(s => s.trim()).filter(Boolean);
+    const lastSegment = segments.length ? segments[segments.length - 1] : body;
+
+    if (isIndonesianQuestionClause(lastSegment)) {
+      return body + "?";
+    }
+    return trimmed;
+  }
+
   function sendSpokenTextDirectly(spokenText) {
-    const cleanText = (spokenText || "").trim();
+    const cleanText = ensureQuestionMark((spokenText || "").trim(), true);
     clearChatSendTimer(); chatPendingFinal = ""; latestVoiceText = ""; updateMicUI();
     if (!cleanText || isWaiting) return;
     const mySession = currentSessionId, userMsgEl = appendMessage(cleanText, "user");
@@ -820,7 +948,7 @@
   function sendDirectText() {
     stopPracticeMicAndAudio(); clearChatSendTimer(); chatPendingFinal = ""; unlockSpeechOnTap();
     if (isWaiting) return;
-    const input = document.getElementById("userInput"), text = input.value.trim();
+    const input = document.getElementById("userInput"), text = ensureQuestionMark(input.value.trim(), false);
     if (!text) return;
     const mySession = currentSessionId; latestVoiceText = ""; input.value = "";
     const userMsgEl = appendMessage(text, "user");
@@ -909,15 +1037,19 @@
   }
 
   function toggleVoiceInput() {
+    const wasWaiting = isWaiting;
+    if (wasWaiting) {
+      cancelPendingChatRequest();
+    }
     if (!SpeechRecognitionAPI) {
+      if (wasWaiting) updateMicUI();
       appendMessage(isIOS ? "⚠️ iPhone 請改用「Safari」開啟此頁面才能使用 🎤，或點右下角 ⌨️ 用鍵盤麥克風輸入。" : "⚠️ 此瀏覽器不支援麥克風語音輸入，請點右下角 ⌨️ 使用文字輸入或改用 Chrome。", "error");
       return;
     }
-    if (wantMicOn) {
+    if (wantMicOn && !wasWaiting) {
       if (chatPendingFinal.trim() || latestVoiceText.trim()) flushChatPendingVoice();
       else { clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); updateMicUI(); }
     } else {
-      if (isWaiting) return;
       stopPracticeMicAndAudio(); clearChatSendTimer(); chatPendingFinal = ""; unlockSpeechOnTap();
       const wasSp = isSpeaking || isPausedSpeech || ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending));
       wantMicOn = true; stopSpeaking(true); updateMicUI();
@@ -1074,13 +1206,24 @@
 
   function handleLevelChange() {
     const val = document.getElementById("levelSelect").value;
-    if (val === "practice") enterPracticeMode();
-    else { lastNonPracticeLevel = val; exitPracticeMode(); }
+    if (val === "practice") {
+      try { localStorage.setItem(LEVEL_STORAGE_KEY, "beginner"); } catch (e) {}
+      enterPracticeMode();
+    } else {
+      lastNonPracticeLevel = val;
+      try { localStorage.setItem(LEVEL_STORAGE_KEY, val); } catch (e) {}
+      exitPracticeMode();
+    }
   }
-  function backFromPractice() { document.getElementById("levelSelect").value = lastNonPracticeLevel || "beginner"; exitPracticeMode(); }
+  function backFromPractice() {
+    const targetLevel = lastNonPracticeLevel || "beginner";
+    document.getElementById("levelSelect").value = targetLevel;
+    try { localStorage.setItem(LEVEL_STORAGE_KEY, targetLevel); } catch (e) {}
+    exitPracticeMode();
+  }
 
   function enterPracticeMode() {
-    currentSessionId++; isWaiting = false; clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio();
+    currentSessionId++; cancelPendingChatRequest(); clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio();
     document.getElementById("mainControls").style.display = "none";
     document.getElementById("doorScreen").style.display = "none";
     document.getElementById("chatScreen").style.display = "none";
@@ -1477,7 +1620,7 @@
       grammarBoxEl.innerHTML = "";
       grammarBoxEl.dataset.checkedText = item.text;
 
-     if (data && data.correction) {
+      if (data && data.correction) {
         const diffWrap = document.createElement("div");
         diffWrap.className = "diff-preview-wrap";
         diffWrap.innerHTML = buildCorrectionDiffHtml(item.text, data.correction);
@@ -1634,7 +1777,7 @@
   }
 
   function resetToDoor() {
-    currentSessionId++; isWaiting = false; clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio(); clearPracticeBlobUrls(); switchToVoiceMode(); warmupGas(true);
+    currentSessionId++; cancelPendingChatRequest(); clearChatSendTimer(); chatPendingFinal = ""; wantMicOn = false; pauseRecognition(); stopSpeaking(true); stopPracticeMicAndAudio(); clearPracticeBlobUrls(); switchToVoiceMode(); warmupGas(true);
     const actionBtn = document.getElementById("actionBtn"); if (actionBtn) actionBtn.disabled = false;
     document.getElementById("stageBox").classList.remove("is-open");
     document.getElementById("chatScreen").style.display = "none";
@@ -1737,15 +1880,22 @@
   async function callGeminiViaGas(historyToSend, mySession, userMsgEl = null) {
     const { visitorGender, visitorAge } = getVisitorProfile();
     if (!visitorGender || !visitorAge) { warnSelectAge(); return; }
+    cancelPendingChatRequest();
+    const myReqId = ++activeChatReqId;
+    const reqController = new AbortController();
+    activeChatAbortController = reqController;
     isWaiting = true; clearChatSendTimer(); pauseRecognition(); updateMicUI();
     const level = document.getElementById("levelSelect").value;
     const lastUserMsg = [...historyToSend].reverse().find(m => m.role === "user");
     const lastUserText = lastUserMsg ? String(lastUserMsg.text || "").trim() : "";
     const loadingEl = appendMessage("💬 等待對方回覆中...", "loading");
+    activeChatLoadingEl = loadingEl;
 
     try {
-      const data = await fetchGasWithTimeout({ messages: historyToSend.slice(-10), persona: currentPersona, level, visitorAge, visitorGender }, 24000);
-      if (mySession !== currentSessionId) { loadingEl.remove(); return; }
+      const data = await fetchGasWithTimeout({ messages: historyToSend.slice(-10), persona: currentPersona, level, visitorAge, visitorGender }, 24000, true, reqController);
+      if (mySession !== currentSessionId || myReqId !== activeChatReqId) { loadingEl.remove(); return; }
+      if (activeChatLoadingEl === loadingEl) activeChatLoadingEl = null;
+      if (activeChatAbortController === reqController) activeChatAbortController = null;
       if (!data || data.error || !data.reply || !String(data.reply).trim()) {
         loadingEl.remove();
         appendMessage("⚠️ " + ((data && data.error) ? data.error : "AI 沒有回傳內容，請再試一次。"), "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
@@ -1758,11 +1908,16 @@
       speakIndonesian(cleanReply, false, aiMsgEl.speakBtn || null, 0);
       if (isGrammarCheckOn && lastUserText) fetchGrammarHintAsync(lastUserText, mySession, userMsgEl);
     } catch (err) {
-      if (mySession !== currentSessionId) return;
+      if (mySession !== currentSessionId || myReqId !== activeChatReqId || (err && err.isUserAbort)) {
+        try { loadingEl.remove(); } catch (e) {}
+        return;
+      }
       loadingEl.remove();
       appendMessage("⚠️ 連線發生錯誤：" + err.message, "error", () => callGeminiViaGas(historyToSend, mySession, userMsgEl));
     } finally {
-      if (mySession === currentSessionId) {
+      if (mySession === currentSessionId && myReqId === activeChatReqId) {
+        if (activeChatLoadingEl === loadingEl) activeChatLoadingEl = null;
+        if (activeChatAbortController === reqController) activeChatAbortController = null;
         isWaiting = false;
         if (!isSpeaking) { updateMicUI(); if (!isIOS) startRecognitionIfWanted(); }
       }
